@@ -1,19 +1,258 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme inline {
+  /* Color Palette - Chaotic Nature */
+  --color-warm-ivory: #F2EFE8;
+  --color-soft-black: #191817;
+  --color-deep-burgundy: #702B3B;
+  --color-stone: #DCD6CB;
+  --color-organic-sage: #929789;
+  --color-liquid-silver: #A6A6A1;
+
+  /* Semantic Colors */
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-dark: var(--background-dark);
+  --color-foreground: var(--foreground);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-interactive: var(--interactive);
+
+  /* Typography */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  /* Spacing Scale */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  --spacing-3xl: 4rem;
+  --spacing-4xl: 6rem;
+  --spacing-5xl: 8rem;
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  /* Shadows */
+  --shadow-soft: 0 4px 20px -2px rgba(25, 24, 23, 0.08);
+  --shadow-medium: 0 8px 30px -4px rgba(25, 24, 23, 0.12);
+  --shadow-strong: 0 20px 60px -10px rgba(25, 24, 23, 0.18);
+  --shadow-glow: 0 0 40px -10px rgba(112, 43, 59, 0.3);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slower: 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  /* Light Theme - Primary */
+  --background: #F2EFE8;
+  --background-secondary: #EDE7DF;
+  --background-dark: #191817;
+  --foreground: #191817;
+  
+  /* Semantic Tokens */
+  --text-primary: #191817;
+  --text-secondary: #5C5852;
+  --accent: #702B3B;
+  --border: #DCD6CB;
+  --surface: rgba(242, 239, 232, 0.8);
+  --interactive: #702B3B;
+}
+
+/* Dark Mode disabled by default - Light Mode (Warm Ivory) is the default theme */
+
+/* Base Styles */
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(ellipse at top, rgba(242, 239, 232, 1) 0%, rgba(237, 231, 223, 1) 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  font-size: clamp(0.9375rem, 0.9rem + 0.1875vw, 1rem);
+  overflow-x: hidden;
+}
+
+/* Typography Scale */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 1.25rem + 3.75vw, 3.5rem);
+}
+
+h3 {
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 2.75rem);
+}
+
+h4 {
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
+}
+
+h5 {
+  font-size: clamp(1.25rem, 1rem + 1.25vw, 1.75rem);
+}
+
+h6 {
+  font-size: clamp(1.125rem, 0.95rem + 0.875vw, 1.375rem);
+}
+
+p {
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* Links */
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--transition-base);
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Selection */
+::selection {
+  background: rgba(112, 43, 59, 0.2);
+  color: var(--text-primary);
+}
+
+/* Focus States */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Container */
+.container-custom {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+}
+
+/* Material Effects - Glass */
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid var(--border);
+}
+
+.glass-subtle {
+  background: rgba(242, 239, 232, 0.6);
+  backdrop-filter: blur(8px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  border: 1px solid rgba(220, 214, 203, 0.6);
+}
+
+/* Iridescent Gradient */
+.gradient-iridescent {
+  background: radial-gradient(
+      circle at 20% 50%,
+      rgba(166, 166, 161, 0.15) 0%,
+      transparent 50%
+    ),
+    radial-gradient(circle at 80% 80%, rgba(112, 43, 59, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(146, 151, 137, 0.1) 0%, transparent 50%);
+}
+
+/* Organic Border */
+.border-organic {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  position: relative;
+}
+
+.border-organic::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(220, 214, 203, 0.8) 0%,
+    rgba(166, 166, 161, 0.4) 50%,
+    rgba(112, 43, 59, 0.3) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Surface Utilities */
+.surface-elevated {
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-floating {
+  background: var(--surface);
+  box-shadow: var(--shadow-medium);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }

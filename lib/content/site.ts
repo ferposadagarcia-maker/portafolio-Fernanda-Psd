@@ -19,7 +19,7 @@ interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "Fernanda Posada",
-  shortName: "FP",
+  shortName: "Fer",
   brand: "Chaotic Nature",
   role: "Full Stack Developer",
   focus: "Frontend Focused",

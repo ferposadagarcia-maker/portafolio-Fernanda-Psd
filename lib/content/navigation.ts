@@ -11,7 +11,7 @@ export interface NavigationItem {
  */
 export const navigation: readonly NavigationItem[] = [
   { href: "#work", label: { en: "Work", es: "Proyectos" } },
+  { href: "#stack", label: { en: "Skills", es: "Skills" } },
   { href: "#about", label: { en: "About", es: "Sobre mí" } },
-  { href: "#stack", label: { en: "Stack", es: "Stack" } },
   { href: "#contact", label: { en: "Contact", es: "Contacto" } },
 ];

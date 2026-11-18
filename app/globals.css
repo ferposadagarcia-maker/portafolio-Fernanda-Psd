@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand Palette - Chaotic Nature */
-  --color-photo-paper: #F1EBE1;
-  --color-darkroom-black: #211B1B;
-  --color-deep-burgundy: #76283D;
-  --color-light-leak: #B94D51;
-  --color-amber-emulsion: #C58A56;
-  --color-silver-halide: #B8B6B2;
-  --color-soft-rose: #D5AAA0;
+  /* Cuarto oscuro — paleta base */
+  --color-darkroom: #0B0707;
+  --color-safelight: #E02B20;
+  --color-safelight-deep: #8F1510;
+  --color-paper: #F4EDE1;
+  --color-paper-dim: #E6DCCB;
+  --color-ink: #1A1210;
+
+  /* Alias heredados: se eliminan cuando no los use ningún componente. */
+  --color-photo-paper: var(--color-paper);
+  --color-darkroom-black: var(--color-darkroom);
+  --color-deep-burgundy: var(--color-safelight-deep);
+  --color-light-leak: var(--color-safelight);
+  --color-amber-emulsion: var(--color-safelight-deep);
+  --color-silver-halide: var(--color-paper-dim);
+  --color-soft-rose: var(--color-safelight);
 
   /* Semantic Colors */
   --color-background: var(--background);
@@ -28,6 +36,7 @@
   /* Typography */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -38,10 +47,10 @@
   --radius-3xl: 1.5rem;
 
   /* Shadows */
-  --shadow-soft: 0 4px 20px -2px rgba(33, 27, 27, 0.07);
-  --shadow-medium: 0 8px 30px -4px rgba(33, 27, 27, 0.1);
-  --shadow-strong: 0 20px 60px -10px rgba(33, 27, 27, 0.16);
-  --shadow-glow: 0 0 40px -10px rgba(118, 40, 61, 0.28);
+  --shadow-soft: 0 4px 20px -2px color-mix(in srgb, var(--color-darkroom) 7%, transparent);
+  --shadow-medium: 0 8px 30px -4px color-mix(in srgb, var(--color-darkroom) 10%, transparent);
+  --shadow-strong: 0 20px 60px -10px color-mix(in srgb, var(--color-darkroom) 16%, transparent);
+  --shadow-glow: 0 0 40px -10px color-mix(in srgb, var(--color-safelight) 28%, transparent);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -51,9 +60,7 @@
 }
 
 :root {
-  /* Spacing Scale
-     Own namespace (--space-*) so it does not collide with Tailwind's
-     --spacing-* scale, which drives utilities like max-w-md / max-w-5xl. */
+  /* Espaciado propio, sin colisionar con --spacing-* de Tailwind. */
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
   --space-md: 1rem;
@@ -64,28 +71,22 @@
   --space-4xl: 6rem;
   --space-5xl: 8rem;
 
-  /* Light Theme - Primary (dark mode intentionally disabled) */
-  --background: #F1EBE1;
-  --background-secondary: #EAE2D6;
-  --background-dark: #211B1B;
-  --foreground: #211B1B;
-
-  /* Semantic Tokens */
-  --text-primary: #211B1B;
-  --text-secondary: #5C534D;
-  --text-muted: #70665F;
-  --accent: #76283D;
-  --accent-hover: #5E1F30;
-  --border: #D8CEC0;
-  --surface: rgba(241, 235, 225, 0.72);
-  --surface-strong: rgba(241, 235, 225, 0.9);
-  --interactive: #76283D;
+  /* Alias de los tokens anteriores, apuntando a la nueva paleta. */
+  --background: var(--color-paper);
+  --background-secondary: var(--color-paper-dim);
+  --background-dark: var(--color-darkroom);
+  --foreground: var(--color-ink);
+  --text-primary: var(--color-ink);
+  --text-secondary: color-mix(in srgb, var(--color-ink) 72%, var(--color-paper));
+  --text-muted: color-mix(in srgb, var(--color-ink) 55%, var(--color-paper));
+  --accent: var(--color-safelight);
+  --accent-hover: var(--color-safelight-deep);
+  --border: color-mix(in srgb, var(--color-ink) 16%, var(--color-paper));
+  --surface: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  --surface-strong: color-mix(in srgb, var(--color-paper) 96%, transparent);
+  --interactive: var(--color-safelight);
 }
 
-/* Dark Mode disabled by default - Warm Photo Paper is the deliberate default theme */
-
-/* Base Styles
-   Kept inside @layer base so Tailwind utilities can override them. */
 @layer base {
   * {
     border-color: var(--border);
@@ -101,17 +102,28 @@
   body {
     background: radial-gradient(
       ellipse at top,
-      var(--background) 0%,
-      var(--background-secondary) 100%
+      var(--color-paper) 0%,
+      var(--color-paper-dim) 100%
     );
-    color: var(--text-primary);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     line-height: 1.7;
     font-size: clamp(0.9375rem, 0.9rem + 0.1875vw, 1rem);
     overflow-x: hidden;
   }
 
-  /* Typography Scale */
+  /* Grano de película: estático, sin eventos y muy por debajo del contenido. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+
   h1,
   h2,
   h3,
@@ -122,7 +134,7 @@
     font-weight: 400;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    color: var(--color-ink);
     text-wrap: balance;
   }
 
@@ -155,7 +167,6 @@
     text-wrap: pretty;
   }
 
-  /* Links */
   a {
     color: inherit;
     text-decoration: none;
@@ -163,32 +174,23 @@
   }
 
   a:hover {
-    color: var(--accent-hover);
+    color: var(--color-safelight-deep);
   }
 
-  a:focus-visible {
-    outline: 2px solid var(--accent);
+  ::selection {
+    background: var(--color-safelight);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-safelight);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
-
-  /* Selection */
-  ::selection {
-    background: rgba(118, 40, 61, 0.16);
-    color: var(--text-primary);
-  }
-
-  /* Focus States */
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }
 
-/* Component-level classes
-   Inside @layer components so Tailwind utilities take precedence. */
 @layer components {
-  /* Container */
+  /* Contenedor base y superficies reutilizables. */
   .container-custom {
     width: 100%;
     max-width: 1400px;
@@ -196,38 +198,65 @@
     padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   }
 
-  /* Optical Glass */
+  .surface-paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .surface-dark {
+    background: var(--color-darkroom);
+    color: var(--color-paper);
+  }
+
+  /* Heredados del rediseño anterior; se retiran con los alias. */
   .glass {
     background: var(--surface);
     -webkit-backdrop-filter: blur(14px) saturate(1.15);
     backdrop-filter: blur(14px) saturate(1.15);
     border: 1px solid var(--border);
-    box-shadow: inset 0 1px 0 rgba(241, 235, 225, 0.5);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 50%, transparent);
   }
 
   .glass-subtle {
-    background: rgba(241, 235, 225, 0.55);
+    background: color-mix(in srgb, var(--color-paper) 55%, transparent);
     -webkit-backdrop-filter: blur(10px) saturate(1.05);
     backdrop-filter: blur(10px) saturate(1.05);
-    border: 1px solid rgba(184, 182, 178, 0.35);
+    border: 1px solid color-mix(in srgb, var(--color-paper-dim) 60%, transparent);
   }
 
-  /* Controlled Iridescence */
   .gradient-iridescent {
     background:
-      radial-gradient(circle at 20% 30%, rgba(184, 182, 178, 0.2) 0%, transparent 55%),
-      radial-gradient(circle at 80% 70%, rgba(213, 170, 160, 0.16) 0%, transparent 55%),
-      radial-gradient(circle at 45% 15%, rgba(197, 138, 86, 0.1) 0%, transparent 50%);
+      radial-gradient(
+        circle at 20% 30%,
+        color-mix(in srgb, var(--color-paper-dim) 80%, transparent) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 80% 70%,
+        color-mix(in srgb, var(--color-safelight) 16%, transparent) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 45% 15%,
+        color-mix(in srgb, var(--color-safelight-deep) 10%, transparent) 0%,
+        transparent 50%
+      );
   }
 
-  /* Warm Light Leak */
   .light-leak {
     background:
-      radial-gradient(ellipse at 70% 20%, rgba(185, 77, 81, 0.2) 0%, transparent 55%),
-      radial-gradient(ellipse at 20% 80%, rgba(197, 138, 86, 0.16) 0%, transparent 60%);
+      radial-gradient(
+        ellipse at 70% 20%,
+        color-mix(in srgb, var(--color-safelight) 20%, transparent) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse at 20% 80%,
+        color-mix(in srgb, var(--color-safelight-deep) 16%, transparent) 0%,
+        transparent 60%
+      );
   }
 
-  /* Optical Border */
   .border-optical {
     border: 1px solid var(--border);
     border-radius: var(--radius-2xl);
@@ -242,9 +271,9 @@
     padding: 1px;
     background: linear-gradient(
       135deg,
-      rgba(184, 182, 178, 0.9) 0%,
-      rgba(213, 170, 160, 0.55) 50%,
-      rgba(118, 40, 61, 0.45) 100%
+      var(--color-paper-dim) 0%,
+      color-mix(in srgb, var(--color-safelight) 55%, var(--color-paper)) 50%,
+      var(--color-safelight-deep) 100%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -253,7 +282,6 @@
     opacity: 0.55;
   }
 
-  /* Surface Utilities */
   .surface-elevated {
     background: var(--surface-strong);
     box-shadow: var(--shadow-soft);
@@ -267,10 +295,7 @@
   }
 }
 
-/* Lenis smooth scrolling
-   Lenis toggles .lenis / .lenis-smooth on <html>. Native scrolling stays as a
-   fallback, and CSS smooth scrolling is disabled while Lenis owns the scroll so
-   both animations never fight each other. */
+/* Lenis smooth scrolling */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -288,11 +313,7 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Entry experience
-   The full-screen entry owns the first visit. Returning visitors get
-   `data-entry="skip"` from the pre-hydration script, so the overlay is hidden
-   before the first paint. The Hero optics stays hidden only while the entry is
-   active and fades in from the same material language when the reveal runs. */
+/* Entry experience: la fase 2 sustituirá este bloque por el revelado. */
 html.entry-active,
 html.entry-active body {
   overflow: hidden;
@@ -326,7 +347,6 @@ html.entry-skip-reveal [data-hero-optics] {
   transition: none;
 }
 
-/* Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

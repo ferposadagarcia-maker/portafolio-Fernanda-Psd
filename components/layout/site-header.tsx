@@ -1,66 +1,109 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useLanguage } from "@/components/shared/language-provider";
+import { useEffect, useRef, useState } from "react";
 import { LocaleSwitch } from "@/components/shared/locale-switch";
+import { useLanguage } from "@/components/shared/language-provider";
+import { headerContent } from "@/lib/content/header";
 import { navigation } from "@/lib/content/navigation";
 import { siteConfig } from "@/lib/content/site";
 
-/**
- * Floating navigation pill.
- *
- * Mobile keeps the mark and language switch on the first row and moves the
- * section links to a second row. From tablet up everything fits on one line.
- */
+/** Paper header with a keyboard-accessible mobile menu. */
 export function SiteHeader() {
   const { locale } = useLanguage();
+  const content = headerContent[locale];
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="fixed left-1/2 top-3 z-50 w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2 md:top-5"
-    >
-      <nav
-        aria-label={locale === "es" ? "Navegación principal" : "Main navigation"}
-        className="glass rounded-[var(--radius-2xl)] px-4 py-3 shadow-[var(--shadow-medium)] md:rounded-full md:px-5 md:py-2.5"
-      >
-        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-6">
-          <div className="flex items-center justify-between gap-4">
-            <a
-              href="#top"
-              className="font-serif text-lg tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
-              aria-label={`${siteConfig.name} — ${locale === "es" ? "Inicio" : "Home"}`}
-            >
-              {siteConfig.shortName}
-            </a>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-paper)]">
+      <div className="container-custom flex h-16 items-center justify-between gap-4">
+        <a
+          href="#top"
+          className="font-serif text-2xl tracking-tight text-[var(--color-ink)] hover:text-[var(--color-safelight-deep)]"
+          aria-label={`${siteConfig.name} — ${content.homeLabel}`}
+        >
+          {siteConfig.shortName}
+          <span className="text-[var(--color-safelight)]" aria-hidden="true">
+            .
+          </span>
+        </a>
 
-            <div className="md:hidden">
-              <LocaleSwitch />
-            </div>
-          </div>
+        <nav aria-label={content.navLabel} className="hidden md:block">
+          <ul className="flex items-center gap-6">
+            {navigation.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-[var(--text-secondary)] hover:text-[var(--color-safelight-deep)]"
+                >
+                  {item.label[locale]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-          <div className="flex items-center justify-between gap-4 border-t border-[var(--border)] pt-2 md:border-0 md:pt-0">
-            <ul className="flex min-w-0 items-center gap-4 sm:gap-6">
-              {navigation.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="text-[0.8125rem] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                  >
-                    {item.label[locale]}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="hidden md:block">
-              <LocaleSwitch />
-            </div>
-          </div>
+        <div className="hidden md:block">
+          <LocaleSwitch />
         </div>
-      </nav>
-    </motion.header>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border)] font-mono text-sm text-[var(--color-ink)] md:hidden"
+          aria-expanded={open}
+          aria-controls="site-mobile-nav"
+          aria-label={open ? content.closeMenu : content.openMenu}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+        </button>
+      </div>
+
+      {open ? (
+        <nav
+          ref={menuRef}
+          id="site-mobile-nav"
+          aria-label={content.navLabel}
+          className="surface-paper border-t border-[var(--border)] md:hidden"
+        >
+          <ul className="container-custom flex flex-col py-2">
+            {navigation.map((item) => (
+              <li key={item.href} className="border-b border-[var(--border)] last:border-0">
+                <a
+                  href={item.href}
+                  className="block py-3 font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-ink)] hover:text-[var(--color-safelight-deep)]"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label[locale]}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="container-custom pb-4">
+            <LocaleSwitch />
+          </div>
+        </nav>
+      ) : null}
+    </header>
   );
 }

@@ -2,7 +2,7 @@
 
 **Publicación objetivo:** martes 24 de noviembre de 2026
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 0 (respaldo y limpieza)
+**Estado actual:** Fase 2 (entry + hero)
 
 ## La idea
 
@@ -21,7 +21,8 @@ Un portafolio que se **revela** como una fotografía analógica. Luz roja de cua
 
 Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react). Lenis es opcional (scroll suave). Despliegue en Vercel.
 
-**No se usa:** Three.js, R3F, PixiJS, Motion/Framer Motion, ni otro WebGL.
+**No se usa:** Three.js, R3F, PixiJS ni otro WebGL.
+**Motion/Framer Motion:** solo existe en código heredado y no se usa en código nuevo; se desinstala en la Fase 5.
 
 ## Estructura del sitio
 
@@ -42,16 +43,17 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 ## Fases
 
 ### Fase 0 — Mié 18: respaldo y limpieza
-- [ ] Respaldo en rama `chaotic-nature-archive` y rama de trabajo `cuarto-oscuro`
-- [ ] Limpieza (quitar `/visual-lab`, PixiJS, Motion, escultura del entry actual)
-- [ ] `PLAN.md` y `AGENTS.md` en la raíz del repo
+- [x] Respaldo en rama `chaotic-nature-archive` y rama de trabajo `cuarto-oscuro`
+- [x] Limpieza: quitado `/visual-lab` y PixiJS; entry reemplazado por un placeholder (`motion` y la escultura óptica del Hero se quedan temporalmente)
+- [x] `PLAN.md` y `AGENTS.md` en la raíz del repo
 **Hecho cuando:** `tsc`, `lint` y `build` pasan y el sitio abre con un entry placeholder.
 
 ### Fase 1 — Jue 19: sistema visual
-- [ ] Tokens en `globals.css`: negro cálido, rojo de luz de seguridad, papel crema (propuesta inicial, Fer ajusta)
-- [ ] Tipografías (las actuales, salvo que Fer cambie)
-- [ ] Layout base, header, footer, selector de idioma verificado
-- [ ] Reescribir `DESIGN_SYSTEM.md` corto
+- [x] Tokens en `globals.css`: negro cálido, rojo de luz de seguridad, papel crema (propuesta inicial, Fer ajusta)
+- [x] Tipografías (las actuales, salvo que Fer cambie)
+- [x] Layout base, header, footer, selector de idioma verificado
+- [x] Reescribir `DESIGN_SYSTEM.md` corto
+- [x] Ruta temporal `/style` para revisar a ojo colores, tipografía y componentes base (se borra en la Fase 6)
 **Hecho cuando:** la página vacía ya "se siente" del concepto.
 
 ### Fase 2 — Vie 20: Entry + Hero
@@ -74,11 +76,11 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [ ] Blog mínimo
 - [ ] Traducción EN completa
 - [ ] Móvil, accesibilidad y rendimiento
-- [ ] Desinstalar motion (no debe quedar ningún import)
-
-**Hecho cuando:** grep de "motion" sin resultados en imports.
+- [ ] Desinstalar `motion` (criterio: `grep` sin ningún import)
+- [ ] Revisar `lucide-react`: si sigue sin usarse, desinstalarlo
 
 ### Fase 6 — Mar 24: Publicación
+- [ ] Borrar la ruta temporal `/style`
 - [ ] Despliegue en Vercel y dominio
 - [ ] Metadatos / imagen para compartir (OG)
 - [ ] QA final y publicar
@@ -109,4 +111,6 @@ El entry, los proyectos y las skills no se recortan.
 
 | Fecha | Qué se hizo | Commit |
 |---|---|---|
+| Fase 0 | Respaldo y limpieza: sin `/visual-lab`, sin PixiJS, entry placeholder | fbcaa2f |
+| Fase 1 | Sistema visual cuarto oscuro: tokens, tipografías, superficies, header/footer y `/style` | feat: visual system for cuarto oscuro |
 | | | |

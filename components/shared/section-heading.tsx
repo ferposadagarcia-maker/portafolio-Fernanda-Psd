@@ -11,8 +11,8 @@ interface SectionHeadingProps {
 }
 
 /**
- * Shared editorial heading. The index and rule stay on the left while the
- * supporting text keeps the asymmetric, magazine-like rhythm on desktop.
+ * Shared editorial heading. The index is rendered as a film-edge code in the
+ * mono font, next to the title.
  */
 export function SectionHeading({
   id,
@@ -21,12 +21,16 @@ export function SectionHeading({
   description,
   className = "",
 }: SectionHeadingProps) {
+  const [number, ...labelParts] = index.split(" — ");
+  const label = labelParts.join(" — ").trim();
+
   return (
     <div className={`grid gap-6 md:grid-cols-12 md:items-end md:gap-8 ${className}`}>
       <div className="min-w-0 md:col-span-7">
-        <p className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-[var(--text-muted)]">
-          <span className="h-px w-8 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
-          {index}
+        <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-[var(--color-safelight-deep)]">
+          <span className="h-px w-8 shrink-0 bg-[var(--color-safelight)]" aria-hidden="true" />
+          <span>({number.trim()})</span>
+          {label ? <span className="text-[var(--text-muted)]">{label}</span> : null}
         </p>
         <h2
           id={id}

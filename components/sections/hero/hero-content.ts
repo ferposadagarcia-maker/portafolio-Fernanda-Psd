@@ -1,26 +1,47 @@
-export type Locale = "en" | "es";
+import type { Locale } from "@/lib/locale";
+
+interface HeroCopy {
+  sectionLabel: string;
+  role: readonly string[];
+  description: string;
+  primaryCta: string;
+  secondaryCta: string;
+  scrollHint: string;
+  visual: {
+    eyebrow: string;
+    caption: string;
+    status: string;
+    year: string;
+  };
+}
 
 export const heroContent = {
   en: {
-    nav: {
-      work: "Work",
-      about: "About",
-      contact: "Contact",
-    },
-    description: "I build digital experiences where logic meets creativity.",
-    role: ["Full Stack Developer", "Frontend Focused"],
     sectionLabel: "01 — Introduction",
-    explore: "Explore",
+    role: ["Full Stack Developer", "Frontend Focused"],
+    description: "I build digital experiences where logic meets creativity.",
+    primaryCta: "Explore projects",
+    secondaryCta: "Get in touch",
+    scrollHint: "Scroll to explore",
+    visual: {
+      eyebrow: "Chaotic Nature",
+      caption: "Editorial image",
+      status: "Coming soon",
+      year: "MMXXVI",
+    },
   },
   es: {
-    nav: {
-      work: "Proyectos",
-      about: "Sobre mí",
-      contact: "Contacto",
-    },
-    description: "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
-    role: ["Desarrolladora Full Stack", "Enfoque Frontend"],
     sectionLabel: "01 — Introducción",
-    explore: "Explorar",
+    role: ["Desarrolladora Full Stack", "Enfoque Frontend"],
+    description: "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
+    primaryCta: "Explorar proyectos",
+    secondaryCta: "Contacto",
+    scrollHint: "Desliza para explorar",
+    visual: {
+      eyebrow: "Chaotic Nature",
+      caption: "Imagen editorial",
+      status: "Próximamente",
+      year: "MMXXVI",
+    },
   },
-} as const;
+} as const satisfies Record<Locale, HeroCopy>;

@@ -1,0 +1,496 @@
+/* Full-screen entry experience — Warm Photo Paper, optical sculpture, one CTA. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--text-primary);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+.paper {
+  --entry-open: 0vmax;
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 28% 18%, rgba(255, 252, 246, 0.92) 0%, transparent 52%),
+    radial-gradient(ellipse at 76% 82%, rgba(234, 226, 214, 0.8) 0%, transparent 58%),
+    var(--background);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 48%,
+    transparent var(--entry-open),
+    #000 calc(var(--entry-open) + 1px)
+  );
+  mask-image: radial-gradient(
+    circle at 50% 48%,
+    transparent var(--entry-open),
+    #000 calc(var(--entry-open) + 1px)
+  );
+  pointer-events: none;
+}
+
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(33, 27, 27, 0.024) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(255, 255, 255, 0.46) 0%,
+      transparent 62%
+    );
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: clamp(0.875rem, 1.8vw, 1.75rem);
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  inset: clamp(0.5rem, 1.2vw, 1.15rem);
+  border: 1px solid rgba(118, 40, 61, 0.16);
+  pointer-events: none;
+}
+
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-color: rgba(118, 40, 61, 0.34);
+  border-style: solid;
+}
+
+.frame::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Top rail
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-inline: clamp(0.35rem, 1vw, 0.9rem);
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.kicker {
+  justify-self: start;
+  color: var(--text-secondary);
+}
+
+.rail {
+  justify-self: center;
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: clamp(0.5rem, 1vw, 1.1rem);
+  pointer-events: auto;
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: color var(--transition-fast);
+}
+
+.skip:hover,
+.skip:focus-visible {
+  color: var(--accent);
+}
+
+.skip span {
+  transition: transform var(--transition-base);
+}
+
+.skip:hover span {
+  transform: translate(2px, -2px);
+}
+
+/* --------------------------------------------------------------------------
+   Stage: title lines frame the sculpture
+   -------------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 6% 11%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(213, 170, 160, 0.1) 44%,
+    transparent 68%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding-block: clamp(0.5rem, 1.6vh, 1.4rem);
+  pointer-events: none;
+}
+
+.titleLine {
+  display: block;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(3.25rem, 10.4vw, 9rem);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.82;
+}
+
+.titleAccent {
+  align-self: flex-end;
+  color: var(--accent);
+}
+
+/* The sculpture is the control: a single large button, no separate CTA. */
+.enterSculpture {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(74vw, 48vh, 460px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  perspective: 1100px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.enterSculpture:focus {
+  outline: none;
+}
+
+.enterSculpture:focus-visible {
+  outline: 2px solid rgba(118, 40, 61, 0.55);
+  outline-offset: clamp(0.55rem, 1.4vw, 1.1rem);
+}
+
+.sculpture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.sculpture > * {
+  pointer-events: none;
+}
+
+/* Integrated entry label, resting just under the optical core. */
+.cta {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.48rem 0.95rem 0.52rem;
+  border: 1px solid rgba(118, 40, 61, 0.18);
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 32% 22%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(241, 235, 225, 0.42) 46%,
+      rgba(241, 235, 225, 0.22) 100%
+    );
+  color: var(--text-primary);
+  box-shadow:
+    0 16px 34px -24px rgba(33, 27, 27, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px) saturate(1.05);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    background-color var(--transition-base),
+    transform var(--transition-base);
+}
+
+.enterSculpture:hover .cta,
+.enterSculpture:focus-visible .cta {
+  border-color: rgba(118, 40, 61, 0.42);
+  background-color: rgba(247, 242, 233, 0.52);
+  box-shadow:
+    0 18px 40px -22px rgba(118, 40, 61, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transform: translate(-50%, -2px);
+}
+
+.ctaLabel {
+  padding-left: 0.32em;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  transition: color var(--transition-base);
+}
+
+.ctaRule {
+  width: 1.5rem;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(118, 40, 61, 0.42),
+    transparent
+  );
+  transition: width var(--transition-base);
+}
+
+.enterSculpture:hover .ctaLabel,
+.enterSculpture:focus-visible .ctaLabel {
+  color: var(--accent);
+}
+
+.enterSculpture:hover .ctaRule,
+.enterSculpture:focus-visible .ctaRule {
+  width: 2.1rem;
+}
+
+.ctaHint {
+  padding-left: 0.18em;
+  color: var(--text-muted);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--transition-base);
+}
+
+.enterSculpture:hover .ctaHint,
+.enterSculpture:focus-visible .ctaHint {
+  color: var(--text-secondary);
+}
+
+.enterSculpture:active .cta {
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Bottom row — editorial details
+   -------------------------------------------------------------------------- */
+
+.bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: clamp(0.35rem, 1vw, 0.9rem);
+  padding-top: clamp(0.75rem, 1.6vh, 1.4rem);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.24rem;
+  color: var(--text-muted);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  line-height: 1.45;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.footer span:first-child {
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Warm optical flash above the paper
+   -------------------------------------------------------------------------- */
+
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 253, 248, 0.96) 0%,
+    rgba(241, 235, 225, 0.84) 18%,
+    rgba(197, 138, 86, 0.34) 38%,
+    rgba(185, 77, 81, 0.08) 58%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* During the opening, the faded controls must not be clickable. */
+.root[data-status="opening"] .content {
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.35rem;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .kicker {
+    grid-column: 1;
+  }
+
+  .topActions {
+    grid-column: 2;
+  }
+
+  .enterSculpture {
+    width: min(78vw, 46vh, 360px);
+  }
+
+  .titleLine {
+    font-size: clamp(3rem, 16vw, 4.6rem);
+  }
+
+  .cta {
+    top: 67%;
+  }
+
+  .bottom {
+    justify-content: stretch;
+    padding-bottom: clamp(0.5rem, 1.6vh, 1rem);
+  }
+
+  .footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.16em;
+    text-align: left;
+  }
+
+  .footerCenter {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .enterSculpture {
+    width: min(52vh, 52vw, 600px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .titleLine {
+    font-size: clamp(4rem, 9vw, 9rem);
+  }
+
+  .enterSculpture {
+    width: min(56vh, 44vw, 600px);
+  }
+}
+
+@media (max-height: 620px) and (min-width: 768px) {
+  .enterSculpture {
+    width: min(50vh, 40vw, 420px);
+  }
+
+  .titleLine {
+    font-size: clamp(3rem, 7vw, 5.5rem);
+  }
+}

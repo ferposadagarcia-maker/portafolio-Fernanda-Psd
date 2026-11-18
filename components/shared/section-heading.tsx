@@ -1,0 +1,46 @@
+import type { ReactNode } from "react";
+
+interface SectionHeadingProps {
+  /** Accessible id for the heading, used by the section's aria-labelledby. */
+  id?: string;
+  /** Editorial section index, e.g. "02 — Work". */
+  index: string;
+  title: ReactNode;
+  description?: string;
+  className?: string;
+}
+
+/**
+ * Shared editorial heading. The index and rule stay on the left while the
+ * supporting text keeps the asymmetric, magazine-like rhythm on desktop.
+ */
+export function SectionHeading({
+  id,
+  index,
+  title,
+  description,
+  className = "",
+}: SectionHeadingProps) {
+  return (
+    <div className={`grid gap-6 md:grid-cols-12 md:items-end md:gap-8 ${className}`}>
+      <div className="min-w-0 md:col-span-7">
+        <p className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-[var(--text-muted)]">
+          <span className="h-px w-8 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
+          {index}
+        </p>
+        <h2
+          id={id}
+          className="mt-5 max-w-2xl text-[clamp(2.25rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.035em]"
+        >
+          {title}
+        </h2>
+      </div>
+
+      {description ? (
+        <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)] md:col-span-5 md:justify-self-end md:text-right">
+          {description}
+        </p>
+      ) : null}
+    </div>
+  );
+}

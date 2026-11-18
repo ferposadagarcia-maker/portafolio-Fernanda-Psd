@@ -1,119 +1,134 @@
 "use client";
 
-import { useState } from "react";
-import dynamic from "next/dynamic";
 import { motion } from "motion/react";
-import { HeroNavigation } from "./hero-navigation";
-import { heroContent, type Locale } from "./hero-content";
+import { OpticalSculpture } from "@/components/entry/optical-sculpture";
+import { useLanguage } from "@/components/shared/language-provider";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
-
-const SphereScene = dynamic(
-  () => import("./sphere-scene").then((mod) => mod.SphereScene),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="h-full w-full"
-        aria-hidden="true"
-      >
-        <div className="absolute right-[-10%] top-[-5%] h-[320px] w-[320px] rounded-full bg-gradient-to-br from-[rgba(166,166,161,0.2)] via-[rgba(242,239,232,0.3)] to-[rgba(112,43,59,0.1)] blur-3xl md:h-[520px] md:w-[520px]" />
-      </div>
-    ),
-  }
-);
+import { heroContent } from "./hero-content";
 
 export function Hero() {
-  const [locale, setLocale] = useState<Locale>("en");
+  const { locale } = useLanguage();
   const content = heroContent[locale];
 
   return (
-    <section
-      id="top"
-      className="relative min-h-screen overflow-hidden bg-[var(--background)]"
-      aria-labelledby="hero-title"
-    >
-      <HeroNavigation locale={locale} onLocaleChange={setLocale} />
-
-      {/* 3D Sphere Layer - behind text */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.2, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="pointer-events-none absolute right-[-20%] top-[-15%] z-0 h-[70vh] w-[70vh] md:right-[-12%] md:top-[-20%] md:h-[85vh] md:w-[85vh] lg:h-[95vh] lg:w-[95vh]"
-      >
-        <SphereScene />
-      </motion.div>
-
-      {/* Subtle foreground reflection/glow that can pass over text edges */}
+    <section id="hero" className="relative overflow-hidden" aria-labelledby="hero-title">
       <div
-        className="pointer-events-none absolute right-[5%] top-[15%] z-20 h-32 w-32 rounded-full bg-gradient-to-br from-[rgba(255,255,255,0.15)] to-transparent blur-2xl md:right-[12%] md:top-[20%] md:h-48 md:w-48"
+        className="gradient-iridescent pointer-events-none absolute inset-0 opacity-70"
+        aria-hidden="true"
+      />
+      <div
+        className="light-leak pointer-events-none absolute -right-32 top-24 h-[26rem] w-[26rem] rounded-full opacity-50 blur-3xl"
         aria-hidden="true"
       />
 
-      <div className="container-custom relative z-10 flex min-h-screen flex-col justify-center pt-24 pb-16 md:pt-28">
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          className="relative max-w-5xl"
-        >
-          {/* Editorial label */}
-          <motion.p
-            variants={fadeInUp}
-            className="mb-6 text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-secondary)] md:mb-8"
+      <div className="container-custom relative pb-16 pt-32 md:pb-24 md:pt-40 lg:pt-44">
+        <div className="grid items-end gap-14 lg:grid-cols-12 lg:gap-10">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="min-w-0 lg:col-span-7"
           >
-            {content.sectionLabel}
-          </motion.p>
+            <motion.p
+              variants={fadeInUp}
+              className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-[var(--text-muted)]"
+            >
+              <span className="h-px w-8 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
+              {content.sectionLabel}
+            </motion.p>
 
-          {/* Name - Main typographic element */}
-          <div className="relative">
             <motion.h1
               id="hero-title"
+              tabIndex={-1}
               variants={fadeInUp}
-              className="font-serif text-[clamp(3.5rem,12vw,9rem)] leading-[0.92] tracking-[-0.03em] text-[var(--text-primary)]"
+              className="mt-7 font-serif text-[clamp(3.75rem,11vw,9.5rem)] leading-[0.88] tracking-[-0.04em]"
             >
               <span className="block">Fernanda</span>
-              <span className="block">Posada.</span>
+              <span className="block text-[var(--accent)]">Posada.</span>
             </motion.h1>
-          </div>
 
-          {/* Content row - asymmetric layout */}
-          <motion.div
-            variants={fadeInUp}
-            className="mt-8 flex flex-col gap-6 md:mt-10 md:max-w-xl md:flex-row md:items-start md:gap-10 lg:mt-12"
+            <motion.div
+              variants={fadeInUp}
+              className="mt-10 grid gap-8 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-10"
+            >
+              <div className="space-y-2 border-l border-[var(--border)] pl-4">
+                {content.role.map((line) => (
+                  <p
+                    key={line}
+                    className="text-sm font-semibold text-[var(--text-primary)] md:text-[0.9375rem]"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+
+              <p className="max-w-md text-base leading-relaxed text-[var(--text-secondary)] md:text-[1.0625rem]">
+                {content.description}
+              </p>
+            </motion.div>
+
+            <motion.div variants={fadeInUp} className="mt-10 flex flex-wrap items-center gap-3">
+              <a
+                href="#work"
+                className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-colors hover:bg-[var(--accent)]"
+              >
+                {content.primaryCta}
+                <span aria-hidden="true">↘</span>
+              </a>
+              <a
+                href="#contact"
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                {content.secondaryCta}
+              </a>
+            </motion.div>
+          </motion.div>
+
+          {/* Prepared visual slot: no image is invented, only the frame is built. */}
+          <motion.figure
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0 lg:ml-auto"
           >
-            <div className="space-y-2 border-l border-[var(--border)] pl-4">
-              {content.role.map((line) => (
-                <p
-                  key={line}
-                  className="text-sm font-medium text-[var(--text-primary)] md:text-[0.9375rem]"
-                >
-                  {line}
-                </p>
-              ))}
+            <div className="gradient-iridescent relative aspect-[5/6] overflow-hidden rounded-[var(--radius-3xl)] border border-[var(--border)] bg-[var(--background-secondary)] shadow-[var(--shadow-strong)]">
+              <div
+                className="light-leak absolute inset-0 opacity-60"
+                aria-hidden="true"
+              />
+              <div
+                className="absolute inset-5 rounded-[calc(var(--radius-3xl)-0.5rem)] border border-[rgba(118,40,61,0.18)]"
+                aria-hidden="true"
+              />
+
+              <div className="absolute inset-x-5 top-5 flex items-start justify-between gap-4 text-[0.6875rem] uppercase tracking-[0.24em] text-[var(--text-secondary)]">
+                <span>{content.visual.eyebrow}</span>
+                <span>{content.visual.year}</span>
+              </div>
+
+              <div
+                className="flex h-full items-center justify-center"
+                data-hero-optics=""
+              >
+                <div className="w-[78%] max-w-[22rem] translate-y-1">
+                  <OpticalSculpture variant="resting" />
+                </div>
+              </div>
+
+              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 border-t border-[rgba(118,40,61,0.16)] pt-3 text-[0.6875rem] uppercase tracking-[0.22em] text-[var(--text-secondary)]">
+                <span>{content.visual.caption}</span>
+                <span>{content.visual.status}</span>
+              </div>
             </div>
+          </motion.figure>
+        </div>
 
-            <p className="max-w-md text-base leading-relaxed text-[var(--text-secondary)] md:text-[1.0625rem]">
-              {content.description}
-            </p>
-          </motion.div>
-
-          {/* Subtle editorial detail */}
-          <motion.div
-            variants={fadeInUp}
-            className="mt-12 flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-[var(--text-secondary)] md:mt-16"
-          >
-            <span className="h-px w-8 bg-[var(--border)]" />
-            <span>{content.explore}</span>
-          </motion.div>
-        </motion.div>
+        <div className="mt-16 flex items-center justify-between gap-6 border-t border-[var(--border)] pt-5 text-[0.625rem] uppercase tracking-[0.26em] text-[var(--text-muted)] md:mt-20">
+          <span>Chaotic Nature</span>
+          <span className="hidden sm:inline">{content.scrollHint}</span>
+          <span aria-hidden="true">01 / 05</span>
+        </div>
       </div>
-
-      {/* Soft ambient gradient for depth */}
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 z-0 h-32 bg-gradient-to-t from-[var(--background)] to-transparent"
-        aria-hidden="true"
-      />
     </section>
   );
 }

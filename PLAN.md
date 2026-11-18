@@ -60,9 +60,10 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 **Hecho cuando:** la página vacía ya "se siente" del concepto.
 
 ### Fase 2 — Vie 20: Entry + Hero
-- [ ] Entry de revelado con GSAP (sin WebGL), con "Saltar" y `prefers-reduced-motion`
-- [ ] Una vez por sesión (sessionStorage)
-- [ ] Hero
+- [x] Entry de revelado con GSAP (sin WebGL), con "Saltar" y `prefers-reduced-motion`
+- [x] Una vez por sesión (sessionStorage)
+- [x] Hero con la foto como copia de papel
+- [x] `CustomCursor` eliminado (cursor nativo)
 **Hecho cuando:** se puede entrar por el revelado y por "Saltar" con teclado.
 
 ### Fase 3 — Sáb 21: Proyectos
@@ -103,7 +104,7 @@ El entry, los proyectos y las skills no se recortan.
 
 ## Contenido que debe aportar Fer
 
-- [ ] Foto para el entry (alta resolución, la que más le guste)
+- [x] Foto para el entry (alta resolución, la que más le guste)
 - [ ] CV en PDF (ES y EN)
 - [ ] Texto corto de "Sobre mí"
 - [ ] Por proyecto: capturas, repo, demo, qué hizo ella y stack
@@ -119,4 +120,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 1b | Paleta oscura definitiva y tipografía mono; marco vacío en el Hero y `/style` actualizado | f383c80 |
 | Fase 1c | Tipografía display Archivo condensada, metadatos neutrales y candidatas de título en `/style` | e0b7270 |
 | Fase 1d | Títulos en Space Grotesk, clase `.display-title` y nombre del Hero a 96 px máx. | feat: space grotesk titles and smaller hero name |
+| Fase 2 | Entry de revelado en charola con GSAP, foto en el Hero y cursor nativo | feat: darkroom reveal entry and portrait in hero |
 | | | |

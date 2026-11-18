@@ -9,6 +9,7 @@ interface HeroCopy {
   scrollHint: string;
   visual: {
     frameLabel: string;
+    portraitAlt: string;
   };
 }
 
@@ -22,6 +23,7 @@ export const heroContent = {
     scrollHint: "Scroll to explore",
     visual: {
       frameLabel: "FRAME 01",
+      portraitAlt: "Black and white portrait of Fer",
     },
   },
   es: {
@@ -33,6 +35,7 @@ export const heroContent = {
     scrollHint: "Desliza para explorar",
     visual: {
       frameLabel: "FRAME 01",
+      portraitAlt: "Retrato en blanco y negro de Fer",
     },
   },
 } as const satisfies Record<Locale, HeroCopy>;

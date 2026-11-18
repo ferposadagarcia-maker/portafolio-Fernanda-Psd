@@ -1,24 +1,199 @@
-/* Minimal darkroom entry: una pantalla oscura con dos acciones. */
+/* Cuarto oscuro: la foto se revela dentro de una charola. */
 
 .root {
   position: fixed;
   inset: 0;
   z-index: 120;
-  display: grid;
-  place-items: center;
   height: 100dvh;
   min-height: 100vh;
+  overflow: hidden;
   background: var(--color-darkroom);
   overscroll-behavior: none;
   touch-action: manipulation;
+  isolation: isolate;
+}
+
+.glow {
+  position: absolute;
+  inset: -30% 0 auto;
+  height: 90%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in srgb, var(--color-safelight) 32%, transparent) 0%,
+    color-mix(in srgb, var(--color-safelight-deep) 58%, transparent) 30%,
+    transparent 70%
+  );
+  filter: blur(28px);
+  opacity: 0.95;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 32%,
+    color-mix(in srgb, var(--color-darkroom) 92%, transparent) 100%
+  );
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+.skip {
+  position: absolute;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  z-index: 2;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2vh, 1.5rem);
+  height: 100%;
+  padding: clamp(4.25rem, 9vh, 6rem) 1rem clamp(1.5rem, 5vh, 3rem);
+}
+
+.safelightLabel {
+  margin: 0;
+  color: var(--color-film-amber);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tray {
+  width: min(84vw, 464px);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-darkroom-line);
+  border-radius: 2px;
+  background: var(--color-darkroom-raised);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 4%, transparent),
+    var(--shadow-strong);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tray:focus-visible {
+  outline: 2px solid var(--color-film-amber);
+  outline-offset: 4px;
+}
+
+.paper {
+  --photo-brightness: 2.6;
+  --photo-contrast: 0.35;
+  --photo-blur: 10px;
+  --veil-opacity: 0.5;
+
+  position: relative;
+  width: min(70vw, 420px, 42vh);
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-paper) 78%, var(--color-safelight-deep));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 18%, transparent);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: grayscale(1) brightness(var(--photo-brightness)) contrast(var(--photo-contrast))
+    blur(var(--photo-blur));
+  transform: scale(1.03);
+  will-change: filter;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-safelight-deep);
+  mix-blend-mode: multiply;
+  opacity: var(--veil-opacity);
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.counter {
+  color: var(--color-film-amber);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.instruction {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--color-paper-dim);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.instruction[data-idle="true"] {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.revealedLabel {
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
 
 .button {
@@ -43,22 +218,39 @@
 .buttonPrimary {
   background: var(--color-safelight);
   border-color: var(--color-safelight);
-  color: var(--color-paper);
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background: var(--color-darkroom-raised);
   border-color: var(--color-film-amber);
-  color: var(--color-paper);
 }
 
-.buttonPrimary:hover {
+.buttonPrimary:hover:not(:disabled) {
   background: var(--color-safelight-deep);
   border-color: var(--color-safelight-deep);
-  color: var(--color-paper);
 }
 
 .button:focus-visible {
   outline: 2px solid var(--color-film-amber);
   outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    filter: grayscale(1);
+    transform: none;
+  }
+
+  .veil {
+    opacity: 0.15;
+  }
+
+  .instruction[data-idle="true"] {
+    animation: none;
+  }
 }

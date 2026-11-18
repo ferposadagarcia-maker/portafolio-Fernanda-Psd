@@ -1,41 +1,35 @@
 import type { Locale } from "@/lib/locale";
 
 export interface EntryCopy {
-  readonly kicker: string;
-  readonly title: readonly [string, string];
+  readonly reveal: string;
+  readonly revelando: string;
+  readonly revelado: string;
   readonly enter: string;
-  readonly hint: string;
-  readonly cursor: string;
   readonly skip: string;
-  readonly rail: string;
-  readonly footerLeft: string;
-  readonly footerCenter: string;
-  readonly footerRight: string;
+  readonly holdInstruction: string;
+  readonly safelight: string;
+  readonly portraitAlt: string;
 }
 
 export const entryContent = {
   en: {
-    kicker: "Optical study / 01",
-    title: ["Organic", "Optics"],
+    reveal: "Reveal",
+    revelando: "Developing the print…",
+    revelado: "Developed",
     enter: "Enter",
-    hint: "Click to open",
-    cursor: "OPEN",
-    skip: "Skip intro",
-    rail: "35mm — silver halide — no. 01",
-    footerLeft: "Analog optics / digital nature",
-    footerCenter: "Warm paper — soft rose — amber",
-    footerRight: "MMXXVI",
+    skip: "Skip",
+    holdInstruction: "Hold the tray to develop the photo",
+    safelight: "Safelight",
+    portraitAlt: "Black and white portrait of Fer",
   },
   es: {
-    kicker: "Estudio óptico / 01",
-    title: ["Óptica", "Orgánica"],
+    reveal: "Revelar",
+    revelando: "Revelando la copia…",
+    revelado: "Revelado",
     enter: "Entrar",
-    hint: "Haz clic para explorar",
-    cursor: "OPEN",
-    skip: "Omitir intro",
-    rail: "35mm — haluro de plata — n.º 01",
-    footerLeft: "Óptica analógica / naturaleza digital",
-    footerCenter: "Papel cálido — rosa suave — ámbar",
-    footerRight: "MMXXVI",
+    skip: "Saltar",
+    holdInstruction: "Mantén presionada la charola para revelar",
+    safelight: "Luz de seguridad",
+    portraitAlt: "Retrato en blanco y negro de Fer",
   },
 } as const satisfies Record<Locale, EntryCopy>;

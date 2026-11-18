@@ -342,11 +342,17 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Entry experience: la fase 2 sustituirá este bloque por el revelado. */
+/* Entry experience: bloqueo de scroll y ocultación del sitio mientras se revela. */
 html.entry-active,
 html.entry-active body {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+html.entry-active header,
+html.entry-active main,
+html.entry-active footer {
+  visibility: hidden;
 }
 
 html[data-entry="skip"] [data-entry-root] {

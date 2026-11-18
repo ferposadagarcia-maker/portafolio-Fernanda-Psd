@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { useLanguage } from "@/components/shared/language-provider";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
@@ -40,7 +41,7 @@ export function Hero() {
               id="hero-title"
               tabIndex={-1}
               variants={fadeInUp}
-              className="display-title mt-7 text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1] tracking-[-0.02em]"
+              className="display-title mt-7 text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1] tracking-[-0.02em] focus:outline-none"
             >
               <span className="block">Fernanda</span>
               <span className="block text-[var(--color-safelight)]">Posada.</span>
@@ -83,17 +84,28 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Marco reservado para la imagen que llegará en la Fase 2. */}
           <motion.figure
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0 lg:ml-auto"
           >
-            <div className="relative aspect-[5/6] border border-[var(--color-darkroom-line)]">
-              <span className="absolute left-4 top-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-[var(--color-film-amber)]">
-                {content.visual.frameLabel}
-              </span>
+            <figcaption className="mb-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-[var(--color-film-amber)]">
+              {content.visual.frameLabel}
+            </figcaption>
+            <div className="border border-[var(--color-darkroom-line)] p-4 md:p-5">
+              <div className="surface-paper -rotate-[1.5deg] p-[11px] shadow-[var(--shadow-strong)]">
+                <div className="relative aspect-[2/3] overflow-hidden">
+                  <Image
+                    src="/images/portrait.jpg"
+                    alt={content.visual.portraitAlt}
+                    width={1333}
+                    height={2000}
+                    sizes="(max-width: 1024px) 70vw, 420px"
+                    className="h-full w-full object-cover object-top grayscale"
+                  />
+                </div>
+              </div>
             </div>
           </motion.figure>
         </div>

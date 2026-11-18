@@ -31,7 +31,8 @@ export const metadata: Metadata = {
  * entry, so the entry is hidden before hydration and the Hero is visible
  * immediately. On first visit it marks the document as pending and locks
  * scroll; script-disabled visitors keep the static Hero because no class is
- * added.
+ * added. The `<html>` element suppresses the expected hydration diff caused by
+ * those pre-hydration attribute changes.
  */
 const entryBootstrap = `(function(){try{var done=window.sessionStorage.getItem(${JSON.stringify(
   ENTRY_SESSION_KEY
@@ -47,6 +48,7 @@ export default function RootLayout({
       lang="en"
       data-entry="pending"
       className={`${spaceGrotesk.variable} ${spaceMono.variable}`}
+      suppressHydrationWarning
     >
       <body className="antialiased font-mono">
         {/* Raw inline script at the top of <body>: it runs before hydration so

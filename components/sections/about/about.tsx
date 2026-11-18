@@ -24,14 +24,14 @@ export function About() {
               className="gradient-iridescent mt-10 hidden aspect-square max-w-[15rem] items-center justify-center rounded-[var(--radius-3xl)] border border-[var(--border)] md:flex"
               aria-hidden="true"
             >
-              <span className="font-serif text-7xl leading-none text-[var(--color-safelight-deep)]">
+              <span className="font-display display-condensed text-[clamp(3.5rem,7vw,5rem)] leading-[0.9] text-[var(--color-safelight-deep)]">
                 ✳
               </span>
             </div>
           </SectionReveal>
 
           <SectionReveal className="min-w-0 md:col-span-6 md:col-start-7" delay={0.1}>
-            <blockquote className="border-l-2 border-[var(--accent)] pl-5 font-serif text-[clamp(1.5rem,2.6vw,2.125rem)] leading-snug text-[var(--text-primary)]">
+            <blockquote className="border-l-2 border-[var(--accent)] pl-5 font-display text-[clamp(1.5rem,2.6vw,2.125rem)] leading-snug text-[var(--text-primary)]">
               “{content.quote}”
             </blockquote>
 

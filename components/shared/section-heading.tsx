@@ -34,7 +34,7 @@ export function SectionHeading({
         </p>
         <h2
           id={id}
-          className="mt-5 max-w-2xl text-[clamp(2.25rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.035em]"
+          className="display-condensed mt-5 max-w-2xl text-[clamp(2.25rem,5vw,4.25rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em]"
         >
           {title}
         </h2>

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Space_Mono } from "next/font/google";
+import { Archivo, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { SmoothScrollProvider } from "@/components/shared/smooth-scroll-provider";
 import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 
-const instrumentSerif = Instrument_Serif({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-instrument-serif",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -20,9 +20,8 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fernanda Posada — Chaotic Nature",
-  description:
-    "Portafolio de Fernanda Posada, Full Stack Developer con enfoque en Frontend.",
+  title: "Fernanda Posada — Full Stack Developer, Frontend Focused",
+  description: "Portafolio de Fernanda Posada. Full Stack Developer, Frontend Focused.",
 };
 
 /**
@@ -47,7 +46,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-entry="pending"
-      className={`${instrumentSerif.variable} ${spaceMono.variable}`}
+      className={`${archivo.variable} ${spaceMono.variable}`}
     >
       <body className="antialiased font-mono">
         {/* Raw inline script at the top of <body>: it runs before hydration so

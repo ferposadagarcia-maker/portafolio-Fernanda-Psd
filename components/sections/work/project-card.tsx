@@ -45,7 +45,9 @@ export function ProjectCard({ project, index, labels }: ProjectCardProps) {
 
       <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
         <div className="flex min-w-0 items-start justify-between gap-4">
-          <h3 className="min-w-0 font-serif text-2xl md:text-3xl">{project.name}</h3>
+          <h3 className="min-w-0 font-display display-condensed text-[clamp(1.5rem,2.2vw,2rem)] leading-[0.95] tracking-[-0.03em]">
+            {project.name}
+          </h3>
           {project.projectUrl ? (
             <a
               href={project.projectUrl}

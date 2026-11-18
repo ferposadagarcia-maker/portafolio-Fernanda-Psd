@@ -36,8 +36,8 @@
   --color-surface-strong: var(--surface-strong);
   --color-interactive: var(--interactive);
 
-  /* Typography: una sola voz, salvo los títulos grandes en serif. */
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  /* Typography: Space Mono para todo el texto; Archivo condensada para títulos. */
+  --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Border Radius */
@@ -141,10 +141,10 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
     color: var(--color-paper);
     text-wrap: balance;
   }
@@ -207,6 +207,11 @@
 }
 
 @layer components {
+  /* Archivo usa su eje de ancho condensado en todos los titulares. */
+  .display-condensed {
+    font-variation-settings: "wdth" 75;
+  }
+
   .container-custom {
     width: 100%;
     max-width: 1400px;

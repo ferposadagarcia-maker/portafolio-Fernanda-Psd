@@ -14,10 +14,12 @@ export interface StyleCopy {
   readonly paper: string;
   readonly dark: string;
   readonly bodySample: string;
-  readonly fontLabel: string;
-  readonly fontSample: string;
-  readonly frameNumber: string;
-  readonly candidateNames: readonly string[];
+  readonly displayIndex: string;
+  readonly projectsTitle: string;
+  readonly projectsSubtitle: string;
+  readonly nameFirst: string;
+  readonly nameSecond: string;
+  readonly displayCandidateNames: readonly string[];
 }
 
 export const styleContent: Record<Locale, StyleCopy> = {
@@ -27,7 +29,7 @@ export const styleContent: Record<Locale, StyleCopy> = {
     sectionIndex: "01 — Style",
     palette: "Palette",
     typography: "Typography",
-    candidates: "Font candidates",
+    candidates: "Display font candidates",
     components: "Components",
     surfaces: "Surfaces",
     primary: "Primary button",
@@ -35,10 +37,12 @@ export const styleContent: Record<Locale, StyleCopy> = {
     paper: "Photographic copy",
     dark: "Dark surface",
     bodySample: "The site lives in the darkroom. Cream is reserved for type and photographic copies.",
-    fontLabel: "LABEL / 01",
-    fontSample: "The darkroom holds its breath.\nRed light touches the paper.\nAn image appears, slowly.",
-    frameNumber: "12A",
-    candidateNames: ["Space Mono", "DM Mono", "IBM Plex Mono"],
+    displayIndex: "01 — Projects",
+    projectsTitle: "Selected projects",
+    projectsSubtitle: "A quiet index of recent work, developed between red light and paper.",
+    nameFirst: "Fernanda",
+    nameSecond: "Posada.",
+    displayCandidateNames: ["Archivo", "League Gothic", "Space Grotesk Bold", "Space Mono Bold"],
   },
   es: {
     eyebrow: "Fase 01 — Sistema visual",
@@ -46,7 +50,7 @@ export const styleContent: Record<Locale, StyleCopy> = {
     sectionIndex: "01 — Estilo",
     palette: "Paleta",
     typography: "Tipografía",
-    candidates: "Candidatas de fuente",
+    candidates: "Candidatas para títulos",
     components: "Componentes",
     surfaces: "Superficies",
     primary: "Botón primario",
@@ -54,9 +58,11 @@ export const styleContent: Record<Locale, StyleCopy> = {
     paper: "Copia fotográfica",
     dark: "Superficie oscura",
     bodySample: "El sitio vive en el cuarto oscuro. El crema se reserva para el texto y las copias.",
-    fontLabel: "ETIQUETA / 01",
-    fontSample: "El cuarto oscuro contiene el aire.\nLa luz roja toca el papel.\nUna imagen aparece, despacio.",
-    frameNumber: "12A",
-    candidateNames: ["Space Mono", "DM Mono", "IBM Plex Mono"],
+    displayIndex: "01 — Proyectos",
+    projectsTitle: "Proyectos seleccionados",
+    projectsSubtitle: "Un índice tranquilo de trabajo reciente, desarrollado entre luz roja y papel.",
+    nameFirst: "Fernanda",
+    nameSecond: "Posada.",
+    displayCandidateNames: ["Archivo", "League Gothic", "Space Grotesk Bold", "Space Mono Bold"],
   },
 };

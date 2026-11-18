@@ -1,33 +1,34 @@
 "use client";
 
-import { DM_Mono, IBM_Plex_Mono } from "next/font/google";
+import type { CSSProperties } from "react";
+import { League_Gothic, Space_Grotesk } from "next/font/google";
 import { LanguageProvider, useLanguage } from "@/components/shared/language-provider";
 import { LocaleSwitch } from "@/components/shared/locale-switch";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { navigation } from "@/lib/content/navigation";
 import { styleContent } from "@/lib/content/style";
 
 // TODO: borrar en Fase 6.
 const unlockScroll = `document.documentElement.classList.remove("entry-active");`;
 
-const dmMono = DM_Mono({
+const leagueGothic = League_Gothic({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-dm-mono",
+  weight: ["400"],
+  variable: "--font-league-gothic",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-ibm-plex-mono",
+  weight: ["700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const candidateFonts = [
+const displayCandidates = [
+  "var(--font-archivo)",
+  "var(--font-league-gothic)",
+  "var(--font-space-grotesk)",
   "var(--font-space-mono)",
-  "var(--font-dm-mono)",
-  "var(--font-ibm-plex-mono)",
 ] as const;
 
 const swatches = [
@@ -48,7 +49,7 @@ function StylePreview() {
 
   return (
     <div
-      className={`${dmMono.variable} ${ibmPlexMono.variable} surface-dark min-h-screen pb-20 pt-28`}
+      className={`${leagueGothic.variable} ${spaceGrotesk.variable} surface-dark min-h-screen pb-20 pt-28`}
     >
       <script dangerouslySetInnerHTML={{ __html: unlockScroll }} />
 
@@ -58,7 +59,7 @@ function StylePreview() {
             <p className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
               {content.eyebrow}
             </p>
-            <h1 className="mt-3">{content.title}</h1>
+            <h1 className="display-condensed mt-3">{content.title}</h1>
           </div>
           <LocaleSwitch />
         </div>
@@ -95,8 +96,10 @@ function StylePreview() {
           </h2>
           <div className="mt-6 grid gap-8 md:grid-cols-3">
             <div>
-              <span className="font-serif text-6xl leading-none">Aa</span>
-              <p className="mt-2 font-mono text-xs">Instrument Serif</p>
+              <span className="font-display display-condensed text-6xl font-extrabold leading-[0.9]">
+                Aa
+              </span>
+              <p className="mt-2 font-mono text-xs">Archivo Condensed</p>
             </div>
             <div>
               <span className="font-mono text-3xl font-bold leading-tight">Aa</span>
@@ -112,32 +115,27 @@ function StylePreview() {
           <h2 id="style-candidates" className="font-mono text-sm font-bold uppercase tracking-[0.2em]">
             {content.candidates}
           </h2>
-          <div className="mt-6 grid gap-5 lg:grid-cols-3">
-            {candidateFonts.map((fontFamily, index) => (
+          <div className="mt-6 grid gap-6">
+            {displayCandidates.map((fontFamily, index) => (
               <article
                 key={fontFamily}
-                className="min-w-0 border border-[var(--border)] bg-[var(--color-darkroom-raised)] p-5"
-                style={{ fontFamily }}
+                className="min-w-0 border border-[var(--border)] bg-[var(--color-darkroom)] p-5 md:p-8"
+                style={{ "--font-display": fontFamily } as CSSProperties}
               >
-                <p className="text-[0.625rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
-                  {content.candidateNames[index]}
+                <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
+                  {content.displayCandidateNames[index]}
                 </p>
-                <nav aria-label={content.candidates} className="mt-4">
-                  <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[0.625rem] font-bold uppercase tracking-[0.18em] text-[var(--color-paper-dim)]">
-                    {navigation.map((item) => (
-                      <li key={item.href}>{item.label[locale]}</li>
-                    ))}
-                  </ul>
-                </nav>
-                <p className="mt-5 text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--color-paper)]">
-                  {content.fontLabel}
-                </p>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--color-paper-dim)]">
-                  {content.fontSample}
-                </p>
-                <p className="mt-4 text-xs font-bold text-[var(--color-grease-blue)]">
-                  {content.frameNumber}
-                </p>
+                <h3 className="display-condensed mt-5 text-[clamp(3.5rem,11vw,9.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em]">
+                  <span className="block">{content.nameFirst}</span>
+                  <span className="block text-[var(--color-safelight)]">{content.nameSecond}</span>
+                </h3>
+                <div className="mt-8">
+                  <SectionHeading
+                    index={content.displayIndex}
+                    title={content.projectsTitle}
+                    description={content.projectsSubtitle}
+                  />
+                </div>
               </article>
             ))}
           </div>

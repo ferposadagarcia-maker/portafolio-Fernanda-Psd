@@ -38,7 +38,7 @@ export function SiteHeader() {
       <div className="container-custom flex h-16 items-center justify-between gap-4">
         <a
           href="#top"
-          className="font-serif text-2xl tracking-tight text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
+          className="font-display display-condensed text-[clamp(1.5rem,2vw,2rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.035em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
           aria-label={`${siteConfig.name} — ${content.homeLabel}`}
         >
           {siteConfig.shortName}

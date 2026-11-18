@@ -44,7 +44,7 @@ export function Work() {
                   <p className="text-[0.625rem] font-bold uppercase tracking-[0.26em] text-[var(--color-film-amber)]">
                     {content.empty.status}
                   </p>
-                  <p className="mt-4 font-serif text-[clamp(1.75rem,3vw,2.5rem)] leading-tight">
+                  <p className="font-display display-condensed mt-4 text-[clamp(1.75rem,3vw,2.5rem)] leading-[0.95] tracking-[-0.03em]">
                     {content.empty.title}
                   </p>
                   <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">

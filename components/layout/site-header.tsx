@@ -7,7 +7,7 @@ import { headerContent } from "@/lib/content/header";
 import { navigation } from "@/lib/content/navigation";
 import { siteConfig } from "@/lib/content/site";
 
-/** Paper header with a keyboard-accessible mobile menu. */
+/** Darkroom header with a keyboard-accessible mobile menu. */
 export function SiteHeader() {
   const { locale } = useLanguage();
   const content = headerContent[locale];
@@ -34,11 +34,11 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-paper)]">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-darkroom)]">
       <div className="container-custom flex h-16 items-center justify-between gap-4">
         <a
           href="#top"
-          className="font-serif text-2xl tracking-tight text-[var(--color-ink)] hover:text-[var(--color-safelight-deep)]"
+          className="font-serif text-2xl tracking-tight text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
           aria-label={`${siteConfig.name} — ${content.homeLabel}`}
         >
           {siteConfig.shortName}
@@ -53,7 +53,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-[var(--text-secondary)] hover:text-[var(--color-safelight-deep)]"
+                  className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-[var(--color-paper-dim)] hover:text-[var(--color-film-amber)]"
                 >
                   {item.label[locale]}
                 </a>
@@ -69,7 +69,7 @@ export function SiteHeader() {
         <button
           ref={toggleRef}
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border)] font-mono text-sm text-[var(--color-ink)] md:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border)] font-mono text-sm text-[var(--color-paper)] md:hidden"
           aria-expanded={open}
           aria-controls="site-mobile-nav"
           aria-label={open ? content.closeMenu : content.openMenu}
@@ -84,14 +84,14 @@ export function SiteHeader() {
           ref={menuRef}
           id="site-mobile-nav"
           aria-label={content.navLabel}
-          className="surface-paper border-t border-[var(--border)] md:hidden"
+          className="surface-dark border-t border-[var(--border)] md:hidden"
         >
           <ul className="container-custom flex flex-col py-2">
             {navigation.map((item) => (
               <li key={item.href} className="border-b border-[var(--border)] last:border-0">
                 <a
                   href={item.href}
-                  className="block py-3 font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-ink)] hover:text-[var(--color-safelight-deep)]"
+                  className="block py-3 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
                   onClick={() => setOpen(false)}
                 >
                   {item.label[locale]}

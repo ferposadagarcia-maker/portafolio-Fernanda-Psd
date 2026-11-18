@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Instrument_Serif, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { SmoothScrollProvider } from "@/components/shared/smooth-scroll-provider";
@@ -12,10 +12,10 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
-const manrope = Manrope({
+const spaceMono = Space_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
   display: "swap",
 });
 
@@ -47,9 +47,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-entry="pending"
-      className={`${instrumentSerif.variable} ${manrope.variable}`}
+      className={`${instrumentSerif.variable} ${spaceMono.variable}`}
     >
-      <body className="antialiased font-sans">
+      <body className="antialiased font-mono">
         {/* Raw inline script at the top of <body>: it runs before hydration so
             returning visitors never paint the entry overlay. */}
         <script

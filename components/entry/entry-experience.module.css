@@ -1,4 +1,4 @@
-/* Minimal darkroom entry: a black screen with two actions. */
+/* Minimal darkroom entry: una pantalla oscura con dos acciones. */
 
 .root {
   position: fixed;
@@ -8,7 +8,7 @@
   place-items: center;
   height: 100dvh;
   min-height: 100vh;
-  background: var(--background-dark);
+  background: var(--color-darkroom);
   overscroll-behavior: none;
   touch-action: manipulation;
 }
@@ -24,37 +24,41 @@
 .button {
   min-height: 44px;
   padding: 0.75rem 1.75rem;
-  border: 1px solid var(--background);
+  border: 1px solid var(--color-darkroom-line);
   border-radius: 999px;
   background: transparent;
-  color: var(--background);
+  color: var(--color-paper);
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   transition:
     background-color var(--transition-fast),
+    border-color var(--transition-fast),
     color var(--transition-fast);
 }
 
 .buttonPrimary {
-  background: var(--background);
-  color: var(--background-dark);
+  background: var(--color-safelight);
+  border-color: var(--color-safelight);
+  color: var(--color-paper);
 }
 
 .button:hover {
-  background: var(--background);
-  color: var(--background-dark);
+  background: var(--color-darkroom-raised);
+  border-color: var(--color-film-amber);
+  color: var(--color-paper);
 }
 
 .buttonPrimary:hover {
-  background: transparent;
-  color: var(--background);
+  background: var(--color-safelight-deep);
+  border-color: var(--color-safelight-deep);
+  color: var(--color-paper);
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--background);
+  outline: 2px solid var(--color-film-amber);
   outline-offset: 3px;
 }

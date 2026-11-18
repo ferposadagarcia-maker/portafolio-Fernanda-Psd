@@ -27,10 +27,10 @@ export function SectionHeading({
   return (
     <div className={`grid gap-6 md:grid-cols-12 md:items-end md:gap-8 ${className}`}>
       <div className="min-w-0 md:col-span-7">
-        <p className="flex items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-[var(--color-safelight-deep)]">
+        <p className="flex items-center gap-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
           <span className="h-px w-8 shrink-0 bg-[var(--color-safelight)]" aria-hidden="true" />
           <span>({number.trim()})</span>
-          {label ? <span className="text-[var(--text-muted)]">{label}</span> : null}
+          {label ? <span className="text-[var(--color-paper-dim)]">{label}</span> : null}
         </p>
         <h2
           id={id}

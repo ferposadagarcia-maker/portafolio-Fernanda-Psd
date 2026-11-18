@@ -24,7 +24,7 @@ export function About() {
               className="gradient-iridescent mt-10 hidden aspect-square max-w-[15rem] items-center justify-center rounded-[var(--radius-3xl)] border border-[var(--border)] md:flex"
               aria-hidden="true"
             >
-              <span className="font-serif text-7xl leading-none text-[rgba(118,40,61,0.28)]">
+              <span className="font-serif text-7xl leading-none text-[var(--color-safelight-deep)]">
                 ✳
               </span>
             </div>

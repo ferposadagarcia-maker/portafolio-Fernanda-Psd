@@ -6,7 +6,7 @@
 
 ## La idea
 
-Un portafolio que se **revela** como una fotografía analógica. Luz roja de cuarto oscuro, papel fotográfico, hojas de contactos y negativos. Divertido pero creativo, con las vacas como firma discreta. De revelar fotos a revelar código.
+Un portafolio que se **revela** como una fotografía analógica. Todo el sitio vive en el cuarto oscuro: fondo `#0A0505` con tinte rojo; el crema `#E9DFCF` solo para texto y copias fotográficas, nunca como fondo de sección. Luz roja de seguridad, hojas de contactos y negativos. Divertido pero creativo, con las vacas como firma discreta. De revelar fotos a revelar código.
 
 **Objetivo:** conseguir el primer trabajo como desarrolladora (frontend, abierta a full stack). Público: reclutadores, empresas creativas y clientes freelance. Debe verse completo en español e inglés.
 
@@ -49,11 +49,12 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 **Hecho cuando:** `tsc`, `lint` y `build` pasan y el sitio abre con un entry placeholder.
 
 ### Fase 1 — Jue 19: sistema visual
-- [x] Tokens en `globals.css`: negro cálido, rojo de luz de seguridad, papel crema (propuesta inicial, Fer ajusta)
-- [x] Tipografías (las actuales, salvo que Fer cambie)
+- [x] Tokens en `globals.css`: fondo oscuro `#0A0505`, rojo de luz de seguridad, crema solo para texto y copias (paleta definitiva en Fase 1b)
+- [x] Tipografías: Space Mono para todo el texto e Instrument Serif solo para títulos grandes (Manrope eliminada)
 - [x] Layout base, header, footer, selector de idioma verificado
 - [x] Reescribir `DESIGN_SYSTEM.md` corto
 - [x] Ruta temporal `/style` para revisar a ojo colores, tipografía y componentes base (se borra en la Fase 6)
+- [x] Fase 1b: ambiente de cuarto oscuro, marco vacío en el Hero y candidatas de fuente en `/style`
 **Hecho cuando:** la página vacía ya "se siente" del concepto.
 
 ### Fase 2 — Vie 20: Entry + Hero
@@ -112,5 +113,6 @@ El entry, los proyectos y las skills no se recortan.
 | Fecha | Qué se hizo | Commit |
 |---|---|---|
 | Fase 0 | Respaldo y limpieza: sin `/visual-lab`, sin PixiJS, entry placeholder | fbcaa2f |
-| Fase 1 | Sistema visual cuarto oscuro: tokens, tipografías, superficies, header/footer y `/style` | feat: visual system for cuarto oscuro |
+| Fase 1 | Sistema visual cuarto oscuro: tokens, tipografías, superficies, header/footer y `/style` | 6d874b3 |
+| Fase 1b | Paleta oscura definitiva y tipografía mono; marco vacío en el Hero y `/style` actualizado | feat: darkroom palette and mono typography |
 | | | |

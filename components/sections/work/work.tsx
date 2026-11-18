@@ -40,8 +40,8 @@ export function Work() {
           <SectionReveal className="mt-14 md:mt-16">
             <div className="grid gap-6 md:grid-cols-12">
               <div className="md:col-span-7 md:col-start-6">
-                <div className="rounded-[var(--radius-2xl)] border border-dashed border-[rgba(118,40,61,0.24)] bg-[var(--surface)] p-7 md:p-10">
-                  <p className="text-[0.625rem] font-semibold uppercase tracking-[0.26em] text-[var(--accent)]">
+                <div className="rounded-[var(--radius-2xl)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-7 md:p-10">
+                  <p className="text-[0.625rem] font-bold uppercase tracking-[0.26em] text-[var(--color-film-amber)]">
                     {content.empty.status}
                   </p>
                   <p className="mt-4 font-serif text-[clamp(1.75rem,3vw,2.5rem)] leading-tight">

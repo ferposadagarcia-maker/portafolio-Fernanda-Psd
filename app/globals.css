@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Cuarto oscuro — paleta base */
-  --color-darkroom: #0B0707;
-  --color-safelight: #E02B20;
-  --color-safelight-deep: #8F1510;
-  --color-paper: #F4EDE1;
-  --color-paper-dim: #E6DCCB;
-  --color-ink: #1A1210;
+  /* Cuarto oscuro — paleta definitiva */
+  --color-darkroom: #0A0505;
+  --color-darkroom-raised: #140808;
+  --color-darkroom-line: #2A1212;
+  --color-safelight: #B8261F;
+  --color-safelight-deep: #6E120F;
+  --color-paper: #E9DFCF;
+  --color-paper-dim: #A89A88;
+  --color-film-amber: #D9922E;
+  --color-grease-blue: #9FB8C9;
 
-  /* Alias heredados: se eliminan cuando no los use ningún componente. */
+  /* Alias heredados: apuntan a la paleta oscura y se eliminan en fases posteriores. */
   --color-photo-paper: var(--color-paper);
   --color-darkroom-black: var(--color-darkroom);
   --color-deep-burgundy: var(--color-safelight-deep);
-  --color-light-leak: var(--color-safelight);
-  --color-amber-emulsion: var(--color-safelight-deep);
+  --color-light-leak: var(--color-safelight-deep);
+  --color-amber-emulsion: var(--color-film-amber);
   --color-silver-halide: var(--color-paper-dim);
-  --color-soft-rose: var(--color-safelight);
+  --color-soft-rose: var(--color-paper);
 
   /* Semantic Colors */
   --color-background: var(--background);
@@ -33,10 +36,9 @@
   --color-surface-strong: var(--surface-strong);
   --color-interactive: var(--interactive);
 
-  /* Typography */
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* Typography: una sola voz, salvo los títulos grandes en serif. */
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-space-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -47,10 +49,10 @@
   --radius-3xl: 1.5rem;
 
   /* Shadows */
-  --shadow-soft: 0 4px 20px -2px color-mix(in srgb, var(--color-darkroom) 7%, transparent);
-  --shadow-medium: 0 8px 30px -4px color-mix(in srgb, var(--color-darkroom) 10%, transparent);
-  --shadow-strong: 0 20px 60px -10px color-mix(in srgb, var(--color-darkroom) 16%, transparent);
-  --shadow-glow: 0 0 40px -10px color-mix(in srgb, var(--color-safelight) 28%, transparent);
+  --shadow-soft: 0 4px 20px -2px color-mix(in srgb, var(--color-darkroom) 70%, transparent);
+  --shadow-medium: 0 8px 30px -4px color-mix(in srgb, var(--color-darkroom) 80%, transparent);
+  --shadow-strong: 0 20px 60px -10px color-mix(in srgb, var(--color-darkroom) 85%, transparent);
+  --shadow-glow: 0 0 40px -10px color-mix(in srgb, var(--color-safelight-deep) 45%, transparent);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -71,20 +73,20 @@
   --space-4xl: 6rem;
   --space-5xl: 8rem;
 
-  /* Alias de los tokens anteriores, apuntando a la nueva paleta. */
-  --background: var(--color-paper);
-  --background-secondary: var(--color-paper-dim);
+  /* Alias semánticos: fondos a darkroom, textos a paper. */
+  --background: var(--color-darkroom);
+  --background-secondary: var(--color-darkroom-raised);
   --background-dark: var(--color-darkroom);
-  --foreground: var(--color-ink);
-  --text-primary: var(--color-ink);
-  --text-secondary: color-mix(in srgb, var(--color-ink) 72%, var(--color-paper));
-  --text-muted: color-mix(in srgb, var(--color-ink) 55%, var(--color-paper));
+  --foreground: var(--color-paper);
+  --text-primary: var(--color-paper);
+  --text-secondary: var(--color-paper-dim);
+  --text-muted: color-mix(in srgb, var(--color-paper-dim) 78%, var(--color-darkroom));
   --accent: var(--color-safelight);
   --accent-hover: var(--color-safelight-deep);
-  --border: color-mix(in srgb, var(--color-ink) 16%, var(--color-paper));
-  --surface: color-mix(in srgb, var(--color-paper) 88%, transparent);
-  --surface-strong: color-mix(in srgb, var(--color-paper) 96%, transparent);
-  --interactive: var(--color-safelight);
+  --border: var(--color-darkroom-line);
+  --surface: var(--color-darkroom-raised);
+  --surface-strong: var(--color-darkroom-raised);
+  --interactive: var(--color-film-amber);
 }
 
 @layer base {
@@ -100,15 +102,24 @@
   }
 
   body {
-    background: radial-gradient(
-      ellipse at top,
-      var(--color-paper) 0%,
-      var(--color-paper-dim) 100%
-    );
-    color: var(--color-ink);
-    font-family: var(--font-sans);
+    background-color: var(--color-darkroom);
+    /* Resplandor de luz de seguridad detrás del hero + viñeta en los bordes. */
+    background-image:
+      radial-gradient(
+        ellipse 70% 42% at 50% 0%,
+        color-mix(in srgb, var(--color-safelight-deep) 32%, transparent) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 92% 92% at 50% 45%,
+        transparent 42%,
+        color-mix(in srgb, var(--color-darkroom) 92%, transparent) 100%
+      );
+    background-attachment: fixed;
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: clamp(0.9375rem, 0.92rem + 0.12vw, 1rem);
     line-height: 1.7;
-    font-size: clamp(0.9375rem, 0.9rem + 0.1875vw, 1rem);
     overflow-x: hidden;
   }
 
@@ -134,7 +145,7 @@
     font-weight: 400;
     line-height: 1.15;
     letter-spacing: -0.02em;
-    color: var(--color-ink);
+    color: var(--color-paper);
     text-wrap: balance;
   }
 
@@ -163,6 +174,7 @@
   }
 
   p {
+    max-width: 62ch;
     color: var(--text-secondary);
     text-wrap: pretty;
   }
@@ -174,7 +186,7 @@
   }
 
   a:hover {
-    color: var(--color-safelight-deep);
+    color: var(--color-film-amber);
   }
 
   ::selection {
@@ -187,10 +199,14 @@
     outline-offset: 2px;
     border-radius: var(--radius-sm);
   }
+
+  /* El entry mueve el foco al título: ese foco programático no muestra anillo. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 @layer components {
-  /* Contenedor base y superficies reutilizables. */
   .container-custom {
     width: 100%;
     max-width: 1400px;
@@ -198,9 +214,14 @@
     padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   }
 
+  /* Solo para copias fotográficas; nunca como fondo de sección. */
   .surface-paper {
     background: var(--color-paper);
-    color: var(--color-ink);
+    color: var(--color-darkroom);
+  }
+
+  .surface-paper p {
+    color: var(--color-darkroom);
   }
 
   .surface-dark {
@@ -210,35 +231,35 @@
 
   /* Heredados del rediseño anterior; se retiran con los alias. */
   .glass {
-    background: var(--surface);
+    background: color-mix(in srgb, var(--color-darkroom-raised) 88%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(1.15);
     backdrop-filter: blur(14px) saturate(1.15);
     border: 1px solid var(--border);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 50%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 12%, transparent);
   }
 
   .glass-subtle {
-    background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+    background: color-mix(in srgb, var(--color-darkroom-raised) 55%, transparent);
     -webkit-backdrop-filter: blur(10px) saturate(1.05);
     backdrop-filter: blur(10px) saturate(1.05);
-    border: 1px solid color-mix(in srgb, var(--color-paper-dim) 60%, transparent);
+    border: 1px solid var(--color-darkroom-line);
   }
 
   .gradient-iridescent {
     background:
       radial-gradient(
         circle at 20% 30%,
-        color-mix(in srgb, var(--color-paper-dim) 80%, transparent) 0%,
+        color-mix(in srgb, var(--color-safelight-deep) 30%, transparent) 0%,
         transparent 55%
       ),
       radial-gradient(
         circle at 80% 70%,
-        color-mix(in srgb, var(--color-safelight) 16%, transparent) 0%,
+        color-mix(in srgb, var(--color-safelight) 18%, transparent) 0%,
         transparent 55%
       ),
       radial-gradient(
         circle at 45% 15%,
-        color-mix(in srgb, var(--color-safelight-deep) 10%, transparent) 0%,
+        color-mix(in srgb, var(--color-grease-blue) 8%, transparent) 0%,
         transparent 50%
       );
   }
@@ -247,12 +268,12 @@
     background:
       radial-gradient(
         ellipse at 70% 20%,
-        color-mix(in srgb, var(--color-safelight) 20%, transparent) 0%,
+        color-mix(in srgb, var(--color-safelight-deep) 30%, transparent) 0%,
         transparent 55%
       ),
       radial-gradient(
         ellipse at 20% 80%,
-        color-mix(in srgb, var(--color-safelight-deep) 16%, transparent) 0%,
+        color-mix(in srgb, var(--color-safelight) 16%, transparent) 0%,
         transparent 60%
       );
   }
@@ -271,8 +292,8 @@
     padding: 1px;
     background: linear-gradient(
       135deg,
-      var(--color-paper-dim) 0%,
-      color-mix(in srgb, var(--color-safelight) 55%, var(--color-paper)) 50%,
+      var(--color-darkroom-line) 0%,
+      var(--color-film-amber) 50%,
       var(--color-safelight-deep) 100%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -284,11 +305,13 @@
 
   .surface-elevated {
     background: var(--surface-strong);
+    border: 1px solid var(--border);
     box-shadow: var(--shadow-soft);
   }
 
   .surface-floating {
     background: var(--surface-strong);
+    border: 1px solid var(--border);
     box-shadow: var(--shadow-medium);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
@@ -322,29 +345,6 @@ html.entry-active body {
 
 html[data-entry="skip"] [data-entry-root] {
   display: none !important;
-}
-
-[data-hero-optics] {
-  opacity: 1;
-  transform: none;
-  transform-origin: 50% 50%;
-  transition:
-    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.entry-active [data-hero-optics] {
-  opacity: 0;
-  transform: scale(0.92) rotate(-2deg);
-}
-
-html[data-entry="revealing"] [data-hero-optics] {
-  opacity: 1;
-  transform: none;
-}
-
-html.entry-skip-reveal [data-hero-optics] {
-  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,10 +8,7 @@ interface HeroCopy {
   secondaryCta: string;
   scrollHint: string;
   visual: {
-    eyebrow: string;
-    caption: string;
-    status: string;
-    year: string;
+    frameLabel: string;
   };
 }
 
@@ -24,10 +21,7 @@ export const heroContent = {
     secondaryCta: "Get in touch",
     scrollHint: "Scroll to explore",
     visual: {
-      eyebrow: "Chaotic Nature",
-      caption: "Editorial image",
-      status: "Coming soon",
-      year: "MMXXVI",
+      frameLabel: "FRAME 01",
     },
   },
   es: {
@@ -38,10 +32,7 @@ export const heroContent = {
     secondaryCta: "Contacto",
     scrollHint: "Desliza para explorar",
     visual: {
-      eyebrow: "Chaotic Nature",
-      caption: "Imagen editorial",
-      status: "Próximamente",
-      year: "MMXXVI",
+      frameLabel: "FRAME 01",
     },
   },
 } as const satisfies Record<Locale, HeroCopy>;

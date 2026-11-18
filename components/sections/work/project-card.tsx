@@ -38,7 +38,7 @@ export function ProjectCard({ project, index, labels }: ProjectCardProps) {
           <div className="gradient-iridescent h-full w-full" aria-hidden="true" />
         )}
 
-        <span className="absolute left-4 top-4 rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.24em] text-[var(--text-muted)]">
+        <span className="absolute left-4 top-4 rounded-full border border-[var(--border)] bg-[var(--surface-strong)] px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-[0.24em] text-[var(--color-paper-dim)]">
           {String(index + 1).padStart(2, "0")}
         </span>
       </div>
@@ -51,7 +51,7 @@ export function ProjectCard({ project, index, labels }: ProjectCardProps) {
               href={project.projectUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="shrink-0 text-lg text-[var(--accent)] transition-transform hover:-translate-y-0.5"
+              className="shrink-0 text-lg text-[var(--color-film-amber)] transition-transform hover:-translate-y-0.5"
               aria-label={`${project.name} — ${labels.project}`}
             >
               ↗
@@ -67,7 +67,7 @@ export function ProjectCard({ project, index, labels }: ProjectCardProps) {
           {project.technologies.map((technology) => (
             <li
               key={technology}
-              className="rounded-full border border-[var(--border)] px-3 py-1 text-[0.6875rem] font-medium text-[var(--text-secondary)]"
+              className="rounded-full border border-[var(--border)] px-3 py-1 text-[0.6875rem] text-[var(--color-paper-dim)]"
             >
               {technology}
             </li>
@@ -81,7 +81,7 @@ export function ProjectCard({ project, index, labels }: ProjectCardProps) {
                 href={project.projectUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-[var(--accent)]"
+                className="text-[var(--color-film-amber)]"
               >
                 {labels.project} <span aria-hidden="true">↗</span>
               </a>

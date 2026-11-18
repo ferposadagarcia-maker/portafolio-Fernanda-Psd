@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "motion/react";
-import { OpticalSculpture } from "@/components/entry/optical-sculpture";
 import { useLanguage } from "@/components/shared/language-provider";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 import { heroContent } from "./hero-content";
@@ -31,9 +30,9 @@ export function Hero() {
           >
             <motion.p
               variants={fadeInUp}
-              className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-[var(--text-muted)]"
+              className="flex items-center gap-3 text-[0.6875rem] font-bold uppercase tracking-[0.28em] text-[var(--color-paper-dim)]"
             >
-              <span className="h-px w-8 shrink-0 bg-[var(--accent)]" aria-hidden="true" />
+              <span className="h-px w-8 shrink-0 bg-[var(--color-safelight)]" aria-hidden="true" />
               {content.sectionLabel}
             </motion.p>
 
@@ -44,7 +43,7 @@ export function Hero() {
               className="mt-7 font-serif text-[clamp(3.75rem,11vw,9.5rem)] leading-[0.88] tracking-[-0.04em]"
             >
               <span className="block">Fernanda</span>
-              <span className="block text-[var(--accent)]">Posada.</span>
+              <span className="block text-[var(--color-safelight)]">Posada.</span>
             </motion.h1>
 
             <motion.div
@@ -55,14 +54,14 @@ export function Hero() {
                 {content.role.map((line) => (
                   <p
                     key={line}
-                    className="text-sm font-semibold text-[var(--text-primary)] md:text-[0.9375rem]"
+                    className="text-sm font-bold text-[var(--color-paper)] md:text-[0.9375rem]"
                   >
                     {line}
                   </p>
                 ))}
               </div>
 
-              <p className="max-w-md text-base leading-relaxed text-[var(--text-secondary)] md:text-[1.0625rem]">
+              <p className="max-w-md text-base leading-relaxed text-[var(--color-paper-dim)] md:text-[1.0625rem]">
                 {content.description}
               </p>
             </motion.div>
@@ -70,62 +69,37 @@ export function Hero() {
             <motion.div variants={fadeInUp} className="mt-10 flex flex-wrap items-center gap-3">
               <a
                 href="#work"
-                className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[var(--text-primary)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-colors hover:bg-[var(--accent)]"
+                className="inline-flex min-h-11 items-center gap-3 rounded-full bg-[var(--color-safelight)] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-paper)] transition-colors hover:bg-[var(--color-safelight-deep)]"
               >
                 {content.primaryCta}
                 <span aria-hidden="true">↘</span>
               </a>
               <a
                 href="#contact"
-                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-paper)] transition-colors hover:border-[var(--color-film-amber)] hover:text-[var(--color-film-amber)]"
               >
                 {content.secondaryCta}
               </a>
             </motion.div>
           </motion.div>
 
-          {/* Prepared visual slot: no image is invented, only the frame is built. */}
+          {/* Marco reservado para la imagen que llegará en la Fase 2. */}
           <motion.figure
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0 lg:ml-auto"
           >
-            <div className="gradient-iridescent relative aspect-[5/6] overflow-hidden rounded-[var(--radius-3xl)] border border-[var(--border)] bg-[var(--background-secondary)] shadow-[var(--shadow-strong)]">
-              <div
-                className="light-leak absolute inset-0 opacity-60"
-                aria-hidden="true"
-              />
-              <div
-                className="absolute inset-5 rounded-[calc(var(--radius-3xl)-0.5rem)] border border-[rgba(118,40,61,0.18)]"
-                aria-hidden="true"
-              />
-
-              <div className="absolute inset-x-5 top-5 flex items-start justify-between gap-4 text-[0.6875rem] uppercase tracking-[0.24em] text-[var(--text-secondary)]">
-                <span>{content.visual.eyebrow}</span>
-                <span>{content.visual.year}</span>
-              </div>
-
-              <div
-                className="flex h-full items-center justify-center"
-                data-hero-optics=""
-              >
-                <div className="w-[78%] max-w-[22rem] translate-y-1">
-                  <OpticalSculpture variant="resting" />
-                </div>
-              </div>
-
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 border-t border-[rgba(118,40,61,0.16)] pt-3 text-[0.6875rem] uppercase tracking-[0.22em] text-[var(--text-secondary)]">
-                <span>{content.visual.caption}</span>
-                <span>{content.visual.status}</span>
-              </div>
+            <div className="relative aspect-[5/6] border border-[var(--color-darkroom-line)]">
+              <span className="absolute left-4 top-4 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-[var(--color-film-amber)]">
+                {content.visual.frameLabel}
+              </span>
             </div>
           </motion.figure>
         </div>
 
-        <div className="mt-16 flex items-center justify-between gap-6 border-t border-[var(--border)] pt-5 text-[0.625rem] uppercase tracking-[0.26em] text-[var(--text-muted)] md:mt-20">
-          <span>Chaotic Nature</span>
-          <span className="hidden sm:inline">{content.scrollHint}</span>
+        <div className="mt-16 flex items-center justify-between gap-6 border-t border-[var(--border)] pt-5 text-[0.625rem] font-bold uppercase tracking-[0.26em] text-[var(--color-paper-dim)] md:mt-20">
+          <span>{content.scrollHint}</span>
           <span aria-hidden="true">01 / 05</span>
         </div>
       </div>

@@ -107,7 +107,6 @@ export function EntryExperience() {
 
     const root = document.documentElement;
     root.dataset.entry = "complete";
-    root.classList.add("entry-skip-reveal");
     root.classList.remove("entry-active");
     setActive(false);
   }, []);

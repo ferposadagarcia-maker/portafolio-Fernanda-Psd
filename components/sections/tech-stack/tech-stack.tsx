@@ -32,7 +32,7 @@ export function TechStack() {
                 key={group.label}
                 className="min-w-0 rounded-[var(--radius-2xl)] border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8"
               >
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.26em] text-[var(--accent)]">
+                <p className="text-[0.6875rem] font-bold uppercase tracking-[0.26em] text-[var(--color-film-amber)]">
                   {group.label}
                 </p>
 

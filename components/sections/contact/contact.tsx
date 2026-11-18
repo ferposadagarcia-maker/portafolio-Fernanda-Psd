@@ -45,7 +45,7 @@ export function Contact() {
 
                 <h2
                   id="contact-title"
-                  className="display-condensed mt-5 text-[clamp(2.75rem,6vw,5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[var(--color-paper)]"
+                  className="display-title mt-5 text-[clamp(2rem,4.5vw,3.5rem)] font-bold leading-[1] tracking-[-0.02em] text-[var(--color-paper)]"
                 >
                   {content.title}
                 </h2>

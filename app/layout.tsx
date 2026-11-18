@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Archivo, Space_Mono } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { SmoothScrollProvider } from "@/components/shared/smooth-scroll-provider";
 import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 
-const archivo = Archivo({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  weight: ["700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -46,7 +46,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-entry="pending"
-      className={`${archivo.variable} ${spaceMono.variable}`}
+      className={`${spaceGrotesk.variable} ${spaceMono.variable}`}
     >
       <body className="antialiased font-mono">
         {/* Raw inline script at the top of <body>: it runs before hydration so

@@ -40,7 +40,7 @@ export function Hero() {
               id="hero-title"
               tabIndex={-1}
               variants={fadeInUp}
-              className="mt-7 font-display display-condensed text-[clamp(3.5rem,11vw,9.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em]"
+              className="display-title mt-7 text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1] tracking-[-0.02em]"
             >
               <span className="block">Fernanda</span>
               <span className="block text-[var(--color-safelight)]">Posada.</span>

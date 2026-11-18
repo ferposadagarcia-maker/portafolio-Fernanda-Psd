@@ -20,9 +20,9 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 
 ## Tipografías
 
-- `--font-display`: Archivo variable con eje `wdth` 75 (clase `.display-condensed`), Bold/ExtraBold. Nombre del Hero, títulos de sección, logotipo y titulares grandes en MAYÚSCULAS para secciones y nombre; tarjetas y otros títulos sin forzar mayúsculas. Tamaños con `clamp()`, interlineado 0.88–0.95 y tracking ligeramente negativo.
+- `--font-display`: Space Grotesk Bold (700, subset latin) para títulos grandes; interlineado 1.0 y tracking -0.02em. La clase `.display-title` centraliza el `text-transform: uppercase` del nombre del Hero, los títulos de sección y el logotipo; tarjetas y cita no fuerzan mayúsculas. Tamaños con `clamp()`; el nombre del Hero llega como máximo a 96 px.
 - `--font-mono`: Space Mono (400 y 700). Navegación, botones, etiquetas, índices `(01)`, textos pequeños y párrafos (15–16 px / 1.7 / máx. 62 ch). Estilo: mayúsculas con tracking ancho en etiquetas y botones.
-- Instrument Serif y Manrope quedan eliminadas. League Gothic y Space Grotesk se cargan únicamente en `/style` como candidatas de título.
+- Archivo, Instrument Serif, Manrope, DM Mono, IBM Plex Mono y League Gothic quedan eliminadas. `/style` solo muestra la fuente de títulos ya aplicada.
 
 ## Superficies y ambiente
 

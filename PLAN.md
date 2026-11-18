@@ -50,12 +50,13 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 
 ### Fase 1 — Jue 19: sistema visual
 - [x] Tokens en `globals.css`: fondo oscuro `#0A0505`, rojo de luz de seguridad, crema solo para texto y copias (paleta definitiva en Fase 1b)
-- [x] Tipografías: Space Mono para todo el texto y Archivo condensada para títulos (Instrument Serif y Manrope eliminadas)
+- [x] Tipografías: Space Mono para todo el texto y Space Grotesk para títulos (Archivo, Instrument Serif y Manrope eliminadas)
 - [x] Layout base, header, footer, selector de idioma verificado
 - [x] Reescribir `DESIGN_SYSTEM.md` corto
 - [x] Ruta temporal `/style` para revisar a ojo colores, tipografía y componentes base (se borra en la Fase 6)
 - [x] Fase 1b: ambiente de cuarto oscuro, marco vacío en el Hero y candidatas de fuente en `/style`
 - [x] Fase 1c: tipografía display Archivo condensada, marcas neutrales y candidatas de título en `/style`
+- [x] Fase 1d: títulos en Space Grotesk, mayúsculas centralizadas y nombre del Hero reducido
 **Hecho cuando:** la página vacía ya "se siente" del concepto.
 
 ### Fase 2 — Vie 20: Entry + Hero
@@ -116,5 +117,6 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 0 | Respaldo y limpieza: sin `/visual-lab`, sin PixiJS, entry placeholder | fbcaa2f |
 | Fase 1 | Sistema visual cuarto oscuro: tokens, tipografías, superficies, header/footer y `/style` | 6d874b3 |
 | Fase 1b | Paleta oscura definitiva y tipografía mono; marco vacío en el Hero y `/style` actualizado | f383c80 |
-| Fase 1c | Tipografía display Archivo condensada, metadatos neutrales y candidatas de título en `/style` | feat: display typography archivo condensed |
+| Fase 1c | Tipografía display Archivo condensada, metadatos neutrales y candidatas de título en `/style` | e0b7270 |
+| Fase 1d | Títulos en Space Grotesk, clase `.display-title` y nombre del Hero a 96 px máx. | feat: space grotesk titles and smaller hero name |
 | | | |

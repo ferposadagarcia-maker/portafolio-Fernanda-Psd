@@ -1,7 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { League_Gothic, Space_Grotesk } from "next/font/google";
 import { LanguageProvider, useLanguage } from "@/components/shared/language-provider";
 import { LocaleSwitch } from "@/components/shared/locale-switch";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -9,27 +7,6 @@ import { styleContent } from "@/lib/content/style";
 
 // TODO: borrar en Fase 6.
 const unlockScroll = `document.documentElement.classList.remove("entry-active");`;
-
-const leagueGothic = League_Gothic({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-league-gothic",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const displayCandidates = [
-  "var(--font-archivo)",
-  "var(--font-league-gothic)",
-  "var(--font-space-grotesk)",
-  "var(--font-space-mono)",
-] as const;
 
 const swatches = [
   { name: "--color-darkroom", value: "var(--color-darkroom)" },
@@ -48,9 +25,7 @@ function StylePreview() {
   const content = styleContent[locale];
 
   return (
-    <div
-      className={`${leagueGothic.variable} ${spaceGrotesk.variable} surface-dark min-h-screen pb-20 pt-28`}
-    >
+    <div className="surface-dark min-h-screen pb-20 pt-28">
       <script dangerouslySetInnerHTML={{ __html: unlockScroll }} />
 
       <div className="container-custom space-y-16">
@@ -59,7 +34,7 @@ function StylePreview() {
             <p className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
               {content.eyebrow}
             </p>
-            <h1 className="display-condensed mt-3">{content.title}</h1>
+            <h1 className="mt-3">{content.title}</h1>
           </div>
           <LocaleSwitch />
         </div>
@@ -96,14 +71,12 @@ function StylePreview() {
           </h2>
           <div className="mt-6 grid gap-8 md:grid-cols-3">
             <div>
-              <span className="font-display display-condensed text-6xl font-extrabold leading-[0.9]">
-                Aa
-              </span>
-              <p className="mt-2 font-mono text-xs">Archivo Condensed</p>
+              <span className="font-display text-5xl font-bold leading-[1]">Aa</span>
+              <p className="mt-2 font-mono text-xs">{content.displayFontLabel}</p>
             </div>
             <div>
               <span className="font-mono text-3xl font-bold leading-tight">Aa</span>
-              <p className="mt-2 font-mono text-xs">Space Mono</p>
+              <p className="mt-2 font-mono text-xs">{content.monoFontLabel}</p>
             </div>
             <div className="font-mono">
               <p className="text-base text-[var(--color-paper)]">{content.bodySample}</p>
@@ -111,34 +84,23 @@ function StylePreview() {
           </div>
         </section>
 
-        <section aria-labelledby="style-candidates">
-          <h2 id="style-candidates" className="font-mono text-sm font-bold uppercase tracking-[0.2em]">
-            {content.candidates}
+        <section aria-labelledby="style-display">
+          <h2 id="style-display" className="font-mono text-sm font-bold uppercase tracking-[0.2em]">
+            {content.displaySample}
           </h2>
-          <div className="mt-6 grid gap-6">
-            {displayCandidates.map((fontFamily, index) => (
-              <article
-                key={fontFamily}
-                className="min-w-0 border border-[var(--border)] bg-[var(--color-darkroom)] p-5 md:p-8"
-                style={{ "--font-display": fontFamily } as CSSProperties}
-              >
-                <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.2em] text-[var(--color-film-amber)]">
-                  {content.displayCandidateNames[index]}
-                </p>
-                <h3 className="display-condensed mt-5 text-[clamp(3.5rem,11vw,9.5rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em]">
-                  <span className="block">{content.nameFirst}</span>
-                  <span className="block text-[var(--color-safelight)]">{content.nameSecond}</span>
-                </h3>
-                <div className="mt-8">
-                  <SectionHeading
-                    index={content.displayIndex}
-                    title={content.projectsTitle}
-                    description={content.projectsSubtitle}
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
+          <article className="mt-6 min-w-0 border border-[var(--border)] bg-[var(--color-darkroom)] p-5 md:p-8">
+            <h3 className="display-title mt-5 text-[clamp(2.75rem,7vw,6rem)] font-bold leading-[1] tracking-[-0.02em]">
+              <span className="block">{content.nameFirst}</span>
+              <span className="block text-[var(--color-safelight)]">{content.nameSecond}</span>
+            </h3>
+            <div className="mt-8">
+              <SectionHeading
+                index={content.displayIndex}
+                title={content.projectsTitle}
+                description={content.projectsSubtitle}
+              />
+            </div>
+          </article>
         </section>
 
         <section aria-labelledby="style-components">

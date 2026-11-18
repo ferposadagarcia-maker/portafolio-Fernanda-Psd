@@ -6,7 +6,9 @@ export interface StyleCopy {
   readonly sectionIndex: string;
   readonly palette: string;
   readonly typography: string;
-  readonly candidates: string;
+  readonly displaySample: string;
+  readonly displayFontLabel: string;
+  readonly monoFontLabel: string;
   readonly components: string;
   readonly surfaces: string;
   readonly primary: string;
@@ -19,7 +21,6 @@ export interface StyleCopy {
   readonly projectsSubtitle: string;
   readonly nameFirst: string;
   readonly nameSecond: string;
-  readonly displayCandidateNames: readonly string[];
 }
 
 export const styleContent: Record<Locale, StyleCopy> = {
@@ -29,7 +30,9 @@ export const styleContent: Record<Locale, StyleCopy> = {
     sectionIndex: "01 — Style",
     palette: "Palette",
     typography: "Typography",
-    candidates: "Display font candidates",
+    displaySample: "Display sample",
+    displayFontLabel: "Space Grotesk",
+    monoFontLabel: "Space Mono",
     components: "Components",
     surfaces: "Surfaces",
     primary: "Primary button",
@@ -42,7 +45,6 @@ export const styleContent: Record<Locale, StyleCopy> = {
     projectsSubtitle: "A quiet index of recent work, developed between red light and paper.",
     nameFirst: "Fernanda",
     nameSecond: "Posada.",
-    displayCandidateNames: ["Archivo", "League Gothic", "Space Grotesk Bold", "Space Mono Bold"],
   },
   es: {
     eyebrow: "Fase 01 — Sistema visual",
@@ -50,7 +52,9 @@ export const styleContent: Record<Locale, StyleCopy> = {
     sectionIndex: "01 — Estilo",
     palette: "Paleta",
     typography: "Tipografía",
-    candidates: "Candidatas para títulos",
+    displaySample: "Muestra de título",
+    displayFontLabel: "Space Grotesk",
+    monoFontLabel: "Space Mono",
     components: "Componentes",
     surfaces: "Superficies",
     primary: "Botón primario",
@@ -63,6 +67,5 @@ export const styleContent: Record<Locale, StyleCopy> = {
     projectsSubtitle: "Un índice tranquilo de trabajo reciente, desarrollado entre luz roja y papel.",
     nameFirst: "Fernanda",
     nameSecond: "Posada.",
-    displayCandidateNames: ["Archivo", "League Gothic", "Space Grotesk Bold", "Space Mono Bold"],
   },
 };

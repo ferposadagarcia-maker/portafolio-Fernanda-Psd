@@ -1,3 +1,5 @@
+OBSOLETO: se reescribe en la Fase 1
+
 # Design System — Chaotic Nature
 
 **Analog Optics / Digital Nature**

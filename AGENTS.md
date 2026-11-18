@@ -1,9 +1,61 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — Reglas para agentes de IA
 
-## This is NOT the Next.js you know
+Proyecto: portafolio personal de Fer, concepto "Cuarto oscuro" (revelado de fotografía analógica).
+**Antes de cada tarea, lee `PLAN.md`.**
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Reglas generales
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+- Haz solo lo que pide la tarea. Si ves algo más por mejorar, anótalo al final del reporte; no lo hagas.
+- No agregues dependencias nuevas sin que la tarea lo pida. No quites dependencias salvo que la tarea lo indique.
+- No toques archivos fuera del alcance de la tarea.
+- Si algo es ambiguo, elige la opción más simple y dilo en el reporte.
+- Prefiere borrar código sobrante antes que dejarlo comentado.
 
-<!-- END:nextjs-agent-rules -->
+## Stack permitido
+
+Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react), Lenis (opcional), Lucide.
+**Prohibido:** Three.js, R3F, PixiJS y cualquier WebGL. Motion/Framer Motion: existe de forma temporal en el código heredado; está prohibido usarlo en código nuevo. Se elimina cuando ya no quede ningún import.
+
+## Convenciones
+
+- Todo texto visible vive en `lib/content/` con versión ES y EN. Nada de textos fijos dentro de los componentes.
+- Componentes en `components/<sección>/`. Server Components por defecto; `"use client"` solo si hay estado o efectos.
+- Estilos con Tailwind y los tokens definidos en `globals.css`. No uses colores sueltos.
+- TypeScript estricto. Sin `any`.
+
+## Animación
+
+- Solo GSAP. Limpia timelines y listeners al desmontar.
+- Respeta `prefers-reduced-motion` en todo: sin animación, el contenido debe verse completo.
+- Nada de canvas ni WebGL pesado.
+
+## Accesibilidad
+
+- El entry siempre tiene un botón "Saltar" visible y usable con teclado.
+- Foco visible, `alt` en imágenes, contraste suficiente, HTML semántico.
+
+## Rendimiento
+
+- Imágenes con `next/image`, en formatos optimizados (webp/avif).
+- No cargues JS de más: carga diferida (`dynamic import`) para lo que solo se use en una sección.
+
+## Verificación obligatoria antes de dar por terminada una tarea
+
+1. `npx tsc --noEmit`
+2. `npm run lint`
+3. `npm run build`
+
+Si algo falla, corrígelo antes de reportar.
+
+## Git
+
+- Un commit por tarea, solo cuando la verificación pase.
+- Mensajes con prefijo: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`.
+- **Nunca hagas push.** Nunca incluyas `.env` ni secretos.
+
+## Formato del reporte final
+
+1. Qué cambió (lista de archivos).
+2. Resultado de `tsc`, `lint` y `build`.
+3. Dudas o cosas pendientes que viste pero no tocaste.
+4. Hash del commit.

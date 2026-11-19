@@ -1,35 +1,32 @@
 import type { Locale } from "@/lib/locale";
 
 export interface EntryCopy {
-  readonly reveal: string;
-  readonly revelando: string;
-  readonly revelado: string;
-  readonly enter: string;
+  readonly dialogLabel: string;
   readonly skip: string;
-  readonly holdInstruction: string;
-  readonly safelight: string;
-  readonly portraitAlt: string;
+  readonly switchLabel: string;
+  readonly lampLabel: string;
+  readonly hint: string;
+  readonly lampOn: string;
+  readonly revealed: string;
 }
 
 export const entryContent = {
   en: {
-    reveal: "Reveal",
-    revelando: "Developing the print…",
-    revelado: "Developed",
-    enter: "Enter",
+    dialogLabel: "Darkroom",
     skip: "Skip",
-    holdInstruction: "Hold the tray to develop the photo",
-    safelight: "Safelight",
-    portraitAlt: "Black and white portrait of Fer",
+    switchLabel: "Red light switch",
+    lampLabel: "IN USE",
+    hint: "CLICK OR MOVE YOUR CURSOR TO DEVELOP",
+    lampOn: "Red light on",
+    revealed: "Developed",
   },
   es: {
-    reveal: "Revelar",
-    revelando: "Revelando la copia…",
-    revelado: "Revelado",
-    enter: "Entrar",
+    dialogLabel: "Cuarto oscuro",
     skip: "Saltar",
-    holdInstruction: "Mantén presionada la charola para revelar",
-    safelight: "Luz de seguridad",
-    portraitAlt: "Retrato en blanco y negro de Fer",
+    switchLabel: "Interruptor de luz roja",
+    lampLabel: "EN USO",
+    hint: "HAZ CLIC O MUEVE EL CURSOR PARA REVELAR",
+    lampOn: "Luz roja encendida",
+    revealed: "Revelado",
   },
 } as const satisfies Record<Locale, EntryCopy>;

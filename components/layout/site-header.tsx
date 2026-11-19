@@ -35,10 +35,10 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-darkroom)]">
-      <div className="container-custom flex h-16 items-center justify-between gap-4">
+      <div className="container-custom flex h-16 items-center justify-between gap-3">
         <a
           href="#top"
-          className="display-title text-[clamp(1.375rem,1.8vw,1.75rem)] font-bold leading-[1] tracking-[-0.02em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
+          className="display-title shrink-0 text-[clamp(1.375rem,1.8vw,1.75rem)] font-bold leading-[1] tracking-[-0.02em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
           aria-label={`${siteConfig.name} — ${content.homeLabel}`}
         >
           {siteConfig.shortName}
@@ -62,21 +62,34 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden md:block">
-          <LocaleSwitch />
-        </div>
+        <div className="flex items-center gap-3 md:gap-5">
+          <a
+            href="#contact"
+            aria-label={content.availabilityLabel}
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-1 text-[var(--color-paper-dim)] hover:text-[var(--color-paper)]"
+          >
+            <span className="open-to-work-led" aria-hidden="true" />
+            <span className="hidden text-[0.625rem] font-bold uppercase tracking-[0.16em] md:inline">
+              {content.availability}
+            </span>
+          </a>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border)] font-mono text-sm text-[var(--color-paper)] md:hidden"
-          aria-expanded={open}
-          aria-controls="site-mobile-nav"
-          aria-label={open ? content.closeMenu : content.openMenu}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span aria-hidden="true">{open ? "✕" : "☰"}</span>
-        </button>
+          <div className="hidden md:block">
+            <LocaleSwitch />
+          </div>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border)] font-mono text-sm text-[var(--color-paper)] md:hidden"
+            aria-expanded={open}
+            aria-controls="site-mobile-nav"
+            aria-label={open ? content.closeMenu : content.openMenu}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+          </button>
+        </div>
       </div>
 
       {open ? (

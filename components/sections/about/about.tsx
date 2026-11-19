@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLanguage } from "@/components/shared/language-provider";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { SectionReveal } from "@/components/shared/section-reveal";
@@ -20,14 +21,25 @@ export function About() {
           <SectionReveal className="md:col-span-5">
             <SectionHeading id="about-title" index={content.index} title={content.title} />
 
-            <div
-              className="gradient-iridescent mt-10 hidden aspect-square max-w-[15rem] items-center justify-center rounded-[var(--radius-3xl)] border border-[var(--border)] md:flex"
-              aria-hidden="true"
-            >
-              <span className="font-display text-[clamp(2.75rem,5vw,4rem)] leading-[1] text-[var(--color-safelight-deep)]">
-                ✳
-              </span>
-            </div>
+            <figure className="mt-10">
+              <figcaption className="mb-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-[var(--color-film-amber)]">
+                {content.visual.frameLabel}
+              </figcaption>
+              <div className="border border-[var(--color-darkroom-line)] p-3 md:p-4">
+                <div className="surface-paper rotate-[1.2deg] p-[10px] shadow-[var(--shadow-strong)]">
+                  <div className="relative aspect-[2/3] overflow-hidden">
+                    <Image
+                      src="/images/portrait.jpg"
+                      alt={content.visual.portraitAlt}
+                      width={1333}
+                      height={2000}
+                      sizes="(max-width: 768px) 70vw, 360px"
+                      className="h-full w-full object-cover object-top grayscale"
+                    />
+                  </div>
+                </div>
+              </div>
+            </figure>
           </SectionReveal>
 
           <SectionReveal className="min-w-0 md:col-span-6 md:col-start-7" delay={0.1}>

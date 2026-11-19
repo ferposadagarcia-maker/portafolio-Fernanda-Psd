@@ -1,26 +1,20 @@
 "use client";
 
-import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useLenis } from "@/components/shared/smooth-scroll-provider";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { entryContent } from "@/lib/content/entry";
 import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 import { gsap } from "@/lib/gsap";
+import { DarkroomLamp } from "./darkroom-lamp";
+import { WallSwitch } from "./wall-switch";
 import styles from "./entry-experience.module.css";
 
-const HOLD_SECONDS = 4;
-const AUTO_SECONDS = 3;
-const SHORT_PRESS_MS = 250;
-const IDLE_DELAY_MS = 6000;
+const HINT_DELAY_MS = 1200;
+const REVEAL_SECONDS = 1.6;
+const REVEAL_FALLBACK_MS = 1850;
+const REDUCED_EXIT_MS = 250;
 
 function readEntryComplete(): boolean {
   try {
@@ -44,46 +38,38 @@ export function EntryExperience() {
   const lenis = useLenis();
   const prefersReducedMotion = useReducedMotion();
 
-  /* Nothing is rendered on the server: returning visitors must not fetch the
-     portrait, and the inline bootstrap already locked the page for first visits. */
+  /* Nothing is rendered on the server: returning visitors must not download the
+     entry assets, and the inline bootstrap already locked the page for first visits. */
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
-  const [percent, setPercent] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [autoRevealing, setAutoRevealing] = useState(false);
-  const [idle, setIdle] = useState(false);
+  const [switchOn, setSwitchOn] = useState(false);
+  const [hintVisible, setHintVisible] = useState(false);
+  const [revealing, setRevealing] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const paperRef = useRef<HTMLDivElement>(null);
-  const revealRef = useRef<HTMLButtonElement>(null);
-  const enterRef = useRef<HTMLButtonElement>(null);
-
-  const progressRef = useRef({ value: 0 });
+  const veilRef = useRef<HTMLDivElement>(null);
+  const hintTimerRef = useRef<number | null>(null);
+  const reducedExitRef = useRef<number | null>(null);
+  const revealFallbackRef = useRef<number | null>(null);
+  const veilTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
   const revealTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
-  const fadeTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
-  const revealedRef = useRef(false);
   const exitRef = useRef(false);
-  const pressStartRef = useRef(0);
-  const idleTimerRef = useRef<number | null>(null);
-  const watchdogRef = useRef<number | null>(null);
-  const fadeFallbackRef = useRef<number | null>(null);
+  const revealStartedRef = useRef(false);
+  const lastPointerRef = useRef({ x: 0, y: 0, valid: false });
+
+  const clearAllTimers = useCallback(() => {
+    for (const timer of [hintTimerRef, reducedExitRef, revealFallbackRef]) {
+      if (timer.current !== null) {
+        window.clearTimeout(timer.current);
+        timer.current = null;
+      }
+    }
+  }, []);
 
   useEffect(() => {
     setActive(!readEntryComplete());
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (revealed) {
-      enterRef.current?.focus({ preventScroll: true });
-    }
-  }, [revealed]);
-
-  useEffect(() => {
-    if (active) {
-      revealRef.current?.focus({ preventScroll: true });
-    }
-  }, [active]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -106,7 +92,6 @@ export function EntryExperience() {
     }
 
     lenis.stop();
-
     return () => lenis.start();
   }, [active, lenis]);
 
@@ -122,167 +107,22 @@ export function EntryExperience() {
     return () => regions.forEach((region) => region.removeAttribute("inert"));
   }, [active]);
 
+  useEffect(() => {
+    if (active) {
+      rootRef.current
+        ?.querySelector<HTMLButtonElement>("[data-entry-switch]")
+        ?.focus({ preventScroll: true });
+    }
+  }, [active]);
+
   useEffect(
     () => () => {
+      clearAllTimers();
+      veilTweenRef.current?.kill();
       revealTweenRef.current?.kill();
-      fadeTweenRef.current?.kill();
-      if (idleTimerRef.current !== null) {
-        window.clearTimeout(idleTimerRef.current);
-      }
-      if (watchdogRef.current !== null) {
-        window.clearTimeout(watchdogRef.current);
-      }
-      if (fadeFallbackRef.current !== null) {
-        window.clearTimeout(fadeFallbackRef.current);
-      }
     },
-    []
+    [clearAllTimers]
   );
-
-  const markActivity = useCallback(() => {
-    if (idleTimerRef.current !== null) {
-      window.clearTimeout(idleTimerRef.current);
-    }
-    idleTimerRef.current = null;
-    setIdle(false);
-
-    if (revealedRef.current || prefersReducedMotion) {
-      return;
-    }
-
-    idleTimerRef.current = window.setTimeout(() => setIdle(true), IDLE_DELAY_MS);
-  }, [prefersReducedMotion]);
-
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-
-    markActivity();
-
-    return () => {
-      if (idleTimerRef.current !== null) {
-        window.clearTimeout(idleTimerRef.current);
-      }
-    };
-  }, [active, markActivity]);
-
-  const clearWatchdog = useCallback(() => {
-    if (watchdogRef.current !== null) {
-      window.clearTimeout(watchdogRef.current);
-      watchdogRef.current = null;
-    }
-  }, []);
-
-  const paint = useCallback((value: number) => {
-    const next = Math.max(0, Math.min(1, value));
-    progressRef.current.value = next;
-
-    const rounded = Math.round(next * 100);
-    setPercent((previous) => (previous === rounded ? previous : rounded));
-
-    const paper = paperRef.current;
-    if (paper) {
-      paper.style.setProperty("--photo-brightness", String(2.6 - 1.6 * next));
-      paper.style.setProperty("--photo-contrast", String(0.35 + 0.65 * next));
-      paper.style.setProperty("--photo-blur", `${(1 - next) * 10}px`);
-      paper.style.setProperty("--veil-opacity", String(0.5 - 0.35 * next));
-    }
-  }, []);
-
-  const markComplete = useCallback(() => {
-    if (revealedRef.current) {
-      return;
-    }
-
-    clearWatchdog();
-    revealedRef.current = true;
-    paint(1);
-    setAutoRevealing(false);
-    setRevealed(true);
-    markActivity();
-  }, [clearWatchdog, markActivity, paint]);
-
-  const startAuto = useCallback(() => {
-    if (revealedRef.current || prefersReducedMotion) {
-      return;
-    }
-
-    clearWatchdog();
-    revealTweenRef.current?.kill();
-    setAutoRevealing(true);
-    markActivity();
-
-    const remaining = 1 - progressRef.current.value;
-    const duration = AUTO_SECONDS * remaining;
-    revealTweenRef.current = gsap.to(progressRef.current, {
-      value: 1,
-      duration,
-      ease: "none",
-      onUpdate: () => paint(progressRef.current.value),
-      onComplete: markComplete,
-    });
-    watchdogRef.current = window.setTimeout(markComplete, (duration + 0.3) * 1000);
-  }, [clearWatchdog, markActivity, markComplete, paint, prefersReducedMotion]);
-
-  const startHold = useCallback(
-    (event: ReactPointerEvent<HTMLDivElement>) => {
-      if (revealedRef.current || prefersReducedMotion) {
-        return;
-      }
-      if (event.pointerType === "mouse" && event.button !== 0) {
-        return;
-      }
-
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-      } catch {
-        // Synthetic events (and some browsers) cannot capture a pointer id.
-      }
-      clearWatchdog();
-      pressStartRef.current = performance.now();
-      revealTweenRef.current?.kill();
-      setAutoRevealing(false);
-      markActivity();
-
-      const remaining = 1 - progressRef.current.value;
-      const duration = HOLD_SECONDS * remaining;
-      revealTweenRef.current = gsap.to(progressRef.current, {
-        value: 1,
-        duration,
-        ease: "none",
-        onUpdate: () => paint(progressRef.current.value),
-        onComplete: markComplete,
-      });
-      watchdogRef.current = window.setTimeout(markComplete, (duration + 0.3) * 1000);
-    },
-    [clearWatchdog, markActivity, markComplete, paint, prefersReducedMotion]
-  );
-
-  const endHold = useCallback(() => {
-    if (revealedRef.current || prefersReducedMotion) {
-      return;
-    }
-
-    revealTweenRef.current?.pause();
-
-    if (performance.now() - pressStartRef.current < SHORT_PRESS_MS) {
-      startAuto();
-    } else {
-      markActivity();
-    }
-  }, [markActivity, prefersReducedMotion, startAuto]);
-
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-
-    if (prefersReducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      revealTweenRef.current?.kill();
-      markComplete();
-    }
-  }, [active, markComplete, prefersReducedMotion]);
 
   const finish = useCallback(() => {
     if (exitRef.current) {
@@ -291,33 +131,127 @@ export function EntryExperience() {
 
     exitRef.current = true;
     writeEntryComplete();
+    clearAllTimers();
+    veilTweenRef.current?.kill();
     revealTweenRef.current?.kill();
-    clearWatchdog();
 
-    const complete = () => {
-      if (fadeFallbackRef.current !== null) {
-        window.clearTimeout(fadeFallbackRef.current);
-        fadeFallbackRef.current = null;
-      }
-      document.documentElement.dataset.entry = "complete";
-      document.documentElement.classList.remove("entry-active");
-      setActive(false);
-    };
+    document.documentElement.dataset.entry = "complete";
+    document.documentElement.classList.remove("entry-active");
+    setActive(false);
+  }, [clearAllTimers]);
 
-    if (prefersReducedMotion || !rootRef.current) {
-      complete();
+  const handleToggle = useCallback(() => {
+    if (exitRef.current || switchOn) {
       return;
     }
 
-    fadeTweenRef.current = gsap.to(rootRef.current, {
-      opacity: 0,
-      duration: 0.5,
-      ease: "power2.out",
-      onComplete: complete,
-    });
-    /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
-    fadeFallbackRef.current = window.setTimeout(complete, 700);
-  }, [clearWatchdog, prefersReducedMotion]);
+    setSwitchOn(true);
+
+    /* Reduced motion: no lamp flicker, no veil and no mask — straight to the Hero. */
+    if (prefersReducedMotion) {
+      setRevealing(true);
+      reducedExitRef.current = window.setTimeout(finish, REDUCED_EXIT_MS);
+      return;
+    }
+
+    hintTimerRef.current = window.setTimeout(() => setHintVisible(true), HINT_DELAY_MS);
+
+    if (veilRef.current) {
+      veilTweenRef.current?.kill();
+      veilTweenRef.current = gsap.fromTo(
+        veilRef.current,
+        { opacity: 0 },
+        { opacity: 0.35, duration: 0.9, ease: "power2.out" }
+      );
+    }
+  }, [finish, prefersReducedMotion, switchOn]);
+
+  const beginReveal = useCallback(
+    (x: number, y: number) => {
+      if (exitRef.current || revealStartedRef.current || !switchOn || prefersReducedMotion) {
+        return;
+      }
+
+      revealStartedRef.current = true;
+      setRevealing(true);
+
+      const root = rootRef.current;
+      if (!root) {
+        finish();
+        return;
+      }
+
+      const farX = Math.max(x, window.innerWidth - x);
+      const farY = Math.max(y, window.innerHeight - y);
+      const radius = Math.ceil(Math.hypot(farX, farY)) + 8;
+
+      root.style.setProperty("--reveal-x", `${x}px`);
+      root.style.setProperty("--reveal-y", `${y}px`);
+      root.style.setProperty("--reveal-radius", "0px");
+
+      revealTweenRef.current = gsap.fromTo(
+        root,
+        { "--reveal-radius": "0px" },
+        {
+          "--reveal-radius": `${radius}px`,
+          duration: REVEAL_SECONDS,
+          ease: "power2.inOut",
+          onComplete: finish,
+        }
+      );
+
+      if (veilRef.current) {
+        veilTweenRef.current?.kill();
+        veilTweenRef.current = gsap.to(veilRef.current, {
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.out",
+        });
+      }
+
+      /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
+      revealFallbackRef.current = window.setTimeout(finish, REVEAL_FALLBACK_MS);
+    },
+    [finish, prefersReducedMotion, switchOn]
+  );
+
+  useEffect(() => {
+    if (!active || !switchOn || prefersReducedMotion || revealing) {
+      return;
+    }
+
+    const isButton = (event: PointerEvent) =>
+      event.target instanceof Element && Boolean(event.target.closest("button"));
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (isButton(event)) {
+        return;
+      }
+      beginReveal(event.clientX, event.clientY);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const previous = lastPointerRef.current;
+      lastPointerRef.current = { x: event.clientX, y: event.clientY, valid: true };
+
+      if (isButton(event) || !previous.valid) {
+        return;
+      }
+
+      const distance = Math.hypot(event.clientX - previous.x, event.clientY - previous.y);
+      if (distance >= 8) {
+        beginReveal(event.clientX, event.clientY);
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+    };
+  }, [active, beginReveal, prefersReducedMotion, revealing, switchOn]);
 
   /* Focus moves to the Hero only after React commits the dialog removal. */
   useEffect(() => {
@@ -326,7 +260,24 @@ export function EntryExperience() {
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    document.getElementById("hero-title")?.focus({ preventScroll: true });
+
+    /* The removed dialog releases focus asynchronously; retry until the Hero
+       is focusable, which also covers reduced-motion style flush timing. */
+    const hero = document.getElementById("hero-title");
+    let attempts = 0;
+    let focusTimer = 0;
+
+    const focusHero = () => {
+      hero?.focus({ preventScroll: true });
+      if (hero && document.activeElement !== hero && attempts < 6) {
+        attempts += 1;
+        focusTimer = window.setTimeout(focusHero, 50);
+      }
+    };
+
+    focusTimer = window.setTimeout(focusHero, 0);
+
+    return () => window.clearTimeout(focusTimer);
   }, [active, mounted]);
 
   const handleKeyDown = useCallback(
@@ -355,11 +306,15 @@ export function EntryExperience() {
 
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
+      const current = document.activeElement;
 
-      if (event.shiftKey && document.activeElement === first) {
+      if (!root.contains(current)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && current === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && current === last) {
         event.preventDefault();
         first.focus();
       }
@@ -375,82 +330,55 @@ export function EntryExperience() {
     <div
       ref={rootRef}
       data-entry-root=""
+      data-lamp-on={switchOn ? "true" : "false"}
+      data-revealing={revealing ? "true" : undefined}
       role="dialog"
       aria-modal="true"
-      aria-label={content.safelight}
-      aria-describedby="entry-instruction"
+      aria-label={content.dialogLabel}
+      aria-describedby="entry-hint"
       className={styles.root}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.glow} aria-hidden="true" />
-      <div className={styles.vignette} aria-hidden="true" />
-      <div className={styles.grain} aria-hidden="true" />
+      <div className={styles.curtain}>
+        <div ref={veilRef} className={styles.veil} aria-hidden="true" />
+        <div className={styles.vignette} aria-hidden="true" />
+        <div className={styles.grain} aria-hidden="true" />
 
-      <button type="button" className={`${styles.button} ${styles.skip}`} onClick={finish}>
+        <div className={styles.lampSlot}>
+          <DarkroomLamp
+            on={switchOn}
+            label={content.lampLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        </div>
+
+        <div className={styles.stage}>
+          <WallSwitch
+            on={switchOn}
+            label={content.switchLabel}
+            reducedMotion={prefersReducedMotion}
+            onToggle={handleToggle}
+          />
+          <p
+            id="entry-hint"
+            className={styles.hint}
+            data-visible={hintVisible || revealing ? "true" : undefined}
+          >
+            {content.hint}
+          </p>
+        </div>
+      </div>
+
+      <button type="button" className={styles.skip} onClick={finish}>
         {content.skip}
       </button>
 
-      <div className={styles.stage}>
-        <p className={styles.safelightLabel}>{content.safelight}</p>
-
-        <div
-          className={styles.tray}
-          onPointerDown={startHold}
-          onPointerUp={endHold}
-          onPointerCancel={endHold}
-        >
-          <div ref={paperRef} className={styles.paper}>
-            <Image
-              src="/images/portrait.jpg"
-              alt={content.portraitAlt}
-              width={1333}
-              height={2000}
-              priority
-              sizes="(max-width: 640px) 70vw, 420px"
-              className={styles.photo}
-            />
-            <span className={styles.veil} aria-hidden="true" />
-          </div>
-        </div>
-
-        <div className={styles.readout}>
-          <span className={styles.counter} aria-hidden="true">
-            {String(percent).padStart(2, "0")} %
-          </span>
-          <p id="entry-instruction" className={styles.instruction} data-idle={idle ? "true" : undefined}>
-            {autoRevealing ? content.revelando : content.holdInstruction}
-          </p>
-          <p className="sr-only" role="status" aria-live="polite">
-            {revealed ? content.revelado : ""}
-          </p>
-
-          <div className={styles.actions}>
-            {!revealed ? (
-              <button
-                ref={revealRef}
-                type="button"
-                className={styles.button}
-                onClick={startAuto}
-                disabled={autoRevealing}
-              >
-                {content.reveal}
-              </button>
-            ) : (
-              <>
-                <span className={styles.revealedLabel}>{content.revelado}</span>
-                <button
-                  ref={enterRef}
-                  type="button"
-                  className={`${styles.button} ${styles.buttonPrimary}`}
-                  onClick={finish}
-                >
-                  {content.enter}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        {switchOn ? content.lampOn : ""}
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {revealing ? content.revealed : ""}
+      </p>
     </div>
   );
 }

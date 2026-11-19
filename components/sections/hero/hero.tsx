@@ -97,10 +97,11 @@ export function Hero() {
               <div className="surface-paper -rotate-[1.5deg] p-[11px] shadow-[var(--shadow-strong)]">
                 <div className="relative aspect-[2/3] overflow-hidden">
                   <Image
-                    src="/images/portrait.jpg"
-                    alt={content.visual.portraitAlt}
-                    width={1333}
-                    height={2000}
+                    src="/images/photogram.jpg"
+                    alt={content.visual.photogramAlt}
+                    width={1200}
+                    height={1800}
+                    priority
                     sizes="(max-width: 1024px) 70vw, 420px"
                     className="h-full w-full object-cover object-top grayscale"
                   />

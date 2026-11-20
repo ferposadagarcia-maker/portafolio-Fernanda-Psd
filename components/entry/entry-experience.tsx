@@ -8,13 +8,18 @@ import { entryContent } from "@/lib/content/entry";
 import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 import { gsap } from "@/lib/gsap";
 import { DarkroomLamp } from "./darkroom-lamp";
-import { WallSwitch } from "./wall-switch";
+import { FogCanvas } from "./fog-canvas";
+import { PullChain } from "./pull-chain";
 import styles from "./entry-experience.module.css";
 
-const HINT_DELAY_MS = 1200;
-const REVEAL_SECONDS = 1.6;
-const REVEAL_FALLBACK_MS = 1850;
+const PULL_HINT_DELAY_MS = 1200;
+const STIR_HINT_DELAY_MS = 1000;
+const DEVELOP_DELAY_MS = 8000;
+const REVEAL_FADE_SECONDS = 0.9;
+const REVEAL_EXIT_MS = 1050;
 const REDUCED_EXIT_MS = 250;
+const COVERAGE_DONE = 0.6;
+const COVERAGE_LATE = 0.35;
 
 function readEntryComplete(): boolean {
   try {
@@ -42,23 +47,35 @@ export function EntryExperience() {
      entry assets, and the inline bootstrap already locked the page for first visits. */
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
-  const [switchOn, setSwitchOn] = useState(false);
-  const [hintVisible, setHintVisible] = useState(false);
+  const [lampOn, setLampOn] = useState(false);
+  const [pullHintVisible, setPullHintVisible] = useState(false);
+  const [stirHintVisible, setStirHintVisible] = useState(false);
+  const [developVisible, setDevelopVisible] = useState(false);
   const [revealing, setRevealing] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
-  const hintTimerRef = useRef<number | null>(null);
+  const pullHintTimerRef = useRef<number | null>(null);
+  const stirHintTimerRef = useRef<number | null>(null);
+  const developTimerRef = useRef<number | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
   const reducedExitRef = useRef<number | null>(null);
-  const revealFallbackRef = useRef<number | null>(null);
   const veilTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
-  const revealTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
+  const curtainTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
   const exitRef = useRef(false);
+  const lampOnRef = useRef(false);
   const revealStartedRef = useRef(false);
-  const lastPointerRef = useRef({ x: 0, y: 0, valid: false });
+  const coverageRef = useRef(0);
 
   const clearAllTimers = useCallback(() => {
-    for (const timer of [hintTimerRef, reducedExitRef, revealFallbackRef]) {
+    for (const timer of [
+      pullHintTimerRef,
+      stirHintTimerRef,
+      developTimerRef,
+      revealTimerRef,
+      reducedExitRef,
+    ]) {
       if (timer.current !== null) {
         window.clearTimeout(timer.current);
         timer.current = null;
@@ -110,7 +127,7 @@ export function EntryExperience() {
   useEffect(() => {
     if (active) {
       rootRef.current
-        ?.querySelector<HTMLButtonElement>("[data-entry-switch]")
+        ?.querySelector<HTMLButtonElement>("[data-entry-chain]")
         ?.focus({ preventScroll: true });
     }
   }, [active]);
@@ -119,7 +136,7 @@ export function EntryExperience() {
     () => () => {
       clearAllTimers();
       veilTweenRef.current?.kill();
-      revealTweenRef.current?.kill();
+      curtainTweenRef.current?.kill();
     },
     [clearAllTimers]
   );
@@ -133,125 +150,122 @@ export function EntryExperience() {
     writeEntryComplete();
     clearAllTimers();
     veilTweenRef.current?.kill();
-    revealTweenRef.current?.kill();
+    curtainTweenRef.current?.kill();
 
     document.documentElement.dataset.entry = "complete";
     document.documentElement.classList.remove("entry-active");
     setActive(false);
   }, [clearAllTimers]);
 
-  const handleToggle = useCallback(() => {
-    if (exitRef.current || switchOn) {
+  useEffect(() => {
+    if (!active) {
       return;
     }
 
-    setSwitchOn(true);
+    pullHintTimerRef.current = window.setTimeout(
+      () => setPullHintVisible(true),
+      PULL_HINT_DELAY_MS
+    );
 
-    /* Reduced motion: no lamp flicker, no veil and no mask — straight to the Hero. */
-    if (prefersReducedMotion) {
-      setRevealing(true);
-      reducedExitRef.current = window.setTimeout(finish, REDUCED_EXIT_MS);
+    return () => {
+      if (pullHintTimerRef.current !== null) {
+        window.clearTimeout(pullHintTimerRef.current);
+        pullHintTimerRef.current = null;
+      }
+    };
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || !lampOn || prefersReducedMotion) {
       return;
     }
-
-    hintTimerRef.current = window.setTimeout(() => setHintVisible(true), HINT_DELAY_MS);
 
     if (veilRef.current) {
       veilTweenRef.current?.kill();
       veilTweenRef.current = gsap.fromTo(
         veilRef.current,
         { opacity: 0 },
-        { opacity: 0.35, duration: 0.9, ease: "power2.out" }
-      );
-    }
-  }, [finish, prefersReducedMotion, switchOn]);
-
-  const beginReveal = useCallback(
-    (x: number, y: number) => {
-      if (exitRef.current || revealStartedRef.current || !switchOn || prefersReducedMotion) {
-        return;
-      }
-
-      revealStartedRef.current = true;
-      setRevealing(true);
-
-      const root = rootRef.current;
-      if (!root) {
-        finish();
-        return;
-      }
-
-      const farX = Math.max(x, window.innerWidth - x);
-      const farY = Math.max(y, window.innerHeight - y);
-      const radius = Math.ceil(Math.hypot(farX, farY)) + 8;
-
-      root.style.setProperty("--reveal-x", `${x}px`);
-      root.style.setProperty("--reveal-y", `${y}px`);
-      root.style.setProperty("--reveal-radius", "0px");
-
-      revealTweenRef.current = gsap.fromTo(
-        root,
-        { "--reveal-radius": "0px" },
         {
-          "--reveal-radius": `${radius}px`,
-          duration: REVEAL_SECONDS,
-          ease: "power2.inOut",
-          onComplete: finish,
+          opacity: 0.35,
+          duration: 0.9,
+          ease: "power2.out",
         }
       );
+    }
 
-      if (veilRef.current) {
-        veilTweenRef.current?.kill();
-        veilTweenRef.current = gsap.to(veilRef.current, {
-          opacity: 0,
-          duration: 0.8,
-          ease: "power2.out",
-        });
-      }
+    if (curtainRef.current) {
+      curtainTweenRef.current?.kill();
+      curtainTweenRef.current = gsap.to(curtainRef.current, {
+        opacity: 0,
+        duration: 0.9,
+        ease: "power2.out",
+      });
+    }
+  }, [active, lampOn, prefersReducedMotion]);
 
-      /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
-      revealFallbackRef.current = window.setTimeout(finish, REVEAL_FALLBACK_MS);
-    },
-    [finish, prefersReducedMotion, switchOn]
-  );
-
-  useEffect(() => {
-    if (!active || !switchOn || prefersReducedMotion || revealing) {
+  const startReveal = useCallback(() => {
+    if (exitRef.current || revealStartedRef.current || !lampOnRef.current || prefersReducedMotion) {
       return;
     }
 
-    const isButton = (event: PointerEvent) =>
-      event.target instanceof Element && Boolean(event.target.closest("button"));
+    revealStartedRef.current = true;
+    clearAllTimers();
+    setRevealing(true);
 
-    const handlePointerDown = (event: PointerEvent) => {
-      if (isButton(event)) {
+    if (veilRef.current) {
+      veilTweenRef.current?.kill();
+      veilTweenRef.current = gsap.to(veilRef.current, {
+        opacity: 0,
+        duration: REVEAL_FADE_SECONDS,
+        ease: "power2.inOut",
+      });
+    }
+
+    /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
+    revealTimerRef.current = window.setTimeout(finish, REVEAL_EXIT_MS);
+  }, [clearAllTimers, finish, prefersReducedMotion]);
+
+  const handlePull = useCallback(() => {
+    if (exitRef.current || lampOnRef.current) {
+      return;
+    }
+
+    lampOnRef.current = true;
+    setLampOn(true);
+
+    /* Reduced motion: no flicker, no veil, no fog — straight to the Hero. */
+    if (prefersReducedMotion) {
+      setRevealing(true);
+      reducedExitRef.current = window.setTimeout(finish, REDUCED_EXIT_MS);
+      return;
+    }
+
+    stirHintTimerRef.current = window.setTimeout(
+      () => setStirHintVisible(true),
+      STIR_HINT_DELAY_MS
+    );
+
+    developTimerRef.current = window.setTimeout(() => {
+      if (exitRef.current || revealStartedRef.current) {
         return;
       }
-      beginReveal(event.clientX, event.clientY);
-    };
-
-    const handlePointerMove = (event: PointerEvent) => {
-      const previous = lastPointerRef.current;
-      lastPointerRef.current = { x: event.clientX, y: event.clientY, valid: true };
-
-      if (isButton(event) || !previous.valid) {
-        return;
+      if (coverageRef.current >= COVERAGE_LATE) {
+        startReveal();
+      } else {
+        setDevelopVisible(true);
       }
+    }, DEVELOP_DELAY_MS);
+  }, [finish, prefersReducedMotion, startReveal]);
 
-      const distance = Math.hypot(event.clientX - previous.x, event.clientY - previous.y);
-      if (distance >= 8) {
-        beginReveal(event.clientX, event.clientY);
+  const handleCoverage = useCallback(
+    (coverage: number) => {
+      coverageRef.current = coverage;
+      if (coverage >= COVERAGE_DONE) {
+        startReveal();
       }
-    };
-
-    window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-
-    return () => {
-      window.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("pointermove", handlePointerMove);
-    };
-  }, [active, beginReveal, prefersReducedMotion, revealing, switchOn]);
+    },
+    [startReveal]
+  );
 
   /* Focus moves to the Hero only after React commits the dialog removal. */
   useEffect(() => {
@@ -326,55 +340,76 @@ export function EntryExperience() {
     return null;
   }
 
+  const fogVisible = lampOn && !prefersReducedMotion;
+
   return (
     <div
       ref={rootRef}
       data-entry-root=""
-      data-lamp-on={switchOn ? "true" : "false"}
+      data-lamp-on={lampOn ? "true" : "false"}
       data-revealing={revealing ? "true" : undefined}
       role="dialog"
       aria-modal="true"
       aria-label={content.dialogLabel}
-      aria-describedby="entry-hint"
+      aria-describedby={fogVisible && stirHintVisible ? "entry-stir-hint" : undefined}
       className={styles.root}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.curtain}>
-        <div ref={veilRef} className={styles.veil} aria-hidden="true" />
-        <div className={styles.vignette} aria-hidden="true" />
-        <div className={styles.grain} aria-hidden="true" />
+      <div ref={curtainRef} className={styles.curtain} aria-hidden="true" />
 
+      {fogVisible && <FogCanvas fading={revealing} onCoverage={handleCoverage} />}
+
+      <div ref={veilRef} className={styles.veil} aria-hidden="true" />
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
+
+      <div className={styles.rig}>
         <div className={styles.lampSlot}>
           <DarkroomLamp
-            on={switchOn}
+            on={lampOn}
             label={content.lampLabel}
             reducedMotion={prefersReducedMotion}
           />
         </div>
-
-        <div className={styles.stage}>
-          <WallSwitch
-            on={switchOn}
-            label={content.switchLabel}
+        <div className={styles.chainSlot}>
+          <PullChain
+            label={content.chainLabel}
+            hint={content.pullHint}
+            hintVisible={pullHintVisible && !lampOn}
+            on={lampOn}
             reducedMotion={prefersReducedMotion}
-            onToggle={handleToggle}
+            onPull={handlePull}
           />
-          <p
-            id="entry-hint"
-            className={styles.hint}
-            data-visible={hintVisible || revealing ? "true" : undefined}
-          >
-            {content.hint}
-          </p>
         </div>
       </div>
+
+      {fogVisible && (
+        <p
+          id="entry-stir-hint"
+          className={styles.stirHint}
+          data-visible={stirHintVisible && !developVisible ? "true" : undefined}
+        >
+          {content.stirHint}
+        </p>
+      )}
+
+      {fogVisible && (
+        <button
+          type="button"
+          className={styles.develop}
+          data-visible={developVisible ? "true" : undefined}
+          onClick={startReveal}
+        >
+          {content.develop}
+        </button>
+      )}
 
       <button type="button" className={styles.skip} onClick={finish}>
         {content.skip}
       </button>
 
       <p className="sr-only" role="status" aria-live="polite">
-        {switchOn ? content.lampOn : ""}
+        {lampOn ? content.lampOn : ""}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {revealing ? content.revealed : ""}

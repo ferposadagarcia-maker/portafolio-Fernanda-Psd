@@ -1,0 +1,108 @@
+.root {
+  position: relative;
+  width: clamp(120px, 26vw, 200px);
+  height: calc(clamp(200px, 38vh, 380px) + clamp(64px, 9vh, 84px));
+}
+
+.button {
+  --chain-button-width: clamp(80px, 14vw, 120px);
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--chain-button-width);
+  height: 100%;
+  margin-left: calc(var(--chain-button-width) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-film-amber);
+  outline-offset: 6px;
+}
+
+.sway {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 0%;
+  pointer-events: none;
+}
+
+.chain {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 48px;
+  height: clamp(200px, 38vh, 380px);
+  margin-left: -24px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.7));
+}
+
+.handle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: clamp(48px, 7vw, 64px);
+  height: clamp(64px, 9vh, 84px);
+  margin-left: calc(clamp(48px, 7vw, 64px) / -2);
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.75));
+}
+
+.handle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hint {
+  position: absolute;
+  bottom: clamp(0.5rem, 2vh, 1.5rem);
+  left: calc(50% + clamp(1.5rem, 5vw, 3.5rem));
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--color-film-amber);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+  pointer-events: none;
+}
+
+.hint[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.hintArrow {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@media (max-width: 400px) {
+  .hint {
+    left: calc(50% + 1.5rem);
+    font-size: 0.5625rem;
+    letter-spacing: 0.12em;
+  }
+}

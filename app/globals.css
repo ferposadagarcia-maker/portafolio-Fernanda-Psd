@@ -372,17 +372,11 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Entry experience: bloqueo de scroll y ocultación del sitio mientras se revela. */
+/* Entry experience: bloqueo de scroll mientras la cadena y la niebla están activas. */
 html.entry-active,
 html.entry-active body {
   overflow: hidden;
   overscroll-behavior: none;
-}
-
-html.entry-active header,
-html.entry-active main,
-html.entry-active footer {
-  visibility: hidden;
 }
 
 html[data-entry="skip"] [data-entry-root] {

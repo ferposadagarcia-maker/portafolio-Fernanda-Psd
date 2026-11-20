@@ -1,0 +1,12 @@
+# IDEAS — cajón de ideas
+
+Nada de lo de aquí se hace antes de publicar, salvo que `PLAN.md` lo indique.
+
+- Footer «tendedero»: fotos colgadas con pinzas que son enlaces (LinkedIn, GitHub, correo, CV).
+- Retrato que viaja del Hero a Sobre mí con el scroll, o «disparo» del visor al llegar a Sobre mí.
+- Cameo de una vaca en el footer.
+- Sonido opcional: clic de la cadena y zumbido de la lámpara.
+- Modo «luz encendida» (tema claro).
+- Blog pequeño.
+- Sustituir el retrato por una foto reciente.
+- Sustituir el canvas 2D por el líquido WebGL (Capa 2).

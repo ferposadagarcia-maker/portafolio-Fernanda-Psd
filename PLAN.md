@@ -1,8 +1,8 @@
 # PLAN — Portafolio de Fer: "Cuarto oscuro"
 
-**Publicación objetivo:** martes 24 de noviembre de 2026
+**Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 2, Capa 1 (entry + hero)
+**Estado actual:** Fase 2, Capa 1b (entry + hero)
 
 ## La idea
 
@@ -31,7 +31,7 @@ Entry (revelado de una foto) → Hero → Proyectos (hoja de contactos) → Skil
 
 | Sección | Idea visual |
 |---|---|
-| Entry | Cuarto oscuro con interruptor de latón y lámpara roja; un clic o movimiento del cursor revela el sitio con una máscara circular. "Saltar" sigue disponible |
+| Entry | Cuarto oscuro con caja «IN USE», cadena de latón y lámpara roja: primero se jala la cadena y después se agita para revelar el sitio entre niebla. "Saltar" sigue disponible |
 | Hero | Nombre, rol y fotograma analógico como copia de papel (`FRAME 01`) |
 | Proyectos | Hoja de contactos con los 4 proyectos y círculos rojos a lápiz; página de caso por proyecto |
 | Skills | Negativos (colores invertidos) que se revelan a positivo al pasar el cursor |
@@ -60,23 +60,38 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Fase 1d: títulos en Space Grotesk, mayúsculas centralizadas y nombre del Hero reducido
 **Hecho cuando:** la página vacía ya "se siente" del concepto.
 
-### Fase 2 — Vie 20: Entry + Hero
+### Fase 2 — Entry + Hero
 
-#### Capa 1 (esta entrega)
-- [x] Entry con interruptor de latón (clic, teclado o arrastre), lámpara roja y pista ámbar; sin charola, foto, contador ni revelado automático
-- [x] Revelado por máscara circular desde el clic o el movimiento del cursor; el Hero queda debajo
-- [x] Una vez por sesión (sessionStorage), con bloqueo de scroll, `inert`, trampa de Tab, Escape y "Saltar"
-- [x] `prefers-reduced-motion`: sin parpadeo ni velo animado; el interruptor lleva directo al Hero
+#### Capa 1 (hecha)
+- [x] Entry con interruptor de latón, lámpara roja y revelado por máscara circular (sin charola, foto, contador ni revelado automático)
+- [x] Una vez por sesión (sessionStorage), bloqueo de scroll, `inert`, trampa de Tab, Escape y "Saltar"
 - [x] Indicador LED rojo «Open to work» en el header, enlazado a `#contact`; en móvil solo el LED
 - [x] Hero con `photogram.jpg` como copia de papel (`FRAME 01`) y retrato en About (`FRAME 02`)
 - [x] `CustomCursor` eliminado (cursor nativo)
 
+#### Capa 1b (esta entrega)
+- [x] Caja «IN USE» con cadena de latón y tirador de madera: primero JALAR, después AGITAR
+- [x] Lámpara roja con parpadeo corto, resplandor y cono de luz; velo rojo sobre la escena
+- [x] Niebla 2D a pantalla completa que se borra con el cursor o el dedo, con "Revelar" accesible
+- [x] Pistas de un verbo por paso, aria-live, movimiento reducido y foco final en el Hero sin anillo
+
 #### Capa 2 (no implementada todavía)
-- [ ] Revelado líquido/WebGL como capa superior, sin reemplazar la salida accesible de la Capa 1
+- [ ] Revelado líquido/WebGL con carga diferida solo en el entry, sin reemplazar la salida accesible de la Capa 1b
 
-**Hecho cuando:** se puede entrar por el interruptor, por el revelado y por "Saltar" con teclado; el indicador y las dos copias de papel se ven completas.
+#### Capa 3 (pulido)
+- [ ] QA en 1440×800 y 390×800: teclado, movimiento reducido, sin errores de consola
+- [ ] Ajustes finales de tiempos, contraste y limpieza de listeners y timers
 
-### Fase 3 — Sáb 21: Proyectos
+**Hecho cuando:** se puede entrar por la cadena, por la agitación de la niebla y por "Saltar" con teclado; el indicador y las dos copias de papel se ven completas.
+
+### Fase 2b — Hero «El visor»
+
+- [ ] Revisar el Hero como visor: encuadre, luz y transición hacia Sobre mí
+- [ ] Mantener el foco, el `alt` y la lectura en ES/EN
+
+**Hecho cuando:** el retrato se lee como una copia revelada y la llegada a Sobre mí no rompe el concepto.
+
+### Fase 3 — Sáb 21: Proyectos como hoja de contactos
 - [ ] Hoja de contactos con los 4 proyectos
 - [ ] Página de caso por proyecto (rol, stack, qué hice, enlaces)
 **Hecho cuando:** cada proyecto tiene su página con capturas y enlaces reales.
@@ -98,6 +113,17 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [ ] Despliegue en Vercel y dominio
 - [ ] Metadatos / imagen para compartir (OG)
 - [ ] QA final y publicar
+
+## Criterios de listo para publicar
+
+- [ ] Entry y Hero funcionan en desktop y móvil, con "Saltar" y movimiento reducido
+- [ ] 4 proyectos con página de caso (rol, stack, qué hice, enlaces)
+- [ ] Skills, Sobre mí con retrato, Contacto con borrador de correo y CV, y Footer funcional
+- [ ] ES/EN completos
+- [ ] `build`, `lint` y `tsc` limpios, sin errores de consola y legible a 390px
+- [ ] Lighthouse de rendimiento y accesibilidad revisado por Fer
+- [ ] Sin textos pendientes ni referencias a "Chaotic Nature"
+- [ ] Desplegado en Vercel con metadatos y OG
 
 ## Si falta tiempo, se recorta en este orden
 
@@ -132,4 +158,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 1d | Títulos en Space Grotesk, clase `.display-title` y nombre del Hero a 96 px máx. | feat: space grotesk titles and smaller hero name |
 | Fase 2 | Entry de revelado en charola con GSAP, foto en el Hero y cursor nativo | feat: darkroom reveal entry and portrait in hero |
 | Fase 2 Capa 1 | Interruptor de latón, lámpara roja, revelado por máscara, indicador y retrato en About | feat: entry layer 1, wall switch, red lamp and open-to-work indicator |
+| Fase 2 Capa 1b | Caja «IN USE» con cadena, lámpara con parpadeo, velo rojo y revelado por niebla 2D con «Revelar» accesible | feat: entry layer 1b, pull chain, in-use lamp and fog reveal |
 | | | |

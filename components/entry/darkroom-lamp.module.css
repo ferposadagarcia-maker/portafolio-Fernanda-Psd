@@ -1,97 +1,124 @@
 .root {
   position: relative;
-  width: clamp(220px, 40vw, 460px);
-  height: clamp(58px, 9vh, 88px);
+  width: clamp(240px, 42vw, 480px);
+  height: clamp(84px, 12vh, 120px);
   opacity: 0.06;
-  filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.8));
+  filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.85));
 }
 
-.root[data-on="true"] {
-  opacity: 1;
-}
-
-.housing {
+.bezel {
   position: absolute;
   inset: 0;
-  border: 1px solid #3A1E0F;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #24100E 0%, #120808 58%, #0A0505 100%);
+  padding: 14px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #4a4239 0%, #2a2520 24%, #161210 62%, #090707 100%);
   box-shadow:
-    inset 0 1px 0 rgb(233 223 207 / 0.12),
-    inset 0 -2px 6px rgb(0 0 0 / 0.8);
-  padding: clamp(6px, 1vh, 10px);
+    inset 1px 1px 0 rgb(233 223 207 / 0.24),
+    inset -1px -1px 0 rgb(0 0 0 / 0.9),
+    0 1px 0 rgb(0 0 0 / 0.7);
 }
 
-.bracket {
-  position: absolute;
-  top: -10px;
-  width: clamp(12px, 2vw, 18px);
-  height: 18px;
-  border: 1px solid #4A3218;
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(90deg, #2A1B0C, #9A7538 45%, #3A2610);
-}
-
-.bracketLeft {
-  left: 12%;
-}
-
-.bracketRight {
-  right: 12%;
-}
-
-.glass {
+.recess {
+  position: relative;
   display: flex;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
-  border: 1px solid #4A2118;
-  border-radius: 2px;
-  background: var(--color-darkroom-line);
-  box-shadow: inset 0 0 18px rgb(0 0 0 / 0.9);
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-darkroom);
+  box-shadow:
+    inset 0 3px 10px rgb(0 0 0 / 0.95),
+    inset 0 0 0 1px rgb(0 0 0 / 0.85);
 }
 
-.root[data-on="true"] .glass {
-  border-color: color-mix(in srgb, var(--color-lamp-on) 70%, #2A1212);
-  background: var(--color-lamp-on);
-  box-shadow:
-    inset 0 0 20px color-mix(in srgb, var(--color-lamp-on) 65%, black),
-    0 0 22px color-mix(in srgb, var(--color-lamp-on) 45%, transparent);
+.glassFace {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-lamp-on) 82%, var(--color-paper)) 0%,
+    var(--color-lamp-on) 48%,
+    color-mix(in srgb, var(--color-lamp-on) 68%, var(--color-darkroom)) 100%
+  );
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--color-lamp-on) 60%, black);
+  opacity: 0.1;
+  pointer-events: none;
 }
 
 .label {
+  position: relative;
+  z-index: 1;
   color: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: clamp(0.5625rem, 1.4vw, 0.6875rem);
+  font-size: clamp(0.625rem, 1.5vw, 0.8125rem);
   font-weight: 700;
   letter-spacing: 0.34em;
-  text-shadow: 0 0 8px rgb(0 0 0 / 0.65);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+  white-space: nowrap;
 }
 
-.chainHole {
+.screw {
   position: absolute;
-  bottom: -5px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #8f8272 0%, #4a4138 55%, #17120f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.65),
+    0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+.screw::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.5px;
+  left: 1.5px;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: #0b0808;
+  box-shadow: 0 1px 0 rgb(233 223 207 / 0.14);
+  transform: rotate(38deg);
+}
+
+.screwLeft {
+  left: 4px;
+}
+
+.screwRight {
+  right: 4px;
+}
+
+.chainPort {
+  position: absolute;
+  bottom: -2px;
   left: 50%;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 10px;
   transform: translateX(-50%);
-  border: 2px solid #8A6A32;
-  border-radius: 999px;
-  background: var(--color-darkroom);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.9);
+  border: 2px solid #6b5426;
+  border-top: 0;
+  border-radius: 0 0 999px 999px;
+  background: #050303;
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.95),
+    0 1px 2px rgb(0 0 0 / 0.7);
 }
 
 .glow {
   position: absolute;
-  inset: -70% -40%;
+  inset: -60% -30%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    color-mix(in srgb, var(--color-lamp-on) 52%, transparent) 0%,
-    color-mix(in srgb, var(--color-lamp-on) 18%, transparent) 38%,
-    transparent 70%
+    color-mix(in srgb, var(--color-lamp-on) 50%, transparent) 0%,
+    color-mix(in srgb, var(--color-lamp-on) 16%, transparent) 40%,
+    transparent 72%
   );
   filter: blur(22px);
   mix-blend-mode: screen;
@@ -101,15 +128,15 @@
 
 .cone {
   position: absolute;
-  top: 92%;
+  top: 96%;
   left: 4%;
   width: 92%;
   height: clamp(150px, 34vh, 330px);
   clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-lamp-on) 24%, transparent) 0%,
-    color-mix(in srgb, var(--color-lamp-on) 9%, transparent) 48%,
+    color-mix(in srgb, var(--color-lamp-on) 22%, transparent) 0%,
+    color-mix(in srgb, var(--color-lamp-on) 8%, transparent) 48%,
     transparent 100%
   );
   filter: blur(18px);

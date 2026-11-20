@@ -15,9 +15,9 @@ import styles from "./entry-experience.module.css";
 const PULL_HINT_DELAY_MS = 1200;
 const STIR_HINT_DELAY_MS = 1000;
 const DEVELOP_DELAY_MS = 8000;
-const REVEAL_FADE_SECONDS = 0.9;
-const REVEAL_EXIT_MS = 1050;
-const REDUCED_EXIT_MS = 250;
+const REVEAL_SECONDS = 1.8;
+const REVEAL_FALLBACK_MS = 2400;
+const REDUCED_EXIT_MS = 300;
 const COVERAGE_DONE = 0.6;
 const COVERAGE_LATE = 0.35;
 
@@ -63,6 +63,8 @@ export function EntryExperience() {
   const reducedExitRef = useRef<number | null>(null);
   const veilTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
   const curtainTweenRef = useRef<ReturnType<typeof gsap.to> | null>(null);
+  const revealTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const lastPointerRef = useRef<{ readonly x: number; readonly y: number } | null>(null);
   const exitRef = useRef(false);
   const lampOnRef = useRef(false);
   const revealStartedRef = useRef(false);
@@ -132,9 +134,23 @@ export function EntryExperience() {
     }
   }, [active]);
 
+  /* The fog opens from the last place the visitor pointed, keyboard users get center. */
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+
+    const trackPointer = (event: PointerEvent) => {
+      lastPointerRef.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener("pointermove", trackPointer, { passive: true });
+    return () => window.removeEventListener("pointermove", trackPointer);
+  }, [active]);
+
   useEffect(
     () => () => {
       clearAllTimers();
+      revealTimelineRef.current?.kill();
       veilTweenRef.current?.kill();
       curtainTweenRef.current?.kill();
     },
@@ -150,6 +166,7 @@ export function EntryExperience() {
       exitRef.current = true;
       writeEntryComplete();
       clearAllTimers();
+      revealTimelineRef.current?.kill();
       veilTweenRef.current?.kill();
       curtainTweenRef.current?.kill();
 
@@ -214,19 +231,81 @@ export function EntryExperience() {
 
     revealStartedRef.current = true;
     clearAllTimers();
-    setRevealing(true);
+    veilTweenRef.current?.kill();
+    curtainTweenRef.current?.kill();
 
-    if (veilRef.current) {
-      veilTweenRef.current?.kill();
-      veilTweenRef.current = gsap.to(veilRef.current, {
-        opacity: 0,
-        duration: REVEAL_FADE_SECONDS,
-        ease: "power2.inOut",
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const origin = lastPointerRef.current ?? { x: width / 2, y: height / 2 };
+    const maxRadius =
+      Math.hypot(
+        Math.max(origin.x, width - origin.x),
+        Math.max(origin.y, height - origin.y)
+      ) + 48;
+
+    const root = rootRef.current;
+    const fog = root?.querySelector<HTMLCanvasElement>("[data-entry-fog]");
+    const rig = root?.querySelector<HTMLElement>("[data-entry-rig]");
+    const curtain = curtainRef.current;
+    const veil = veilRef.current;
+
+    if (fog) {
+      gsap.set(fog, {
+        "--fog-x": `${origin.x}px`,
+        "--fog-y": `${origin.y}px`,
       });
     }
 
+    setRevealing(true);
+
+    /* One timeline keeps the layers continuous: fog, rig, veil, then the Hero. */
+    const timeline = gsap.timeline({ onComplete: () => finish(true) });
+    revealTimelineRef.current = timeline;
+
+    if (fog) {
+      timeline.fromTo(
+        fog,
+        { "--fog-radius": "0px" },
+        {
+          "--fog-radius": `${maxRadius}px`,
+          duration: REVEAL_SECONDS * 0.56,
+          ease: "power2.inOut",
+        },
+        0
+      );
+    }
+
+    if (curtain) {
+      timeline.to(curtain, { opacity: 0, duration: 0.45, ease: "power2.out" }, 0);
+    }
+
+    if (rig) {
+      timeline.to(
+        rig,
+        {
+          y: -12,
+          opacity: 0,
+          duration: REVEAL_SECONDS * 0.5,
+          ease: "power2.inOut",
+        },
+        REVEAL_SECONDS * 0.25
+      );
+    }
+
+    if (veil) {
+      timeline.to(
+        veil,
+        {
+          opacity: 0,
+          duration: REVEAL_SECONDS * 0.5,
+          ease: "power2.inOut",
+        },
+        REVEAL_SECONDS * 0.5
+      );
+    }
+
     /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
-    revealTimerRef.current = window.setTimeout(() => finish(true), REVEAL_EXIT_MS);
+    revealTimerRef.current = window.setTimeout(() => finish(true), REVEAL_FALLBACK_MS);
   }, [clearAllTimers, finish, prefersReducedMotion]);
 
   const handlePull = useCallback(() => {
@@ -237,9 +316,16 @@ export function EntryExperience() {
     lampOnRef.current = true;
     setLampOn(true);
 
-    /* Reduced motion: no flicker, no veil, no fog — straight to the Hero. */
+    /* Reduced motion: no flicker, no fog — just a short opacity fade to the Hero. */
     if (prefersReducedMotion) {
       setRevealing(true);
+      if (rootRef.current) {
+        gsap.to(rootRef.current, {
+          opacity: 0,
+          duration: REDUCED_EXIT_MS / 1000,
+          ease: "none",
+        });
+      }
       reducedExitRef.current = window.setTimeout(() => finish(true), REDUCED_EXIT_MS);
       return;
     }
@@ -367,7 +453,7 @@ export function EntryExperience() {
       <div className={styles.vignette} aria-hidden="true" />
       <div className={styles.grain} aria-hidden="true" />
 
-      <div className={styles.rig}>
+      <div data-entry-rig="" className={styles.rig}>
         <div className={styles.lampSlot}>
           <DarkroomLamp
             on={lampOn}

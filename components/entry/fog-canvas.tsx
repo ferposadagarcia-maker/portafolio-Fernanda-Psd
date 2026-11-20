@@ -10,7 +10,6 @@ const SAMPLE_INTERVAL_MS = 200;
 const CLEAR_THRESHOLD = 48;
 const MIN_RADIUS = 90;
 const MAX_RADIUS = 150;
-const FADE_SECONDS = 0.9;
 
 interface FogCanvasProps {
   readonly fading: boolean;
@@ -226,12 +225,6 @@ export function FogCanvas({ fading, onCoverage }: FogCanvasProps) {
   }, []);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      return;
-    }
-
-    fadingRef.current = fading;
     if (!fading) {
       return;
     }
@@ -241,8 +234,14 @@ export function FogCanvas({ fading, onCoverage }: FogCanvasProps) {
       frameRef.current = null;
     }
     segmentsRef.current = [];
-    gsap.to(canvas, { opacity: 0, duration: FADE_SECONDS, ease: "power2.inOut" });
   }, [fading]);
 
-  return <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      data-entry-fog=""
+      className={styles.canvas}
+      aria-hidden="true"
+    />
+  );
 }

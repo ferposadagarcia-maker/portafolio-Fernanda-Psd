@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import styles from "./pull-chain.module.css";
 
@@ -9,7 +15,7 @@ const TURN_ON_AT = 60;
 const CLICK_PULL = 40;
 const DRAG_SLOP = 8;
 
-const BEADS = Array.from({ length: 27 }, (_, index) => 12 + index * 13.4);
+const BEADS = Array.from({ length: 30 }, (_, index) => 12 + index * 12.6);
 
 interface PullChainProps {
   readonly label: string;
@@ -35,6 +41,8 @@ export function PullChain({
   const handleRef = useRef<HTMLSpanElement>(null);
   const arrowRef = useRef<HTMLSpanElement>(null);
 
+  const [keyboardNav, setKeyboardNav] = useState(false);
+
   const startYRef = useRef(0);
   const pullRef = useRef(0);
   const draggingRef = useRef(false);
@@ -42,29 +50,55 @@ export function PullChain({
   const suppressClickRef = useRef(false);
   const chainHeightRef = useRef(300);
   const springRef = useRef<gsap.core.Timeline | null>(null);
+  const idleSwayRef = useRef<gsap.core.Tween | null>(null);
 
-  useGSAP(
-    () => {
-      const sway = swayRef.current;
-      if (!sway || reducedMotion) {
-        return;
+  const startIdleSway = useCallback(() => {
+    const sway = swayRef.current;
+    if (!sway || reducedMotion) {
+      return;
+    }
+    idleSwayRef.current?.kill();
+    idleSwayRef.current = gsap.fromTo(
+      sway,
+      { rotation: -1.1 },
+      {
+        rotation: 1.1,
+        duration: 2.4,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+        transformOrigin: "50% 0%",
       }
+    );
+  }, [reducedMotion]);
 
-      gsap.fromTo(
-        sway,
-        { rotation: -1.1 },
-        {
-          rotation: 1.1,
-          duration: 2.4,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-          transformOrigin: "50% 0%",
-        }
-      );
-    },
-    { dependencies: [reducedMotion], scope: buttonRef, revertOnUpdate: true }
-  );
+  useEffect(() => {
+    const sway = swayRef.current;
+    startIdleSway();
+    return () => {
+      idleSwayRef.current?.kill();
+      if (sway) {
+        gsap.killTweensOf(sway);
+      }
+    };
+  }, [startIdleSway]);
+
+  /* The ring belongs to keyboard focus only: never on mount, pointer or click. */
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow")) {
+        setKeyboardNav(true);
+      }
+    };
+    const handlePointerDown = () => setKeyboardNav(false);
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -89,6 +123,27 @@ export function PullChain({
     []
   );
 
+  const releaseSwing = useCallback(() => {
+    const sway = swayRef.current;
+    if (!sway || reducedMotion) {
+      return;
+    }
+    idleSwayRef.current?.kill();
+    gsap.killTweensOf(sway);
+    const current = Number(gsap.getProperty(sway, "rotation")) || 0;
+    const amplitude = (current >= 0 ? 1 : -1) * Math.max(6, Math.abs(current));
+    gsap.fromTo(
+      sway,
+      { rotation: amplitude },
+      {
+        rotation: 0,
+        duration: 2,
+        ease: "elastic.out(1, 0.3)",
+        onComplete: startIdleSway,
+      }
+    );
+  }, [reducedMotion, startIdleSway]);
+
   const applyPull = (distance: number) => {
     const chain = chainRef.current;
     const handle = handleRef.current;
@@ -111,6 +166,8 @@ export function PullChain({
       return;
     }
 
+    releaseSwing();
+
     if (reducedMotion) {
       applyPull(0);
       return;
@@ -126,6 +183,8 @@ export function PullChain({
     springRef.current?.kill();
     const chain = chainRef.current;
     const handle = handleRef.current;
+
+    releaseSwing();
 
     if (reducedMotion || !chain || !handle) {
       onPull();
@@ -152,6 +211,8 @@ export function PullChain({
     }
 
     springRef.current?.kill();
+    idleSwayRef.current?.kill();
+    gsap.killTweensOf(swayRef.current);
     startYRef.current = event.clientY;
     pullRef.current = 0;
     draggingRef.current = true;
@@ -226,6 +287,7 @@ export function PullChain({
       <button
         ref={buttonRef}
         data-entry-chain=""
+        data-keyboard-nav={keyboardNav ? "true" : undefined}
         data-on={on ? "true" : "false"}
         type="button"
         role="switch"
@@ -255,11 +317,10 @@ export function PullChain({
             focusable="false"
           >
             <defs>
-              <radialGradient id="chain-bead" cx="32%" cy="28%" r="72%">
-                <stop offset="0%" stopColor="#F1D99E" />
-                <stop offset="38%" stopColor="#C79B45" />
-                <stop offset="78%" stopColor="#8A6324" />
-                <stop offset="100%" stopColor="#4A320F" />
+              <radialGradient id="chain-bead" cx="34%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="#E8CE92" />
+                <stop offset="46%" stopColor="#C29A4E" />
+                <stop offset="100%" stopColor="#7A5A28" />
               </radialGradient>
               <linearGradient id="chain-cord" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="#3B280B" />
@@ -270,31 +331,31 @@ export function PullChain({
             <circle
               cx="24"
               cy="5"
-              r="5"
+              r="4"
               fill="none"
               stroke="url(#chain-cord)"
-              strokeWidth="2.5"
+              strokeWidth="2"
             />
             <line
               x1="24"
               y1="8"
               x2="24"
-              y2="374"
+              y2="392"
               stroke="url(#chain-cord)"
-              strokeWidth="2"
+              strokeWidth="1.5"
             />
             {BEADS.map((y) => (
               <circle
                 key={y}
                 cx="24"
                 cy={y}
-                r="5.2"
+                r="3.6"
                 fill="url(#chain-bead)"
                 stroke="#3B280B"
-                strokeWidth="0.6"
+                strokeWidth="0.5"
               />
             ))}
-            <circle cx="24" cy="374" r="4" fill="url(#chain-bead)" />
+            <circle cx="24" cy="392" r="3.4" fill="url(#chain-bead)" />
           </svg>
 
           <span ref={handleRef} className={styles.handle}>
@@ -342,6 +403,13 @@ export function PullChain({
                 strokeOpacity="0.35"
                 strokeWidth="1.5"
                 strokeLinecap="round"
+              />
+              <path
+                className={styles.focusRing}
+                d="M32 4 C47 4 59 21 59 39 C59 59 45 78 32 96 C19 78 5 59 5 39 C5 21 17 4 32 4 Z"
+                fill="none"
+                stroke="var(--color-film-amber)"
+                strokeWidth="2"
               />
             </svg>
           </span>

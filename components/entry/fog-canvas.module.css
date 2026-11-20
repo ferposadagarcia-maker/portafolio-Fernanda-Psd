@@ -1,4 +1,8 @@
 .canvas {
+  --fog-x: 50%;
+  --fog-y: 50%;
+  --fog-radius: 0px;
+
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -6,4 +10,14 @@
   width: 100%;
   height: 100%;
   touch-action: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--fog-radius) at var(--fog-x) var(--fog-y),
+    transparent 96%,
+    black 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--fog-radius) at var(--fog-x) var(--fog-y),
+    transparent 96%,
+    black 100%
+  );
 }

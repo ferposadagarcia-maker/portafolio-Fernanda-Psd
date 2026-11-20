@@ -1,7 +1,7 @@
 .root {
   position: relative;
   width: clamp(120px, 26vw, 200px);
-  height: calc(clamp(200px, 38vh, 380px) + clamp(64px, 9vh, 84px));
+  height: calc(clamp(190px, 36vh, 340px) + clamp(64px, 9vh, 84px));
 }
 
 .button {
@@ -24,8 +24,17 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--color-film-amber);
-  outline-offset: 6px;
+  outline: none;
+}
+
+.focusRing {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.button[data-keyboard-nav="true"]:focus-visible .focusRing {
+  opacity: 1;
 }
 
 .sway {
@@ -41,7 +50,7 @@
   top: 0;
   left: 50%;
   width: 48px;
-  height: clamp(200px, 38vh, 380px);
+  height: clamp(190px, 36vh, 340px);
   margin-left: -24px;
   overflow: visible;
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.7));
@@ -65,7 +74,7 @@
 
 .hint {
   position: absolute;
-  bottom: clamp(0.5rem, 2vh, 1.5rem);
+  bottom: clamp(1.25rem, 3.5vh, 2.25rem);
   left: calc(50% + clamp(1.5rem, 5vw, 3.5rem));
   display: flex;
   align-items: center;

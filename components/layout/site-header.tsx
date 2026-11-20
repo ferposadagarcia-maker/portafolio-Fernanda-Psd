@@ -35,7 +35,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-darkroom)]">
-      <div className="container-custom flex h-16 items-center justify-between gap-3">
+      <div className="container-custom flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
         <a
           href="#top"
           className="display-title shrink-0 text-[clamp(1.375rem,1.8vw,1.75rem)] font-bold leading-[1] tracking-[-0.02em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
@@ -47,7 +47,7 @@ export function SiteHeader() {
           </span>
         </a>
 
-        <nav aria-label={content.navLabel} className="hidden md:block">
+        <nav aria-label={content.navLabel} className="hidden md:block md:justify-self-center">
           <ul className="flex items-center gap-6">
             {navigation.map((item) => (
               <li key={item.href}>
@@ -62,7 +62,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-3 md:gap-5">
+        <div className="flex items-center gap-3 md:justify-self-end md:gap-5">
           <a
             href="#contact"
             aria-label={content.availabilityLabel}

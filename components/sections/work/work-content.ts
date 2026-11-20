@@ -17,7 +17,7 @@ interface WorkCopy {
 
 export const workContent = {
   en: {
-    index: "02 — Work",
+    index: "03 — Work",
     title: "Selected work",
     description:
       "Project cards are ready for real case studies, images and links. Nothing is listed until the content is verified.",
@@ -33,7 +33,7 @@ export const workContent = {
     },
   },
   es: {
-    index: "02 — Proyectos",
+    index: "03 — Proyectos",
     title: "Trabajo seleccionado",
     description:
       "Las tarjetas están listas para recibir casos reales, imágenes y enlaces. No se muestra ningún proyecto hasta verificar el contenido.",

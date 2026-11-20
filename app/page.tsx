@@ -15,8 +15,8 @@ export default function Home() {
       <SiteHeader />
       <main id="top">
         <Hero />
-        <Work />
         <About />
+        <Work />
         <TechStack />
         <Contact />
       </main>

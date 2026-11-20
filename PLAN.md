@@ -27,15 +27,15 @@ Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react). 
 
 ## Estructura del sitio
 
-Entry (revelado de una foto) → Hero → Proyectos (hoja de contactos) → Skills (tiras de negativos) → Sobre mí → Blog pequeño → Contacto + CV descargable. Todo en ES/EN.
+Entry (revelado de una foto) → Hero → Sobre mí → Proyectos (hoja de contactos) → Skills (tiras de negativos) → Blog pequeño → Contacto + CV descargable. Todo en ES/EN.
 
 | Sección | Idea visual |
 |---|---|
 | Entry | Cuarto oscuro con caja «IN USE», cadena de latón y lámpara roja: primero se jala la cadena y después se agita para revelar el sitio entre niebla. "Saltar" sigue disponible |
 | Hero | Visor de cámara: retícula, HUD ámbar, marcas de esquina, luz exploradora y ajustes como parámetros |
+| Sobre mí | Mi historia: de la fotografía al código, con retrato en copia de papel (`FRAME 02`) |
 | Proyectos | Hoja de contactos con los 4 proyectos y círculos rojos a lápiz; página de caso por proyecto |
 | Skills | Negativos (colores invertidos) que se revelan a positivo al pasar el cursor |
-| Sobre mí | Mi historia: de la fotografía al código, con retrato en copia de papel (`FRAME 02`) |
 | Blog | 1–2 entradas cortas |
 | Contacto | Formulario o email + CV en PDF (ES/EN) |
 
@@ -105,14 +105,21 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [ ] Sobre mí
 - [ ] Contacto y CV descargable (ES/EN)
 
-### Fase 5 — Lun 23: Pulido
+### Fase 5 — Responsive y pulido móvil
+- [ ] Revisar el entry a 390 px y 768 px: cadena, niebla, "Saltar", teclado y movimiento reducido
+- [ ] Revisar el Hero a 390 px y 768 px: nombre, retícula, ajustes de cámara y medidor sin desbordes
+- [ ] Revisar todas las secciones a 390 px y 768 px: Sobre mí, Proyectos, Skills y Contacto
+
+**Hecho cuando:** entry, Hero y todas las secciones se leen y se usan completos en móvil y tablet, sin scroll horizontal.
+
+### Fase 6 — Lun 23: Pulido
 - [ ] Blog mínimo
 - [ ] Traducción EN completa
-- [ ] Móvil, accesibilidad y rendimiento
+- [ ] Accesibilidad y rendimiento
 - [ ] Desinstalar `motion` (criterio: `grep` sin ningún import)
 - [ ] Revisar `lucide-react`: si sigue sin usarse, desinstalarlo
 
-### Fase 6 — Mar 24: Publicación
+### Fase 7 — Mar 24: Publicación
 - [ ] Borrar la ruta temporal `/style`
 - [ ] Despliegue en Vercel y dominio
 - [ ] Metadatos / imagen para compartir (OG)
@@ -166,4 +173,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2b | Hero «El visor»: retícula, HUD, marcas de esquina, luz exploradora y ajustes de cámara | feat: viewfinder hero |
 | Fase 2 Capa 1c | Caja «IN USE» empotrada, anillo de foco en el tirador y transición larga de revelado | feat: recessed in-use lamp, focus fix and long reveal transition |
 | Fase 2c | Hero «El visor» centrado, nombre en una línea, desenfoque por letra, medidor fino y cuatro ajustes | feat: centered viewfinder hero with per-letter focus blur |
-| | | |
+| Fase 2d | Orden de secciones y navegación, navbar centrado y ajustes de cámara más ligeros | feat: section order, centered navbar and lighter camera readouts |

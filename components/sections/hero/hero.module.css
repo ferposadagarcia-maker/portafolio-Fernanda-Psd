@@ -433,16 +433,19 @@
 }
 
 .value {
-  font-size: clamp(1rem, 2vw, 1.5rem);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  letter-spacing: 0.08em;
   color: var(--color-film-amber);
   white-space: nowrap;
 }
 
 .label {
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
   color: var(--color-paper-dim);
   white-space: nowrap;
 }

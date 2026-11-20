@@ -10,8 +10,8 @@ export interface NavigationItem {
  * read the same list, so labels and destinations never drift apart.
  */
 export const navigation: readonly NavigationItem[] = [
+  { href: "#about", label: { en: "About", es: "Sobre mí" } },
   { href: "#work", label: { en: "Work", es: "Proyectos" } },
   { href: "#stack", label: { en: "Skills", es: "Skills" } },
-  { href: "#about", label: { en: "About", es: "Sobre mí" } },
   { href: "#contact", label: { en: "Contact", es: "Contacto" } },
 ];

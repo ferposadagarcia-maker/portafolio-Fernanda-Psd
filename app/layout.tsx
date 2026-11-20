@@ -7,7 +7,7 @@ import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["700"],
+  weight: ["300", "400", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });

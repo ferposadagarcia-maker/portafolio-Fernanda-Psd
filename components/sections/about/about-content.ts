@@ -13,7 +13,7 @@ interface AboutCopy {
 
 export const aboutContent = {
   en: {
-    index: "03 — About",
+    index: "02 — About",
     title: "Logic, light and a little chaos.",
     quote:
       "The most interesting interfaces sit where technical precision and visual instinct meet.",
@@ -27,7 +27,7 @@ export const aboutContent = {
     },
   },
   es: {
-    index: "03 — Sobre mí",
+    index: "02 — Sobre mí",
     title: "Lógica, luz y un poco de caos.",
     quote:
       "Las interfaces más interesantes viven donde la precisión técnica y el instinto visual se encuentran.",

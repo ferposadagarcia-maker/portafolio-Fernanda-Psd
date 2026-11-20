@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -8,16 +8,29 @@ import { gsap } from "@/lib/gsap";
 import { heroContent } from "@/lib/content/hero";
 import styles from "./hero.module.css";
 
-const METER_TICKS = 40;
+const METER_TICKS = 48;
 const LIGHT_TOP = 72;
-const DRIFT_POINTS = [
-  { x: 0.26, y: 0.3 },
-  { x: 0.54, y: 0.64 },
-  { x: 0.76, y: 0.36 },
-] as const;
+const SHARP_RADIUS = 120;
+const BLUR_RADIUS = 420;
+const MAX_BLUR = 6;
+const HINT_TIMEOUT_MS = 6000;
+
+interface TrackedLetter {
+  readonly node: HTMLElement;
+  x: number;
+  y: number;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
+}
+
+function blurForDistance(distance: number): number {
+  if (distance <= SHARP_RADIUS) {
+    return 0;
+  }
+  const ratio = clamp((distance - SHARP_RADIUS) / (BLUR_RADIUS - SHARP_RADIUS), 0, 1);
+  return ratio * ratio * (3 - 2 * ratio) * MAX_BLUR;
 }
 
 export function Hero() {
@@ -25,7 +38,9 @@ export function Hero() {
   const content = heroContent[locale];
   const prefersReducedMotion = useReducedMotion();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const isCompact = useMediaQuery("(max-width: 640px)");
+  const interactive = finePointer && !prefersReducedMotion;
+
+  const [hintVisible, setHintVisible] = useState(true);
 
   const sectionRef = useRef<HTMLElement>(null);
   const nameFrameRef = useRef<HTMLDivElement>(null);
@@ -33,6 +48,7 @@ export function Hero() {
   const lightRef = useRef<HTMLDivElement>(null);
   const meterTrackRef = useRef<HTMLDivElement>(null);
   const meterMarkerRef = useRef<HTMLDivElement>(null);
+  const scrollArrowRef = useRef<HTMLSpanElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,112 +63,125 @@ export function Hero() {
       return;
     }
 
-    const interactive = finePointer && !prefersReducedMotion;
     section.dataset.interactive = interactive ? "true" : "false";
     section.dataset.focused = "false";
-    section.dataset.pointer = interactive ? "false" : "static";
+
+    const letters: TrackedLetter[] = Array.from(
+      nameFrame.querySelectorAll<HTMLElement>("[data-letter]")
+    ).map((node) => ({ node, x: 0, y: 0 }));
 
     const reticleX = gsap.quickTo(reticle, "x", { duration: 0.35, ease: "power3.out" });
     const reticleY = gsap.quickTo(reticle, "y", { duration: 0.35, ease: "power3.out" });
-    const setReticleScale = (scale: number) => {
-      gsap.to(reticle, { scale, duration: 0.25, ease: "power2.out", overwrite: "auto" });
-    };
     const lightX = gsap.quickTo(light, "x", { duration: 0.55, ease: "power2.out" });
     const lightY = gsap.quickTo(light, "y", { duration: 0.55, ease: "power2.out" });
     const meterX = gsap.quickTo(meterMarker, "x", { duration: 0.3, ease: "power2.out" });
 
-    const localPoint = (ratioX: number, ratioY: number) => {
-      const rect = nameFrame.getBoundingClientRect();
-      return { x: rect.width * ratioX, y: rect.height * ratioY };
+    let sectionRect = section.getBoundingClientRect();
+    let nameRect = nameFrame.getBoundingClientRect();
+    let meterWidth = meterTrack.clientWidth;
+
+    const measure = () => {
+      sectionRect = section.getBoundingClientRect();
+      nameRect = nameFrame.getBoundingClientRect();
+      meterWidth = meterTrack.clientWidth;
     };
 
-    const setMask = (x: number, y: number) => {
-      nameFrame.style.setProperty("--focus-x", `${x}px`);
-      nameFrame.style.setProperty("--focus-y", `${y}px`);
+    /* The reticle lives inside the name frame, so letters share its coordinate space. */
+    const measureLetters = () => {
+      measure();
+      for (const letter of letters) {
+        const rect = letter.node.getBoundingClientRect();
+        letter.x = rect.left + rect.width / 2 - nameRect.left;
+        letter.y = rect.top + rect.height / 2 - nameRect.top;
+      }
     };
-
-    const markerEnd = () => Math.max(0, meterTrack.clientWidth - meterMarker.offsetWidth);
 
     gsap.set(reticle, { xPercent: -50, yPercent: -50, scale: 1, opacity: 1 });
     gsap.set(light, { xPercent: -50, yPercent: -50 });
+    gsap.set(meterMarker, { xPercent: -50 });
 
-    const sectionRect = section.getBoundingClientRect();
-    const staticPoint = localPoint(0.5, 0.5);
+    measureLetters();
+    let homeX = nameRect.width / 2;
+    let homeY = nameRect.height / 2;
 
-    if (interactive) {
-      gsap.set(light, { x: sectionRect.width / 2, y: LIGHT_TOP });
-      gsap.set(meterMarker, { x: markerEnd() / 2 });
-    } else {
-      gsap.set(reticle, { x: staticPoint.x, y: staticPoint.y });
-      setMask(staticPoint.x, staticPoint.y);
-      gsap.set(light, { x: sectionRect.width / 2, y: LIGHT_TOP });
-      gsap.set(meterMarker, { x: markerEnd() / 2 });
-    }
+    let focusFrame = 0;
+    let lastX = homeX;
+    let lastY = homeY;
+    let focused = false;
 
-    let driftTimeline: ReturnType<typeof gsap.timeline> | null = null;
-    const driftState = { x: staticPoint.x, y: staticPoint.y };
-    const applyDrift = () => {
-      reticleX(driftState.x);
-      reticleY(driftState.y);
-      setMask(driftState.x, driftState.y);
+    const clearBlur = () => {
+      for (const letter of letters) {
+        letter.node.style.removeProperty("--letter-blur");
+      }
     };
 
-    const buildDrift = () => {
-      driftTimeline?.kill();
-      const points = DRIFT_POINTS.map((point) => localPoint(point.x, point.y));
-      const first = points[0];
-      gsap.set(driftState, { x: first.x, y: first.y });
-      applyDrift();
-
-      if (!interactive) {
+    const setFocused = (value: boolean) => {
+      if (value === focused) {
         return;
       }
-
-      driftTimeline = gsap.timeline({ repeat: -1, yoyo: true, onUpdate: applyDrift });
-      for (let index = 1; index < points.length; index += 1) {
-        driftTimeline.to(driftState, {
-          x: points[index].x,
-          y: points[index].y,
-          duration: 2.6,
-          ease: "sine.inOut",
-        });
-      }
+      focused = value;
+      section.dataset.focused = value ? "true" : "false";
+      gsap.to(reticle, {
+        scale: value ? 1.15 : 1,
+        duration: 0.25,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
     };
 
-    if (interactive) {
-      buildDrift();
+    /* Only runs while the reticle is still catching up with the pointer. */
+    function requestFocusFrame() {
+      if (focusFrame === 0) {
+        focusFrame = window.requestAnimationFrame(applyFocus);
+      }
     }
 
-    let pointerFrame = 0;
-    let pointerInside = false;
-    let focused = false;
-    let pointer = { clientX: 0, clientY: 0 };
+    function applyFocus() {
+      focusFrame = 0;
+      const x = Number(gsap.getProperty(reticle, "x"));
+      const y = Number(gsap.getProperty(reticle, "y"));
 
-    const updatePointer = () => {
-      pointerFrame = 0;
-      const nameRect = nameFrame.getBoundingClientRect();
-      const currentSectionRect = section.getBoundingClientRect();
-      const x = pointer.clientX - nameRect.left;
-      const y = pointer.clientY - nameRect.top;
-      const sectionX = pointer.clientX - currentSectionRect.left;
-
-      reticleX(x);
-      reticleY(y);
-      setMask(x, y);
-      lightX(sectionX);
-      lightY(pointer.clientY - currentSectionRect.top);
-
-      if (!isCompact) {
-        const ratio = clamp(sectionX / Math.max(1, currentSectionRect.width), 0, 1);
-        meterX(ratio * markerEnd());
+      for (const letter of letters) {
+        const distance = Math.hypot(letter.x - x, letter.y - y);
+        letter.node.style.setProperty("--letter-blur", `${blurForDistance(distance).toFixed(2)}px`);
       }
 
-      const isOnName = x >= 0 && x <= nameRect.width && y >= 0 && y <= nameRect.height;
-      if (isOnName !== focused) {
-        focused = isOnName;
-        section.dataset.focused = focused ? "true" : "false";
-        setReticleScale(focused ? 1.15 : 1);
+      setFocused(x >= 0 && x <= nameRect.width && y >= 0 && y <= nameRect.height);
+
+      if (Math.abs(x - lastX) > 0.1 || Math.abs(y - lastY) > 0.1) {
+        lastX = x;
+        lastY = y;
+        requestFocusFrame();
       }
+    }
+
+    const resetToHome = () => {
+      if (focusFrame !== 0) {
+        window.cancelAnimationFrame(focusFrame);
+        focusFrame = 0;
+      }
+      lastX = homeX;
+      lastY = homeY;
+      reticleX(homeX);
+      reticleY(homeY);
+      lightX(sectionRect.width / 2);
+      lightY(LIGHT_TOP);
+      meterX(meterWidth / 2);
+      clearBlur();
+      setFocused(false);
+    };
+
+    gsap.set(reticle, { x: homeX, y: homeY });
+    gsap.set(light, { x: sectionRect.width / 2, y: LIGHT_TOP });
+    gsap.set(meterMarker, { x: meterWidth / 2 });
+
+    let hintDismissed = false;
+    const dismissHint = () => {
+      if (hintDismissed) {
+        return;
+      }
+      hintDismissed = true;
+      setHintVisible(false);
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -160,65 +189,82 @@ export function Hero() {
         return;
       }
 
-      pointer = { clientX: event.clientX, clientY: event.clientY };
-      if (!pointerInside) {
-        pointerInside = true;
-        section.dataset.pointer = "true";
-        driftTimeline?.pause();
-      }
-      if (pointerFrame === 0) {
-        pointerFrame = window.requestAnimationFrame(updatePointer);
-      }
+      dismissHint();
+      const x = event.clientX - nameRect.left;
+      const y = event.clientY - nameRect.top;
+      const sectionX = event.clientX - sectionRect.left;
+
+      reticleX(x);
+      reticleY(y);
+      lightX(sectionX);
+      lightY(event.clientY - sectionRect.top);
+      meterX(clamp(sectionX / Math.max(1, sectionRect.width), 0, 1) * meterWidth);
+      requestFocusFrame();
     };
 
     const handlePointerLeave = () => {
-      if (!pointerInside) {
+      if (!interactive) {
         return;
       }
-
-      pointerInside = false;
-      section.dataset.pointer = "false";
-      if (focused) {
-        focused = false;
-        section.dataset.focused = "false";
-        setReticleScale(1);
-      }
-      const rect = section.getBoundingClientRect();
-      lightX(rect.width / 2);
-      lightY(LIGHT_TOP);
-      driftTimeline?.resume();
+      resetToHome();
     };
 
     const handleResize = () => {
-      const rect = section.getBoundingClientRect();
-      if (!pointerInside) {
-        gsap.set(light, { x: rect.width / 2, y: LIGHT_TOP });
-        gsap.set(meterMarker, { x: markerEnd() / 2 });
-        if (interactive) {
-          buildDrift();
-        } else {
-          const point = localPoint(0.5, 0.5);
-          gsap.set(reticle, { x: point.x, y: point.y });
-          setMask(point.x, point.y);
-        }
-      }
+      measureLetters();
+      homeX = nameRect.width / 2;
+      homeY = nameRect.height / 2;
+      resetToHome();
     };
 
-    section.addEventListener("pointermove", handlePointerMove, { passive: true });
-    section.addEventListener("pointerleave", handlePointerLeave);
+    const handleScroll = () => {
+      measure();
+    };
+
+    let hintTimer = 0;
+    if (interactive) {
+      hintTimer = window.setTimeout(dismissHint, HINT_TIMEOUT_MS);
+      section.addEventListener("pointermove", handlePointerMove, { passive: true });
+      section.addEventListener("pointerleave", handlePointerLeave);
+    }
     window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
+      window.clearTimeout(hintTimer);
       section.removeEventListener("pointermove", handlePointerMove);
       section.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", handleResize);
-      if (pointerFrame !== 0) {
-        window.cancelAnimationFrame(pointerFrame);
+      window.removeEventListener("scroll", handleScroll);
+      if (focusFrame !== 0) {
+        window.cancelAnimationFrame(focusFrame);
       }
-      driftTimeline?.kill();
       gsap.killTweensOf([reticle, light, meterMarker]);
     };
-  }, [finePointer, isCompact, locale, prefersReducedMotion]);
+  }, [interactive, locale]);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const arrow = scrollArrowRef.current;
+    if (!arrow) {
+      return;
+    }
+
+    const tween = gsap.to(arrow, {
+      y: 5,
+      duration: 0.9,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+    });
+
+    return () => {
+      tween.kill();
+      gsap.killTweensOf(arrow);
+    };
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -267,11 +313,14 @@ export function Hero() {
     };
   }, [prefersReducedMotion]);
 
-  const nameLines = (
-    <>
-      <span className={styles.nameText}>{content.name[0]}</span>
-      <span className={`${styles.nameText} ${styles.accent}`}>{content.name[1]}</span>
-    </>
+  const renderWord = (word: string, key: string, accent = false) => (
+    <span key={key} className={`${styles.word} ${styles.nameText} ${accent ? styles.accent : ""}`}>
+      {Array.from(word).map((letter, index) => (
+        <span key={index} data-letter="" className={styles.letter} aria-hidden="true">
+          {letter}
+        </span>
+      ))}
+    </span>
   );
 
   return (
@@ -288,21 +337,28 @@ export function Hero() {
       </span>
       <span className={`${styles.hud} ${styles.hudTopRight}`} aria-hidden="true">
         {content.hud.focus}
+        <span className={styles.focusDot} />
       </span>
-      <span className={`${styles.hud} ${styles.hudBottomRight}`} aria-hidden="true">
-        {content.hud.scroll}
-      </span>
+
+      {interactive && (
+        <p className={styles.focusHint} data-visible={hintVisible ? "true" : "false"}>
+          {content.focusHint}
+        </p>
+      )}
 
       <div className={styles.content}>
         <div className={styles.inner}>
           <p className={styles.sectionLabel}>{content.sectionLabel}</p>
 
           <div ref={nameFrameRef} className={styles.nameFrame}>
-            <span className={styles.ghost} aria-hidden="true">
-              {nameLines}
-            </span>
-            <h1 id="hero-title" tabIndex={-1} className={styles.title}>
-              {nameLines}
+            <h1
+              id="hero-title"
+              tabIndex={-1}
+              className={styles.title}
+              aria-label={`${content.name[0]} ${content.name[1]}`}
+            >
+              {renderWord(content.name[0], "first")}
+              {renderWord(content.name[1], "second", true)}
             </h1>
             <span ref={flashRef} className={styles.flash} aria-hidden="true" />
             <div ref={reticleRef} className={styles.reticle} aria-hidden="true">
@@ -333,10 +389,14 @@ export function Hero() {
 
       <div className={styles.settings} aria-hidden="true">
         <div ref={meterTrackRef} className={styles.meter}>
-          <span ref={meterMarkerRef} className={styles.marker} />
           {Array.from({ length: METER_TICKS }, (_, index) => (
-            <span key={index} className={styles.tickMark} />
+            <span
+              key={index}
+              className={styles.tickMark}
+              style={{ left: `${(index / (METER_TICKS - 1)) * 100}%` }}
+            />
           ))}
+          <span ref={meterMarkerRef} className={styles.marker} />
         </div>
         <div className={styles.pairs}>
           {content.settings.map((setting) => (
@@ -347,6 +407,13 @@ export function Hero() {
           ))}
         </div>
       </div>
+
+      <p className={styles.scrollCue} aria-hidden="true">
+        {content.hud.scroll}
+        <span ref={scrollArrowRef} className={styles.scrollArrow} aria-hidden="true">
+          {content.hud.scrollArrow}
+        </span>
+      </p>
     </section>
   );
 }

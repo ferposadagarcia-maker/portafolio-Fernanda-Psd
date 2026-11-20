@@ -5,6 +5,7 @@ interface HeroCopy {
   sectionLabel: string;
   role: string;
   description: string;
+  focusHint: string;
   primaryCta: string;
   primaryArrow: string;
   secondaryCta: string;
@@ -12,6 +13,7 @@ interface HeroCopy {
     frame: string;
     focus: string;
     scroll: string;
+    scrollArrow: string;
   };
   settings: readonly {
     value: string;
@@ -25,13 +27,15 @@ export const heroContent = {
     sectionLabel: "01 — Introduction",
     role: "Full Stack Developer · Frontend Focused",
     description: "I build digital experiences where logic meets creativity.",
+    focusHint: "MOVE YOUR CURSOR TO FOCUS",
     primaryCta: "Explore projects",
     primaryArrow: "↘",
     secondaryCta: "Get in touch",
     hud: {
       frame: "FRAME 01 / 36",
       focus: "AF-C",
-      scroll: "SCROLL ↓",
+      scroll: "SCROLL",
+      scrollArrow: "↓",
     },
     settings: [
       { value: "f/2.8", label: "REACT" },
@@ -45,13 +49,15 @@ export const heroContent = {
     sectionLabel: "01 — Introducción",
     role: "Desarrolladora Full Stack · Enfoque Frontend",
     description: "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
+    focusHint: "MUEVE EL CURSOR PARA ENFOCAR",
     primaryCta: "Explorar proyectos",
     primaryArrow: "↘",
     secondaryCta: "Contacto",
     hud: {
       frame: "FRAME 01 / 36",
       focus: "AF-C",
-      scroll: "SCROLL ↓",
+      scroll: "SCROLL",
+      scrollArrow: "↓",
     },
     settings: [
       { value: "f/2.8", label: "REACT" },

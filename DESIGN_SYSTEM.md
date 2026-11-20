@@ -14,6 +14,7 @@ Todo el sitio vive en el cuarto oscuro: fondo casi negro con tinte rojo. El crem
 | `--color-paper` | `#E9DFCF` | Texto principal y copias fotográficas |
 | `--color-paper-dim` | `#A89A88` | Texto secundario |
 | `--color-film-amber` | `#D9922E` | Códigos de borde, números y etiquetas |
+| `--color-focus-green` | `#7EC89A` | Punto verde de enfoque confirmado en el HUD |
 | `--color-grease-blue` | `#9FB8C9` | Marcas secundarias tipo lápiz de cera |
 
 Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apuntan a estos valores. Fondos → darkroom; textos → paper. Se eliminan en fases posteriores.
@@ -33,12 +34,12 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 
 ## Hero «El visor»
 
-- El Hero se aparta del header con `--header-height` (4 rem) y mide `calc(100svh - var(--header-height))` como mínimo. El nombre sigue en Space Grotesk, con `FERNANDA` en `paper` y `POSADA.` en `safelight`.
-- Marcas de esquina en L: ámbar, 24 px desde el borde, 3 px de grosor y 40 px de largo. HUD mono ámbar (`FRAME 01 / 36`, `AF-C`, `SCROLL ↓`). Todo decorativo es `aria-hidden` y no recibe puntero.
-- Retícula de enfoque de 140 px (104 px en móvil): borde ámbar fino, cuatro tics hacia afuera y punto central. Sigue al puntero con `gsap.quickTo`; al entrar sobre el nombre pasa de escala 1 a 1,15 y aviva el borde. Sin puntero deriva entre tres puntos del nombre.
-- El nombre duplica una copia desenfocada (2 px) detrás del `h1`; la capa nítida lleva una máscara radial que sigue a la retícula y nunca baja del 62 % de opacidad, así que el texto se lee siempre. En táctil o `prefers-reduced-motion` no hay máscara ni desenfoque y la retícula queda fija sobre el nombre.
+- El Hero se aparta del header con `--header-height` (4 rem) y mide `calc(100svh - var(--header-height))` como mínimo. La composición se centra en ambos ejes y deja hueco para el HUD y la barra inferior. El nombre va en un solo renglón —`FERNANDA` en `paper` y `POSADA.` en `safelight`— con `clamp(2.2rem, 7.5vw, 6rem)`; bajo <640 px se parte en dos líneas centradas.
+- Marcas de esquina en L: ámbar, 24 px desde el borde, 3 px de grosor y 40 px de largo. HUD mono ámbar (`FRAME 01 / 36` y `AF-C` con punto verde de enfoque confirmado). Aviso inicial centrado en mono ámbar tenue que se desvanece al mover el puntero o a los 6 s, y no aparece en táctil. `SCROLL` se centra bajo los ajustes con una flecha que sube y baja con GSAP. Todo decorativo es `aria-hidden` y no recibe puntero.
+- Retícula de enfoque de 140 px (104 px en móvil): borde ámbar fino, cuatro tics hacia afuera y punto central. Sigue al puntero con `gsap.quickTo`; al entrar sobre el nombre pasa de escala 1 a 1,15, aviva el borde y enciende el punto verde. Sin puntero, en táctil o con `prefers-reduced-motion`, queda fija sobre el nombre.
+- Desenfoque por letra: cada carácter del nombre mide su distancia al centro de la retícula y aplica `filter: blur()` de 0 a 6 px —nitidez hasta 120 px y crecimiento suave hasta 420 px—. Se actualiza en `requestAnimationFrame` mientras la retícula se mueve; las posiciones se miden al montar y al redimensionar. No hay copia fantasma ni máscara: sin puntero, en táctil o con movimiento reducido, todo queda nítido.
 - Luz exploradora: resplandor radial `safelight-deep` de 320 px al 35 %, detrás del contenido; sigue al puntero y vuelve arriba al centro cuando no hay puntero.
-- Barra inferior de ajustes: medidor de 40 ticks con marcador ámbar según la posición X del puntero y pares «valor + tecnología». En móvil solo se muestran dos pares y el medidor no responde al puntero.
+- Barra inferior: medidor de 1 px con 48 marcas (una más larga cada seis) y marcador ámbar de 3 px que sigue la X del puntero con suavizado (fijo al centro en táctil). Debajo, cuatro columnas iguales con el valor ámbar grande y la tecnología en `paper-dim` debajo; en móvil, dos columnas en dos filas.
 
 ## Reglas de uso
 

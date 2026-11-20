@@ -11,6 +11,7 @@
   --color-paper: #E9DFCF;
   --color-paper-dim: #A89A88;
   --color-film-amber: #D9922E;
+  --color-focus-green: #7EC89A;
   --color-grease-blue: #9FB8C9;
 
   /* Alias heredados: apuntan a la paleta oscura y se eliminan en fases posteriores. */

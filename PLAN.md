@@ -165,4 +165,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2 Capa 1b | Caja «IN USE» con cadena, lámpara con parpadeo, velo rojo y revelado por niebla 2D con «Revelar» accesible | feat: entry layer 1b, pull chain, in-use lamp and fog reveal |
 | Fase 2b | Hero «El visor»: retícula, HUD, marcas de esquina, luz exploradora y ajustes de cámara | feat: viewfinder hero |
 | Fase 2 Capa 1c | Caja «IN USE» empotrada, anillo de foco en el tirador y transición larga de revelado | feat: recessed in-use lamp, focus fix and long reveal transition |
+| Fase 2c | Hero «El visor» centrado, nombre en una línea, desenfoque por letra, medidor fino y cuatro ajustes | feat: centered viewfinder hero with per-letter focus blur |
 | | | |

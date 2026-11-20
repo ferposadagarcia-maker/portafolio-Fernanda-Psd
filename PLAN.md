@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 2b (Hero «El visor»)
+**Estado actual:** Fase 3 (Proyectos como hoja de contactos)
 
 ## La idea
 
@@ -95,10 +95,12 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 
 **Hecho cuando:** el Hero se lee como un visor, el contenido se mantiene legible y accesible en ES/EN, y el revelado conecta con él sin romper el concepto.
 
-### Fase 3 — Sáb 21: Proyectos como hoja de contactos
-- [ ] Hoja de contactos con los 4 proyectos
-- [ ] Página de caso por proyecto (rol, stack, qué hice, enlaces)
-**Hecho cuando:** cada proyecto tiene su página con capturas y enlaces reales.
+### Fase 3 — Sáb 21: Proyectos como hoja de contactos (hecha)
+- [x] Hoja de contactos con los 4 proyectos: tiras con perforaciones, numeración `01A…18A`, `FER 400 · SAFETY FILM`, descartes, papel crema y marcas de lápiz
+- [x] Fotogramos de proyecto con portada provisional, gris/color, retiro al hover/foco, trazo repintado y lupa desktop con `gsap.quickTo`
+- [x] Página de caso por proyecto (rol, stack, qué hice, enlaces, galería, anterior/siguiente y vuelta a `/#work`) con `generateStaticParams`, `generateMetadata`, ES/EN y `notFound()`
+- [x] QA de la hoja de contactos y las páginas de caso a 1440×800, 768×1024 y 390×800
+**Hecho cuando:** cada proyecto tiene su página; faltan las capturas y los enlaces reales que debe aportar Fer (ver `TODO(Fer)`).
 
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
@@ -154,7 +156,7 @@ El entry, los proyectos y las skills no se recortan.
 - [x] Foto para el entry (alta resolución, la que más le guste)
 - [ ] CV en PDF (ES y EN)
 - [ ] Texto corto de "Sobre mí"
-- [ ] Por proyecto: capturas, repo, demo, qué hizo ella y stack
+- [ ] Por proyecto: capturas reales (portada y galería), repo y demo; el texto y el stack quedan como borrador con `TODO(Fer)` en `lib/content/projects.ts`
 - [ ] Links de contacto (email, LinkedIn, GitHub)
 - [ ] 1–2 ideas para entradas de blog
 
@@ -174,3 +176,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2 Capa 1c | Caja «IN USE» empotrada, anillo de foco en el tirador y transición larga de revelado | feat: recessed in-use lamp, focus fix and long reveal transition |
 | Fase 2c | Hero «El visor» centrado, nombre en una línea, desenfoque por letra, medidor fino y cuatro ajustes | feat: centered viewfinder hero with per-letter focus blur |
 | Fase 2d | Orden de secciones y navegación, navbar centrado y ajustes de cámara más ligeros | feat: section order, centered navbar and lighter camera readouts |
+| Fase 3 | Hoja de contactos con marcas de lápiz, lupa y páginas de caso ES/EN | feat: contact sheet projects section and case pages |

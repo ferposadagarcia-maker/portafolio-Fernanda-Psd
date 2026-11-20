@@ -1,0 +1,378 @@
+.sheetWrap {
+  margin-top: 3.5rem;
+}
+
+.sheet {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.filmEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: 1rem;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--color-paper-dim);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+
+.strips {
+  display: grid;
+  gap: 1rem;
+}
+
+.strip {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem 0.75rem;
+  border-block: 1px solid var(--color-darkroom-line);
+  background: var(--color-contact-strip);
+}
+
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  right: 0.5rem;
+  left: 0.5rem;
+  height: 8px;
+  background-image: radial-gradient(
+    ellipse 5px 3px at 6px 4px,
+    var(--color-darkroom) 96%,
+    transparent 100%
+  );
+  background-size: 22px 8px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.strip::before {
+  top: 1px;
+}
+
+.strip::after {
+  bottom: 1px;
+}
+
+.strips[data-layout="desktop"] .strip {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.strips[data-layout="tablet"] .strip {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.strips[data-layout="mobile"] .strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.frameCell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.projectFrame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-darkroom-line);
+  background: var(--color-darkroom-raised);
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.projectFrame:hover,
+.projectFrame:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-medium);
+}
+
+.projectFrame:focus-visible {
+  outline: 2px solid var(--color-film-amber);
+  outline-offset: 3px;
+}
+
+.frameInner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.cover {
+  object-fit: cover;
+  filter: grayscale(1) contrast(0.95);
+  transition:
+    filter var(--transition-slow),
+    transform var(--transition-slow);
+}
+
+.projectFrame:hover .cover,
+.projectFrame:focus-visible .cover {
+  filter: grayscale(0) contrast(1);
+  transform: scale(1.03);
+}
+
+.provisional {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: radial-gradient(circle at 30% 20%, var(--color-darkroom-raised), var(--color-contact-strip));
+}
+
+.provisionalName {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--color-paper-dim);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.frameTitle {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 0.35rem 0.5rem;
+  background: color-mix(in srgb, var(--color-darkroom) 88%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-paper);
+  text-align: left;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.frameNumber {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+  color: var(--color-film-amber);
+  text-align: center;
+}
+
+.decorFrame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-darkroom-line);
+  background: var(--color-darkroom-raised);
+  pointer-events: none;
+}
+
+.discardTone {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+}
+
+.tone0 {
+  background: linear-gradient(145deg, var(--color-darkroom-raised), var(--color-contact-strip));
+}
+
+.tone1 {
+  background: radial-gradient(circle at 70% 30%, var(--color-darkroom-line), var(--color-contact-strip) 70%);
+}
+
+.tone2 {
+  background: linear-gradient(20deg, var(--color-contact-strip), var(--color-darkroom-raised) 60%, var(--color-darkroom-line));
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--color-paper-dim) 0.5px, transparent 0.7px);
+  background-size: 5px 5px;
+  opacity: var(--grain-opacity, 0.08);
+}
+
+.introPaper {
+  position: absolute;
+  inset: 12%;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  background: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-darkroom);
+  text-align: center;
+}
+
+.crossMark {
+  position: absolute;
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+  overflow: visible;
+}
+
+.crossMark path {
+  fill: none;
+  stroke: var(--color-safelight);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mark {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.projectMark,
+.introMark,
+.blueMark {
+  z-index: 3;
+}
+
+.pencilPath {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.markEcho {
+  opacity: 0.45;
+  stroke-width: 1.2;
+}
+
+.redMark path,
+.introMark path {
+  stroke: var(--color-lamp-on);
+}
+
+.blueMark path {
+  stroke: var(--color-grease-blue);
+}
+
+.lens {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border: 1px solid var(--color-film-amber);
+  border-radius: 50%;
+  box-shadow: 0 8px 30px -6px color-mix(in srgb, var(--color-darkroom) 85%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--transition-fast),
+    visibility var(--transition-fast);
+  will-change: transform;
+}
+
+.lens[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lensInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform: scale(1.8);
+  transform-origin: 0 0;
+  will-change: left, top;
+}
+
+.lensTitle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  background: radial-gradient(circle at 30% 20%, var(--color-darkroom-raised), var(--color-contact-strip));
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-paper-dim);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 639px) {
+  .sheetWrap {
+    margin-top: 2.5rem;
+  }
+
+  .sheet {
+    padding-left: 0;
+  }
+
+  .filmEdge {
+    display: none;
+  }
+
+  .strips {
+    gap: 0.75rem;
+  }
+
+  .strip {
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem;
+  }
+
+  .frameNumber,
+  .frameTitle {
+    font-size: 0.5rem;
+  }
+
+  .provisionalName {
+    font-size: 0.5625rem;
+  }
+
+  .introPaper {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectFrame,
+  .cover,
+  .lens {
+    transition: none;
+  }
+}

@@ -4,15 +4,10 @@ interface WorkCopy {
   index: string;
   title: string;
   description: string;
-  card: {
-    project: string;
-    repository: string;
-  };
-  empty: {
-    status: string;
-    title: string;
-    description: string;
-  };
+  filmEdge: string;
+  introFrame: string;
+  viewCasePrefix: string;
+  summaryLabel: string;
 }
 
 export const workContent = {
@@ -20,32 +15,20 @@ export const workContent = {
     index: "03 — Work",
     title: "Selected work",
     description:
-      "Project cards are ready for real case studies, images and links. Nothing is listed until the content is verified.",
-    card: {
-      project: "View project",
-      repository: "Repository",
-    },
-    empty: {
-      status: "In preparation",
-      title: "The first projects will appear here.",
-      description:
-        "The card structure is already in place: image or mockup, name, short description, technologies, live link and repository when available.",
-    },
+      "Four developed frames among rejects and pencil marks. The red circles are the ones worth a second look.",
+    filmEdge: "FER 400 · SAFETY FILM",
+    introFrame: "HI, I'M FER.",
+    viewCasePrefix: "View case:",
+    summaryLabel: "Projects on this contact sheet",
   },
   es: {
     index: "03 — Proyectos",
     title: "Trabajo seleccionado",
     description:
-      "Las tarjetas están listas para recibir casos reales, imágenes y enlaces. No se muestra ningún proyecto hasta verificar el contenido.",
-    card: {
-      project: "Ver proyecto",
-      repository: "Repositorio",
-    },
-    empty: {
-      status: "En preparación",
-      title: "Los primeros proyectos aparecerán aquí.",
-      description:
-        "La estructura de tarjeta ya está lista: imagen o mockup, nombre, descripción breve, tecnologías, enlace al proyecto y repositorio cuando exista.",
-    },
+      "Cuatro fotogramas revelados entre descartes y marcas de lápiz. Los círculos rojos son los que merecen una segunda mirada.",
+    filmEdge: "FER 400 · SAFETY FILM",
+    introFrame: "HOLA, SOY FER.",
+    viewCasePrefix: "Ver caso:",
+    summaryLabel: "Proyectos en esta hoja de contactos",
   },
 } as const satisfies Record<Locale, WorkCopy>;

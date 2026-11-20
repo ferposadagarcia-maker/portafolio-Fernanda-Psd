@@ -16,6 +16,7 @@ Todo el sitio vive en el cuarto oscuro: fondo casi negro con tinte rojo. El crem
 | `--color-film-amber` | `#D9922E` | Códigos de borde, números y etiquetas |
 | `--color-focus-green` | `#7EC89A` | Punto verde de enfoque confirmado en el HUD |
 | `--color-grease-blue` | `#9FB8C9` | Marcas secundarias tipo lápiz de cera |
+| `--color-contact-strip` | `#050202` | Fondo de las tiras de la hoja de contactos |
 
 Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apuntan a estos valores. Fondos → darkroom; textos → paper. Se eliminan en fases posteriores.
 
@@ -40,6 +41,15 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 - Desenfoque por letra: cada carácter del nombre mide su distancia al centro de la retícula y aplica `filter: blur()` de 0 a 6 px —nitidez hasta 120 px y crecimiento suave hasta 420 px—. Se actualiza en `requestAnimationFrame` mientras la retícula se mueve; las posiciones se miden al montar y al redimensionar. No hay copia fantasma ni máscara: sin puntero, en táctil o con movimiento reducido, todo queda nítido.
 - Luz exploradora: resplandor radial `safelight-deep` de 320 px al 35 %, detrás del contenido; sigue al puntero y vuelve arriba al centro cuando no hay puntero.
 - Barra inferior: medidor de 1 px con 48 marcas (una más larga cada seis) y marcador ámbar de 3 px que sigue la X del puntero con suavizado (fijo al centro en táctil). Debajo, cuatro columnas iguales con el valor ámbar grande y la tecnología en `paper-dim` debajo; en móvil, dos columnas en dos filas.
+
+## Proyectos «Hoja de contactos»
+
+- La sección `#work` se lee como una hoja de contactos: tiras negras sobre `--color-darkroom`, con perforaciones repetidas arriba y abajo y el código `FER 400 · SAFETY FILM` girado en el margen. Cada fotograma lleva su número `01A…18A` en mono ámbar debajo.
+- Desktop: 3 tiras de 6 fotogramas. Tablet: 2 tiras de 9. Móvil: 4 proyectos y 2 descartes en columnas de 2 fotogramas por fila. Los descartes son `aria-hidden` y no reciben puntero.
+- Los proyectos están en posiciones fijas (02, 05, 09, 16), son `<Link>` a `/projects/[slug]`, tienen gris en reposo y color al hover/foco con el título en mono sobre una franja inferior. Sin `cover`, el fotograma es provisional: nombre del proyecto en mono sobre fondo oscuro, sin capturas inventadas.
+- Marcas de lápiz: óvalos SVG irregulares y doblados, no círculos perfectos. Rojo `--color-lamp-on` sobre los proyectos y el papel crema de `HOLA, SOY FER.`; azul `--color-grease-blue` en un descarte. ScrollTrigger dibuja los trazos una sola vez con `stroke-dashoffset` en ~0,9 s escalonados; con movimiento reducido aparecen completos. El hover/foco repinta el trazo y eleva el fotograma 4 px con sombra suave.
+- Lupa solo en desktop con `(hover: hover) and (pointer: fine)`: círculo de 140 px con borde ámbar que sigue al puntero con `gsap.quickTo` y amplía el fotograma ×1,8 en su interior. En táctil o con movimiento reducido no se crea; el hover/foco y las marcas siguen funcionando.
+- Las páginas `/projects/[slug]` reutilizan header y footer, comparten el selector ES/EN y usan `notFound()` para slugs inexistentes. El resumen accesible de la hoja de contactos lista los 4 proyectos.
 
 ## Reglas de uso
 

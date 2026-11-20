@@ -34,9 +34,9 @@ export const metadata: Metadata = {
  * added. The `<html>` element suppresses the expected hydration diff caused by
  * those pre-hydration attribute changes.
  */
-const entryBootstrap = `(function(){try{var done=window.sessionStorage.getItem(${JSON.stringify(
+const entryBootstrap = `(function(){var isCase=window.location.pathname.indexOf("/projects/")===0;try{var done=isCase||window.sessionStorage.getItem(${JSON.stringify(
   ENTRY_SESSION_KEY
-)})===${JSON.stringify(ENTRY_COMPLETE_VALUE)};document.documentElement.setAttribute("data-entry",done?"skip":"pending");if(!done){document.documentElement.classList.add("entry-active");}}catch(error){document.documentElement.setAttribute("data-entry","pending");document.documentElement.classList.add("entry-active");}})();`;
+)})===${JSON.stringify(ENTRY_COMPLETE_VALUE)};document.documentElement.setAttribute("data-entry",done?"skip":"pending");if(!done){document.documentElement.classList.add("entry-active");}}catch(error){document.documentElement.setAttribute("data-entry",isCase?"skip":"pending");if(!isCase){document.documentElement.classList.add("entry-active");}}})();`;
 
 export default function RootLayout({
   children,

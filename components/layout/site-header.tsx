@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { LocaleSwitch } from "@/components/shared/locale-switch";
 import { useLanguage } from "@/components/shared/language-provider";
 import { headerContent } from "@/lib/content/header";
@@ -10,7 +11,9 @@ import { siteConfig } from "@/lib/content/site";
 /** Darkroom header with a keyboard-accessible mobile menu. */
 export function SiteHeader() {
   const { locale } = useLanguage();
+  const pathname = usePathname();
   const content = headerContent[locale];
+  const anchorHref = (hash: string) => (pathname === "/" ? hash : `/${hash}`);
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
@@ -37,7 +40,7 @@ export function SiteHeader() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--border)] bg-[var(--color-darkroom)]">
       <div className="container-custom flex h-16 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
         <a
-          href="#top"
+          href={anchorHref("#top")}
           className="display-title shrink-0 text-[clamp(1.375rem,1.8vw,1.75rem)] font-bold leading-[1] tracking-[-0.02em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
           aria-label={`${siteConfig.name} — ${content.homeLabel}`}
         >
@@ -52,7 +55,7 @@ export function SiteHeader() {
             {navigation.map((item) => (
               <li key={item.href}>
                 <a
-                  href={item.href}
+                  href={anchorHref(item.href)}
                   className="font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-[var(--color-paper-dim)] hover:text-[var(--color-film-amber)]"
                 >
                   {item.label[locale]}
@@ -64,7 +67,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-3 md:justify-self-end md:gap-5">
           <a
-            href="#contact"
+            href={anchorHref("#contact")}
             aria-label={content.availabilityLabel}
             className="inline-flex min-h-11 items-center gap-2.5 rounded-full px-1 text-[var(--color-paper-dim)] hover:text-[var(--color-paper)]"
           >
@@ -103,7 +106,7 @@ export function SiteHeader() {
             {navigation.map((item) => (
               <li key={item.href} className="border-b border-[var(--border)] last:border-0">
                 <a
-                  href={item.href}
+                  href={anchorHref(item.href)}
                   className="block py-3 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-paper)] hover:text-[var(--color-film-amber)]"
                   onClick={() => setOpen(false)}
                 >

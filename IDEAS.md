@@ -10,3 +10,5 @@ Nada de lo de aquí se hace antes de publicar, salvo que `PLAN.md` lo indique.
 - Blog pequeño.
 - Sustituir el retrato por una foto reciente.
 - Sustituir el canvas 2D por el líquido WebGL (Capa 2).
+- Hoja de contactos con filtros por tecnología: al elegir, se apagan los fotogramas que no coinciden como si se cubrieran con papel de enmascarar.
+- Modo «revelar» al scroll: las tiras empiezan casi en blanco y van apareciendo a medida que baja el visitante.

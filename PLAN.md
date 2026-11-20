@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 2, Capa 1b (entry + hero)
+**Estado actual:** Fase 2b (Hero «El visor»)
 
 ## La idea
 
@@ -32,7 +32,7 @@ Entry (revelado de una foto) → Hero → Proyectos (hoja de contactos) → Skil
 | Sección | Idea visual |
 |---|---|
 | Entry | Cuarto oscuro con caja «IN USE», cadena de latón y lámpara roja: primero se jala la cadena y después se agita para revelar el sitio entre niebla. "Saltar" sigue disponible |
-| Hero | Nombre, rol y fotograma analógico como copia de papel (`FRAME 01`) |
+| Hero | Visor de cámara: retícula, HUD ámbar, marcas de esquina, luz exploradora y ajustes como parámetros |
 | Proyectos | Hoja de contactos con los 4 proyectos y círculos rojos a lápiz; página de caso por proyecto |
 | Skills | Negativos (colores invertidos) que se revelan a positivo al pasar el cursor |
 | Sobre mí | Mi historia: de la fotografía al código, con retrato en copia de papel (`FRAME 02`) |
@@ -66,7 +66,7 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Entry con interruptor de latón, lámpara roja y revelado por máscara circular (sin charola, foto, contador ni revelado automático)
 - [x] Una vez por sesión (sessionStorage), bloqueo de scroll, `inert`, trampa de Tab, Escape y "Saltar"
 - [x] Indicador LED rojo «Open to work» en el header, enlazado a `#contact`; en móvil solo el LED
-- [x] Hero con `photogram.jpg` como copia de papel (`FRAME 01`) y retrato en About (`FRAME 02`)
+- [x] Hero con `photogram.jpg` como copia de papel (`FRAME 01`) —retirado en 2b— y retrato en About (`FRAME 02`)
 - [x] `CustomCursor` eliminado (cursor nativo)
 
 #### Capa 1b (esta entrega)
@@ -82,14 +82,18 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [ ] QA en 1440×800 y 390×800: teclado, movimiento reducido, sin errores de consola
 - [ ] Ajustes finales de tiempos, contraste y limpieza de listeners y timers
 
-**Hecho cuando:** se puede entrar por la cadena, por la agitación de la niebla y por "Saltar" con teclado; el indicador y las dos copias de papel se ven completas.
+**Hecho cuando:** se puede entrar por la cadena, por la agitación de la niebla y por "Saltar" con teclado; el indicador y la copia de papel de About se ven completas.
 
-### Fase 2b — Hero «El visor»
+### Fase 2b — Hero «El visor» (hecha)
 
-- [ ] Revisar el Hero como visor: encuadre, luz y transición hacia Sobre mí
-- [ ] Mantener el foco, el `alt` y la lectura en ES/EN
+- [x] Hero a altura completa bajo el header, sin `FRAME 01`, sin fotograma y sin foto de Fer; nombre a la izquierda-centro y textos de apoyo debajo
+- [x] Cuatro marcas de esquina en L, HUD ámbar y retícula de enfoque con deriva sin puntero
+- [x] Copia desenfocada detrás del `h1` con máscara radial que sigue a la retícula; táctil y movimiento reducido siempre nítidos
+- [x] Luz exploradora y barra de ajustes de cámara con medidor de 40 ticks (dos pares en móvil)
+- [x] Entrada de retícula y destello rojo solo tras el revelado; "Saltar" y visitas repetidas la omiten
+- [x] Textos ES/EN en `lib/content/hero.ts`; `photogram.jpg` y sus copias eliminados, retrato conservado en About
 
-**Hecho cuando:** el retrato se lee como una copia revelada y la llegada a Sobre mí no rompe el concepto.
+**Hecho cuando:** el Hero se lee como un visor, el contenido se mantiene legible y accesible en ES/EN, y el revelado conecta con él sin romper el concepto.
 
 ### Fase 3 — Sáb 21: Proyectos como hoja de contactos
 - [ ] Hoja de contactos con los 4 proyectos
@@ -159,4 +163,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2 | Entry de revelado en charola con GSAP, foto en el Hero y cursor nativo | feat: darkroom reveal entry and portrait in hero |
 | Fase 2 Capa 1 | Interruptor de latón, lámpara roja, revelado por máscara, indicador y retrato en About | feat: entry layer 1, wall switch, red lamp and open-to-work indicator |
 | Fase 2 Capa 1b | Caja «IN USE» con cadena, lámpara con parpadeo, velo rojo y revelado por niebla 2D con «Revelar» accesible | feat: entry layer 1b, pull chain, in-use lamp and fog reveal |
+| Fase 2b | Hero «El visor»: retícula, HUD, marcas de esquina, luz exploradora y ajustes de cámara | feat: viewfinder hero |
 | | | |

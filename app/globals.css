@@ -74,6 +74,9 @@
   --space-4xl: 6rem;
   --space-5xl: 8rem;
 
+  /* Altura del header fijo; el Hero se aparta de él con este mismo valor. */
+  --header-height: 4rem;
+
   /* Alias semánticos: fondos a darkroom, textos a paper. */
   --background: var(--color-darkroom);
   --background-secondary: var(--color-darkroom-raised);

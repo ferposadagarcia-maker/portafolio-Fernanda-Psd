@@ -31,6 +31,15 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 - `.container-custom`: ancho máximo de 1400 px con padding fluido. `--space-xs` a `--space-5xl`: escala de espaciado.
 - Resplandor `safelight-deep` al 32 % detrás del hero y viñeta oscura en los bordes; grano estático al 5 % con `pointer-events: none`.
 
+## Hero «El visor»
+
+- El Hero se aparta del header con `--header-height` (4 rem) y mide `calc(100svh - var(--header-height))` como mínimo. El nombre sigue en Space Grotesk, con `FERNANDA` en `paper` y `POSADA.` en `safelight`.
+- Marcas de esquina en L: ámbar, 24 px desde el borde, 3 px de grosor y 40 px de largo. HUD mono ámbar (`FRAME 01 / 36`, `AF-C`, `SCROLL ↓`). Todo decorativo es `aria-hidden` y no recibe puntero.
+- Retícula de enfoque de 140 px (104 px en móvil): borde ámbar fino, cuatro tics hacia afuera y punto central. Sigue al puntero con `gsap.quickTo`; al entrar sobre el nombre pasa de escala 1 a 1,15 y aviva el borde. Sin puntero deriva entre tres puntos del nombre.
+- El nombre duplica una copia desenfocada (2 px) detrás del `h1`; la capa nítida lleva una máscara radial que sigue a la retícula y nunca baja del 62 % de opacidad, así que el texto se lee siempre. En táctil o `prefers-reduced-motion` no hay máscara ni desenfoque y la retícula queda fija sobre el nombre.
+- Luz exploradora: resplandor radial `safelight-deep` de 320 px al 35 %, detrás del contenido; sigue al puntero y vuelve arriba al centro cuando no hay puntero.
+- Barra inferior de ajustes: medidor de 40 ticks con marcador ámbar según la posición X del puntero y pares «valor + tecnología». En móvil solo se muestran dos pares y el medidor no responde al puntero.
+
 ## Reglas de uso
 
 - Texto pequeño siempre en `paper` o `paper-dim`. `safelight` solo en rellenos, bordes y texto de 24 px o más. Botón primario: fondo `safelight`, texto `paper`.

@@ -1,0 +1,63 @@
+import type { Locale } from "@/lib/locale";
+
+interface HeroCopy {
+  name: readonly [string, string];
+  sectionLabel: string;
+  role: string;
+  description: string;
+  primaryCta: string;
+  primaryArrow: string;
+  secondaryCta: string;
+  hud: {
+    frame: string;
+    focus: string;
+    scroll: string;
+  };
+  settings: readonly {
+    value: string;
+    label: string;
+  }[];
+}
+
+export const heroContent = {
+  en: {
+    name: ["FERNANDA", "POSADA."],
+    sectionLabel: "01 — Introduction",
+    role: "Full Stack Developer · Frontend Focused",
+    description: "I build digital experiences where logic meets creativity.",
+    primaryCta: "Explore projects",
+    primaryArrow: "↘",
+    secondaryCta: "Get in touch",
+    hud: {
+      frame: "FRAME 01 / 36",
+      focus: "AF-C",
+      scroll: "SCROLL ↓",
+    },
+    settings: [
+      { value: "f/2.8", label: "REACT" },
+      { value: "1/250", label: "TYPESCRIPT" },
+      { value: "ISO 800", label: "NEXT.JS" },
+      { value: "WB 5600", label: "TAILWIND" },
+    ],
+  },
+  es: {
+    name: ["FERNANDA", "POSADA."],
+    sectionLabel: "01 — Introducción",
+    role: "Desarrolladora Full Stack · Enfoque Frontend",
+    description: "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
+    primaryCta: "Explorar proyectos",
+    primaryArrow: "↘",
+    secondaryCta: "Contacto",
+    hud: {
+      frame: "FRAME 01 / 36",
+      focus: "AF-C",
+      scroll: "SCROLL ↓",
+    },
+    settings: [
+      { value: "f/2.8", label: "REACT" },
+      { value: "1/250", label: "TYPESCRIPT" },
+      { value: "ISO 800", label: "NEXT.JS" },
+      { value: "WB 5600", label: "TAILWIND" },
+    ],
+  },
+} as const satisfies Record<Locale, HeroCopy>;

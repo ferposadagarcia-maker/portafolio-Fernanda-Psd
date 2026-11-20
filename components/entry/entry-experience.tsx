@@ -141,21 +141,25 @@ export function EntryExperience() {
     [clearAllTimers]
   );
 
-  const finish = useCallback(() => {
-    if (exitRef.current) {
-      return;
-    }
+  const finish = useCallback(
+    (revealed = false) => {
+      if (exitRef.current) {
+        return;
+      }
 
-    exitRef.current = true;
-    writeEntryComplete();
-    clearAllTimers();
-    veilTweenRef.current?.kill();
-    curtainTweenRef.current?.kill();
+      exitRef.current = true;
+      writeEntryComplete();
+      clearAllTimers();
+      veilTweenRef.current?.kill();
+      curtainTweenRef.current?.kill();
 
-    document.documentElement.dataset.entry = "complete";
-    document.documentElement.classList.remove("entry-active");
-    setActive(false);
-  }, [clearAllTimers]);
+      document.documentElement.dataset.entry = "complete";
+      document.documentElement.dataset.entryReveal = revealed ? "revealed" : "skipped";
+      document.documentElement.classList.remove("entry-active");
+      setActive(false);
+    },
+    [clearAllTimers]
+  );
 
   useEffect(() => {
     if (!active) {
@@ -222,7 +226,7 @@ export function EntryExperience() {
     }
 
     /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
-    revealTimerRef.current = window.setTimeout(finish, REVEAL_EXIT_MS);
+    revealTimerRef.current = window.setTimeout(() => finish(true), REVEAL_EXIT_MS);
   }, [clearAllTimers, finish, prefersReducedMotion]);
 
   const handlePull = useCallback(() => {
@@ -236,7 +240,7 @@ export function EntryExperience() {
     /* Reduced motion: no flicker, no veil, no fog — straight to the Hero. */
     if (prefersReducedMotion) {
       setRevealing(true);
-      reducedExitRef.current = window.setTimeout(finish, REDUCED_EXIT_MS);
+      reducedExitRef.current = window.setTimeout(() => finish(true), REDUCED_EXIT_MS);
       return;
     }
 
@@ -404,7 +408,7 @@ export function EntryExperience() {
         </button>
       )}
 
-      <button type="button" className={styles.skip} onClick={finish}>
+      <button type="button" className={styles.skip} onClick={() => finish()}>
         {content.skip}
       </button>
 

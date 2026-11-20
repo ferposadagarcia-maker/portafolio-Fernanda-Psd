@@ -26,7 +26,7 @@ function Shell({ children }: ProjectCasePageShellProps) {
       <main
         id="case-main"
         tabIndex={-1}
-        className="container-custom min-h-screen pb-24 pt-28 outline-none md:pt-36"
+        className="container-custom min-h-screen pb-16 pt-24 outline-none md:pb-20 md:pt-28"
       >
         {children}
       </main>

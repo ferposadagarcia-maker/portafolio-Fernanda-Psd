@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3 (Proyectos como hoja de contactos)
+**Estado actual:** Fase 3b (Proyectos como negativo ampliado)
 
 ## La idea
 
@@ -34,7 +34,7 @@ Entry (revelado de una foto) → Hero → Sobre mí → Proyectos (hoja de conta
 | Entry | Cuarto oscuro con caja «IN USE», cadena de latón y lámpara roja: primero se jala la cadena y después se agita para revelar el sitio entre niebla. "Saltar" sigue disponible |
 | Hero | Visor de cámara: retícula, HUD ámbar, marcas de esquina, luz exploradora y ajustes como parámetros |
 | Sobre mí | Mi historia: de la fotografía al código, con retrato en copia de papel (`FRAME 02`) |
-| Proyectos | Hoja de contactos con los 4 proyectos y círculos rojos a lápiz; página de caso por proyecto |
+| Proyectos | Hoja de contactos con los 4 proyectos y círculos rojos a lápiz; click abre el negativo ampliado en modal |
 | Skills | Negativos (colores invertidos) que se revelan a positivo al pasar el cursor |
 | Blog | 1–2 entradas cortas |
 | Contacto | Formulario o email + CV en PDF (ES/EN) |
@@ -102,6 +102,16 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] QA de la hoja de contactos y las páginas de caso a 1440×800, 768×1024 y 390×800
 **Hecho cuando:** cada proyecto tiene su página; faltan las capturas y los enlaces reales que debe aportar Fer (ver `TODO(Fer)`).
 
+### Fase 3b — Proyectos como «negativo ampliado» (hecha)
+- [x] Modal a viewport completo con `role="dialog"`, `aria-modal`, foco atrapado, Escape, botón «Cerrar» y click en el fondo; crece desde el fotograma con GSAP `clip-path` y vuelve a él al cerrar
+- [x] Navegación entre los 4 proyectos con botones y flechas ← →; URL espejo `?proyecto=<slug>` con `pushState`/`popstate` y carga directa sin animación de origen
+- [x] Contenido compacto reutilizado en el modal y en `/projects/[slug]`: número de fotograma, título ≤2 rem, rol, resumen, chips, «Qué hice» (máx. 4), demo y repo; galería con principal + miniaturas y placeholder de negativo si falta una captura
+- [x] Scroll del body bloqueado y Lenis pausado mientras el modal está abierto; `prefers-reduced-motion` sin animación
+- [x] Pista «VER CASO / VIEW CASE» al hover/foco y lupa más ágil (120 px, `quickTo` a 0,1 s)
+- [x] Escala reducida ~25–30 % en Proyectos y en la página de caso; títulos de sección ≤3 rem
+- [x] Links reales de demo y repo y roles definitivos; convención de capturas documentada
+**Hecho cuando:** el modal se abre, se navega y se cierra por teclado y ratón, la URL acompaña y las páginas directas siguen funcionando con el mismo contenido compacto.
+
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
 - [ ] Sobre mí
@@ -156,7 +166,7 @@ El entry, los proyectos y las skills no se recortan.
 - [x] Foto para el entry (alta resolución, la que más le guste)
 - [ ] CV en PDF (ES y EN)
 - [ ] Texto corto de "Sobre mí"
-- [ ] Por proyecto: capturas reales (portada y galería), repo y demo; el texto y el stack quedan como borrador con `TODO(Fer)` en `lib/content/projects.ts`
+- [ ] Por proyecto: completar el stack (queda `TODO(Fer)` en `lib/content/projects.ts`) y añadir `03.webp` cuando exista; repo, demo y capturas disponibles ya están configurados
 - [ ] Links de contacto (email, LinkedIn, GitHub)
 - [ ] 1–2 ideas para entradas de blog
 
@@ -177,3 +187,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2c | Hero «El visor» centrado, nombre en una línea, desenfoque por letra, medidor fino y cuatro ajustes | feat: centered viewfinder hero with per-letter focus blur |
 | Fase 2d | Orden de secciones y navegación, navbar centrado y ajustes de cámara más ligeros | feat: section order, centered navbar and lighter camera readouts |
 | Fase 3 | Hoja de contactos con marcas de lápiz, lupa y páginas de caso ES/EN | feat: contact sheet projects section and case pages |
+| Fase 3b | Negativo ampliado en modal con URL, foco atrapado y galería; escala reducida y links reales | feat: expanded negative project modal and tighter scale |

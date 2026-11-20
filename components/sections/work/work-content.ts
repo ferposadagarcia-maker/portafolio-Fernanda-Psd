@@ -7,6 +7,7 @@ interface WorkCopy {
   filmEdge: string;
   introFrame: string;
   viewCasePrefix: string;
+  viewCaseHint: string;
   summaryLabel: string;
 }
 
@@ -19,6 +20,7 @@ export const workContent = {
     filmEdge: "FER 400 · SAFETY FILM",
     introFrame: "HI, I'M FER.",
     viewCasePrefix: "View case:",
+    viewCaseHint: "VIEW CASE",
     summaryLabel: "Projects on this contact sheet",
   },
   es: {
@@ -29,6 +31,7 @@ export const workContent = {
     filmEdge: "FER 400 · SAFETY FILM",
     introFrame: "HOLA, SOY FER.",
     viewCasePrefix: "Ver caso:",
+    viewCaseHint: "VER CASO",
     summaryLabel: "Proyectos en esta hoja de contactos",
   },
 } as const satisfies Record<Locale, WorkCopy>;

@@ -1,0 +1,134 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 85% 55% at 50% 0%,
+      color-mix(in srgb, var(--color-safelight-deep) 30%, transparent) 0%,
+      transparent 72%
+    ),
+    var(--color-darkroom);
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  clip-path: inset(0px 0px 0px 0px round 0px);
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 50% 50%,
+      color-mix(in srgb, var(--color-safelight-deep) 12%, transparent) 0%,
+      transparent 75%
+    );
+}
+
+.content {
+  display: flex;
+  min-height: 100%;
+  width: 100%;
+  max-width: 1180px;
+  flex-direction: column;
+  gap: clamp(0.6rem, 1.5vh, 1.1rem);
+  margin-inline: auto;
+  padding: clamp(0.85rem, 2vh, 1.5rem) clamp(1rem, 3vw, 2.25rem) clamp(1rem, 2vh, 1.5rem);
+}
+
+.topBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--color-darkroom-line);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--color-film-amber);
+}
+
+.closeButton {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-darkroom-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-paper);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition:
+    border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.closeButton:hover {
+  border-color: var(--color-film-amber);
+  color: var(--color-film-amber);
+}
+
+.closeButton:focus-visible,
+.pagerButton:focus-visible {
+  outline: 2px solid var(--color-film-amber);
+  outline-offset: 3px;
+}
+
+.detail {
+  flex: 1 1 auto;
+}
+
+.pager {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-darkroom-line);
+}
+
+.pagerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0.25rem 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  color: var(--color-paper-dim);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: color var(--transition-base);
+}
+
+.pagerButton:hover {
+  color: var(--color-film-amber);
+}
+
+.nextButton {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closeButton,
+  .pagerButton {
+    transition: none;
+  }
+}

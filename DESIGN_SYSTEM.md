@@ -44,12 +44,25 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 
 ## Proyectos «Hoja de contactos»
 
-- La sección `#work` se lee como una hoja de contactos: tiras negras sobre `--color-darkroom`, con perforaciones repetidas arriba y abajo y el código `FER 400 · SAFETY FILM` girado en el margen. Cada fotograma lleva su número `01A…18A` en mono ámbar debajo.
+- La sección `#work` se lee como una hoja de contactos: tiras negras sobre `--color-darkroom`, con perforaciones repetidas arriba y abajo y el código `FER 400 · SAFETY FILM` girado en el margen. Cada fotograma lleva su número `01A…18A` en mono ámbar debajo. Se redujo la escala ~25–30 % (sección `py-14 md:py-20`, mamparo a 2,5 rem y tipografías de fotograma más pequeñas).
 - Desktop: 3 tiras de 6 fotogramas. Tablet: 2 tiras de 9. Móvil: 4 proyectos y 2 descartes en columnas de 2 fotogramas por fila. Los descartes son `aria-hidden` y no reciben puntero.
-- Los proyectos están en posiciones fijas (02, 05, 09, 16), son `<Link>` a `/projects/[slug]`, tienen gris en reposo y color al hover/foco con el título en mono sobre una franja inferior. Sin `cover`, el fotograma es provisional: nombre del proyecto en mono sobre fondo oscuro, sin capturas inventadas.
+- Los proyectos están en posiciones fijas (02, 05, 09, 16), mantienen el `<Link>` a `/projects/[slug]` para enlace directo, y en reposo van en gris con el título en mono sobre una franja inferior. Cursor pointer y etiqueta `VIEW CASE` / `VER CASO` al hover o foco visible. Si no hay `cover`, el fotograma es provisional: nombre del proyecto en mono sobre fondo oscuro, sin capturas inventadas.
 - Marcas de lápiz: óvalos SVG irregulares y doblados, no círculos perfectos. Rojo `--color-lamp-on` sobre los proyectos y el papel crema de `HOLA, SOY FER.`; azul `--color-grease-blue` en un descarte. ScrollTrigger dibuja los trazos una sola vez con `stroke-dashoffset` en ~0,9 s escalonados; con movimiento reducido aparecen completos. El hover/foco repinta el trazo y eleva el fotograma 4 px con sombra suave.
-- Lupa solo en desktop con `(hover: hover) and (pointer: fine)`: círculo de 140 px con borde ámbar que sigue al puntero con `gsap.quickTo` y amplía el fotograma ×1,8 en su interior. En táctil o con movimiento reducido no se crea; el hover/foco y las marcas siguen funcionando.
-- Las páginas `/projects/[slug]` reutilizan header y footer, comparten el selector ES/EN y usan `notFound()` para slugs inexistentes. El resumen accesible de la hoja de contactos lista los 4 proyectos.
+- Lupa solo en desktop con `(hover: hover) and (pointer: fine)`: círculo de 120 px con borde ámbar que sigue al puntero con `gsap.quickTo` a 0,1 s y amplía el fotograma ×1,8 en su interior. En táctil o con movimiento reducido no se crea; el hover/foco y las marcas siguen funcionando.
+
+## Modal «Negativo ampliado»
+
+- El click o Enter en un fotograma intercepta el `<Link>` y abre un `role="dialog"` a viewport completo (`aria-modal="true"`, `aria-labelledby` del título) en un portal sobre `document.body`. El `<Link>` sigue sirviendo para abrir en pestaña nueva o navegación directa.
+- GSAP anima el `clip-path` del panel desde el `getBoundingClientRect()` del fotograma (`inset(top right bottom left round 2px)`) hasta `inset(0px)` en 0,55 s con `power3.inOut`; al cerrar vuelve al fotograma del proyecto activo en 0,42 s. Con `prefers-reduced-motion` el panel aparece y desaparece sin animación y el contenido está completo.
+- Fondo `--color-darkroom` con velo radial de `--color-safelight-deep`; el grano global de `body::after` queda por encima del modal. Cierre por Escape, botón «Cerrar» y click en el fondo; foco inicial en «Cerrar», trampa de Tab y retorno al fotograma que abrió. El scroll del body se bloquea con `html.projects-modal-active` y se pausa Lenis mientras está abierto.
+- Navegación con «Anterior / Siguiente» y flechas ← → entre los 4 proyectos. La URL refleja el estado con `?proyecto=<slug>` mediante `pushState`; los cambios de proyecto usan `replaceState`, y `popstate` cierra o cambia el modal. Una carga directa con el parámetro crea su propia entrada de historial para que «atrás» cierre.
+- Contenido compacto compartido con `/projects/[slug]` (`ProjectDetail`): número de fotograma, título en Space Grotesk ≤2 rem, rol, resumen, chips de stack, «Qué hice» (máx. 4 viñetas), demo y repo (`target="_blank" rel="noopener noreferrer"`). En escritorio (≥1024 px) galería a la izquierda y texto a la derecha, sin scroll largo; en móvil se apila y el panel tiene scroll interno (`data-lenis-prevent`).
+
+## Capturas de proyectos
+
+- Convención: `public/images/projects/<slug>/cover.webp` y `public/images/projects/<slug>/01.webp`, `02.webp`, `03.webp`. Las rutas ya están configuradas en `lib/content/projects.ts`.
+- `lib/project-images.ts` comprueba en build qué archivos existen y pasa la disponibilidad a la hoja, al modal y a la página de caso. Si falta el `cover` o alguna imagen de galería se muestra un recuadro de negativo con grano y la etiqueta «Captura pendiente» / «Capture pending»; nunca se renderiza una imagen rota.
+- Los archivos ya presentes se sirven tal cual; al añadir `03.webp` aparece como tercera miniatura tras reconstruir. No se inventan capturas.
 
 ## Reglas de uso
 

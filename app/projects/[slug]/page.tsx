@@ -4,6 +4,7 @@ import { ProjectCase } from "@/components/sections/project-case/project-case";
 import { ProjectCasePageShell } from "@/components/sections/project-case/project-case-page-shell";
 import { getProject, projects } from "@/lib/content/projects";
 import { siteConfig } from "@/lib/content/site";
+import { getProjectImageAvailability } from "@/lib/project-images";
 
 interface ProjectPageProps {
   readonly params: Promise<{ readonly slug: string }>;
@@ -43,10 +44,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <ProjectCasePageShell>
       <ProjectCase
         project={project}
+        availability={getProjectImageAvailability(project)}
         previous={previous ? { slug: previous.slug, title: previous.title } : null}
         next={next ? { slug: next.slug, title: next.title } : null}
-        repo={project.links.repo ?? null}
-        demo={project.links.demo ?? null}
       />
     </ProjectCasePageShell>
   );

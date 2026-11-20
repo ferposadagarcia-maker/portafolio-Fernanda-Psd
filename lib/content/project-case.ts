@@ -5,9 +5,11 @@ interface ProjectCaseCopy {
   roleLabel: string;
   stackLabel: string;
   stackPending: string;
-  summaryLabel: string;
-  descriptionLabel: string;
   highlightsLabel: string;
+  close: string;
+  capturePending: string;
+  captureLabel: string;
+  galleryLabel: string;
   repository: string;
   demo: string;
   previous: string;
@@ -28,9 +30,11 @@ export const projectCaseContent = {
     roleLabel: "Role",
     stackLabel: "Stack",
     stackPending: "To be completed",
-    summaryLabel: "Summary",
-    descriptionLabel: "Description",
     highlightsLabel: "What I did",
+    close: "Close",
+    capturePending: "Capture pending",
+    captureLabel: "View capture",
+    galleryLabel: "Project gallery",
     repository: "View repository",
     demo: "View demo",
     previous: "Previous project",
@@ -49,9 +53,11 @@ export const projectCaseContent = {
     roleLabel: "Rol",
     stackLabel: "Stack",
     stackPending: "Pendiente de completar",
-    summaryLabel: "Resumen",
-    descriptionLabel: "Descripción",
     highlightsLabel: "Qué hice",
+    close: "Cerrar",
+    capturePending: "Captura pendiente",
+    captureLabel: "Ver captura",
+    galleryLabel: "Galería del proyecto",
     repository: "Ver repositorio",
     demo: "Ver demo",
     previous: "Proyecto anterior",

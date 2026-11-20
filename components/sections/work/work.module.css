@@ -1,5 +1,5 @@
 .sheetWrap {
-  margin-top: 3.5rem;
+  margin-top: 2.5rem;
 }
 
 .sheet {
@@ -29,14 +29,14 @@
 
 .strips {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .strip {
   position: relative;
   display: grid;
-  gap: 0.75rem;
-  padding: 0.9rem 0.75rem;
+  gap: 0.6rem;
+  padding: 0.7rem 0.6rem;
   border-block: 1px solid var(--color-darkroom-line);
   background: var(--color-contact-strip);
 }
@@ -82,7 +82,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .projectFrame {
@@ -94,6 +94,7 @@
   border: 1px solid var(--color-darkroom-line);
   background: var(--color-darkroom-raised);
   box-shadow: var(--shadow-soft);
+  cursor: pointer;
   transition:
     transform var(--transition-base),
     box-shadow var(--transition-base);
@@ -142,7 +143,7 @@
 
 .provisionalName {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   color: var(--color-paper-dim);
@@ -157,10 +158,10 @@
   bottom: 0;
   left: 0;
   overflow: hidden;
-  padding: 0.35rem 0.5rem;
+  padding: 0.3rem 0.4rem;
   background: color-mix(in srgb, var(--color-darkroom) 88%, transparent);
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--color-paper);
@@ -170,9 +171,36 @@
   white-space: nowrap;
 }
 
+.viewHint {
+  position: absolute;
+  z-index: 4;
+  top: 0.4rem;
+  right: 0.4rem;
+  border: 1px solid var(--color-film-amber);
+  padding: 0.15rem 0.3rem;
+  background: color-mix(in srgb, var(--color-darkroom) 90%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.4375rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-film-amber);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.projectFrame:hover .viewHint,
+.projectFrame:focus-visible .viewHint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .frameNumber {
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   letter-spacing: 0.2em;
   color: var(--color-film-amber);
   text-align: center;
@@ -221,7 +249,7 @@
   padding: 0.5rem;
   background: var(--color-paper);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--color-darkroom);
@@ -286,8 +314,8 @@
   z-index: 60;
   top: 0;
   left: 0;
-  width: 140px;
-  height: 140px;
+  width: 120px;
+  height: 120px;
   overflow: hidden;
   border: 1px solid var(--color-film-amber);
   border-radius: 50%;
@@ -346,21 +374,21 @@
   }
 
   .strips {
-    gap: 0.75rem;
+    gap: 0.6rem;
   }
 
   .strip {
-    gap: 0.5rem;
-    padding: 0.75rem 0.5rem;
+    gap: 0.4rem;
+    padding: 0.6rem 0.45rem;
   }
 
   .frameNumber,
   .frameTitle {
-    font-size: 0.5rem;
+    font-size: 0.4375rem;
   }
 
   .provisionalName {
-    font-size: 0.5625rem;
+    font-size: 0.5rem;
   }
 
   .introPaper {
@@ -372,7 +400,8 @@
 @media (prefers-reduced-motion: reduce) {
   .projectFrame,
   .cover,
-  .lens {
+  .lens,
+  .viewHint {
     transition: none;
   }
 }

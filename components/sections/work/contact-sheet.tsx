@@ -1,39 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useLanguage } from "@/components/shared/language-provider";
+import { useLenis } from "@/components/shared/smooth-scroll-provider";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import {
+  getProject,
+  PROJECT_FRAME_POSITIONS,
+  projects,
+  type Project,
+  type ProjectsImageAvailability,
+} from "@/lib/content/projects";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { projects, type Project } from "@/lib/content/projects";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ContactFrame, type ContactFrameData } from "./contact-frame";
+import { ProjectModal } from "./project-modal";
 import { workContent } from "./work-content";
 import styles from "./work.module.css";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LENS_SIZE = 140;
+const LENS_SIZE = 120;
 const ZOOM = 1.8;
 const FRAME_COUNT = 18;
 const INTRO_NUMBER = 1;
 const EXTRA_MOBILE_NUMBER = 4;
-const PROJECT_POSITIONS: Readonly<Record<string, number>> = {
-  "twilight-chat": 2,
-  athenea: 5,
-  globalance: 9,
-  matecode: 16,
-};
+const PROJECT_PARAM = "proyecto";
 
 type QuickSetter = (value: number) => void;
 type SheetLayout = "mobile" | "tablet" | "desktop";
+
+interface ContactSheetProps {
+  readonly imagesAvailable: ProjectsImageAvailability;
+}
 
 const frames: readonly ContactFrameData[] = Array.from(
   { length: FRAME_COUNT },
   (_, index): ContactFrameData => {
     const number = index + 1;
-    const project = projects.find((item) => PROJECT_POSITIONS[item.slug] === number);
+    const project = projects.find((item) => PROJECT_FRAME_POSITIONS[item.slug] === number);
 
     if (project) {
       return {
@@ -70,9 +84,25 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return groups;
 }
 
-export function ContactSheet() {
+function readProjectParam(): string | null {
+  const slug = new URLSearchParams(window.location.search).get(PROJECT_PARAM);
+  return slug && getProject(slug) ? slug : null;
+}
+
+function projectUrl(slug: string | null): string {
+  const url = new URL(window.location.href);
+  if (slug) {
+    url.searchParams.set(PROJECT_PARAM, slug);
+  } else {
+    url.searchParams.delete(PROJECT_PARAM);
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const { locale } = useLanguage();
   const content = workContent[locale];
+  const lenis = useLenis();
   const isMobile = useMediaQuery("(max-width: 639px)");
   const isTabletOnly = useMediaQuery("(min-width: 640px) and (max-width: 1023px)");
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -92,9 +122,15 @@ export function ContactSheet() {
   const quickY = useRef<QuickSetter | null>(null);
   const quickLeft = useRef<QuickSetter | null>(null);
   const quickTop = useRef<QuickSetter | null>(null);
+  const pushedRef = useRef(false);
+  const originSlugRef = useRef<string | null>(null);
 
   const [lensProject, setLensProject] = useState<Project | null>(null);
   const [lensSize, setLensSize] = useState({ width: LENS_SIZE, height: LENS_SIZE });
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
+
+  const activeProject = activeSlug ? getProject(activeSlug) : undefined;
 
   useGSAP(
     () => {
@@ -178,10 +214,10 @@ export function ContactSheet() {
       return;
     }
 
-    quickX.current = gsap.quickTo(lens, "x", { duration: 0.18, ease: "power3.out" });
-    quickY.current = gsap.quickTo(lens, "y", { duration: 0.18, ease: "power3.out" });
-    quickLeft.current = gsap.quickTo(inner, "left", { duration: 0.12, ease: "power2.out" });
-    quickTop.current = gsap.quickTo(inner, "top", { duration: 0.12, ease: "power2.out" });
+    quickX.current = gsap.quickTo(lens, "x", { duration: 0.1, ease: "power3.out" });
+    quickY.current = gsap.quickTo(lens, "y", { duration: 0.1, ease: "power3.out" });
+    quickLeft.current = gsap.quickTo(inner, "left", { duration: 0.1, ease: "power2.out" });
+    quickTop.current = gsap.quickTo(inner, "top", { duration: 0.1, ease: "power2.out" });
 
     const hideLens = () => {
       activeRect.current = null;
@@ -198,6 +234,96 @@ export function ContactSheet() {
       gsap.killTweensOf([lens, inner]);
     };
   }, [magnifierEnabled]);
+
+  /* URL espejo del modal: ?proyecto=<slug>. Se lee tras hidratar para no
+     introducir un árbol distinto en el servidor. */
+  useEffect(() => {
+    const initial = readProjectParam();
+    if (initial) {
+      /* Una carga directa necesita su propia entrada: así "atrás" cierra el
+         modal en vez de llevar a la página anterior. */
+      originSlugRef.current = initial;
+      pushedRef.current = true;
+      window.history.replaceState(null, "", projectUrl(null));
+      window.history.pushState(null, "", projectUrl(initial));
+      setActiveSlug(initial);
+    }
+
+    const handlePopState = () => {
+      const slug = readProjectParam();
+      if (slug) {
+        originSlugRef.current = slug;
+      }
+      pushedRef.current = false;
+      setOriginRect(null);
+      setActiveSlug(slug);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  /* El modal vive en un portal, así que el resto del documento puede volverse
+     inerte sin afectar al diálogo. */
+  useEffect(() => {
+    if (!activeSlug) {
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("projects-modal-active");
+    lenis?.stop();
+
+    const regions = Array.from(
+      document.querySelectorAll<HTMLElement>("header, main, footer, [data-entry-root]")
+    );
+    regions.forEach((region) => region.setAttribute("inert", ""));
+
+    return () => {
+      root.classList.remove("projects-modal-active");
+      lenis?.start();
+      regions.forEach((region) => region.removeAttribute("inert"));
+    };
+  }, [activeSlug, lenis]);
+
+  useEffect(() => {
+    if (activeSlug !== null) {
+      return;
+    }
+    const slug = originSlugRef.current;
+    originSlugRef.current = null;
+    if (!slug) {
+      return;
+    }
+    document.querySelector<HTMLElement>(`[data-project-frame="${slug}"]`)?.focus({ preventScroll: true });
+  }, [activeSlug]);
+
+  const openProject = useCallback((project: Project, frame: HTMLAnchorElement) => {
+    originSlugRef.current = project.slug;
+    pushedRef.current = true;
+    window.history.pushState(null, "", projectUrl(project.slug));
+    setOriginRect(frame.getBoundingClientRect());
+    setActiveSlug(project.slug);
+  }, []);
+
+  const navigateProject = useCallback((slug: string) => {
+    if (!getProject(slug)) {
+      return;
+    }
+    window.history.replaceState(null, "", projectUrl(slug));
+    setActiveSlug(slug);
+  }, []);
+
+  const closeProject = useCallback(() => {
+    if (pushedRef.current) {
+      pushedRef.current = false;
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, "", projectUrl(null));
+    setActiveSlug(null);
+    setOriginRect(null);
+  }, []);
 
   const placeLens = (clientX: number, clientY: number, rect: DOMRect, immediate = false) => {
     const localX = clientX - rect.left;
@@ -268,6 +394,11 @@ export function ContactSheet() {
                 frame={frame}
                 introText={content.introFrame}
                 viewCasePrefix={content.viewCasePrefix}
+                viewCaseHint={content.viewCaseHint}
+                coverAvailable={
+                  frame.kind === "project" ? (imagesAvailable[frame.project.slug]?.cover ?? false) : false
+                }
+                onProjectOpen={openProject}
                 onProjectEnter={handleProjectEnter}
                 onProjectMove={handleProjectMove}
                 onProjectLeave={handleProjectLeave}
@@ -289,14 +420,27 @@ export function ContactSheet() {
             className={styles.lensInner}
             style={{ width: lensSize.width, height: lensSize.height }}
           >
-            {lensProject?.cover ? (
-              <Image src={lensProject.cover} alt="" fill sizes="140px" className={styles.cover} />
+            {lensProject?.cover && imagesAvailable[lensProject.slug]?.cover ? (
+              <Image src={lensProject.cover} alt="" fill sizes="120px" className={styles.cover} />
             ) : (
               <span className={styles.lensTitle}>{lensProject?.title}</span>
             )}
           </div>
         </div>
       ) : null}
+
+      {activeProject && typeof document !== "undefined"
+        ? createPortal(
+            <ProjectModal
+              project={activeProject}
+              availability={imagesAvailable[activeProject.slug] ?? { cover: false, gallery: [] }}
+              originRect={originRect}
+              onClose={closeProject}
+              onNavigate={navigateProject}
+            />,
+            document.body
+          )
+        : null}
     </div>
   );
 }

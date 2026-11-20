@@ -379,7 +379,9 @@ html.lenis body {
 
 /* Entry experience: bloqueo de scroll mientras la cadena y la niebla están activas. */
 html.entry-active,
-html.entry-active body {
+html.entry-active body,
+html.projects-modal-active,
+html.projects-modal-active body {
   overflow: hidden;
   overscroll-behavior: none;
 }

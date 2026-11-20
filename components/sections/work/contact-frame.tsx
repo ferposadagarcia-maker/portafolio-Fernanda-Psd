@@ -25,6 +25,9 @@ interface ContactFrameProps {
   readonly frame: ContactFrameData;
   readonly introText: string;
   readonly viewCasePrefix: string;
+  readonly viewCaseHint: string;
+  readonly coverAvailable?: boolean;
+  readonly onProjectOpen?: (project: Project, frame: HTMLAnchorElement) => void;
   readonly onProjectEnter?: (event: ReactPointerEvent<HTMLAnchorElement>, project: Project) => void;
   readonly onProjectMove?: (event: ReactPointerEvent<HTMLAnchorElement>) => void;
   readonly onProjectLeave?: () => void;
@@ -52,6 +55,9 @@ export function ContactFrame({
   frame,
   introText,
   viewCasePrefix,
+  viewCaseHint,
+  coverAvailable = false,
+  onProjectOpen,
   onProjectEnter,
   onProjectMove,
   onProjectLeave,
@@ -65,12 +71,27 @@ export function ContactFrame({
           href={`/projects/${frame.project.slug}`}
           className={styles.projectFrame}
           aria-label={`${viewCasePrefix} ${frame.project.title}`}
+          data-project-frame={frame.project.slug}
+          onClick={(event) => {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+            event.preventDefault();
+            onProjectOpen?.(frame.project, event.currentTarget);
+          }}
           onPointerEnter={(event) => onProjectEnter?.(event, frame.project)}
           onPointerMove={(event) => onProjectMove?.(event)}
           onPointerLeave={() => onProjectLeave?.()}
         >
           <span className={styles.frameInner}>
-            {frame.project.cover ? (
+            {frame.project.cover && coverAvailable ? (
               <Image
                 src={frame.project.cover}
                 alt=""
@@ -84,6 +105,9 @@ export function ContactFrame({
               </span>
             )}
             <span className={styles.frameTitle}>{frame.project.title}</span>
+            <span className={styles.viewHint} aria-hidden="true">
+              {viewCaseHint}
+            </span>
             <PencilMark variant={frame.markVariant} tone="red" className={styles.projectMark} />
           </span>
         </Link>

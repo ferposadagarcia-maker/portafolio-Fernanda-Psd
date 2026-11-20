@@ -7,6 +7,7 @@ import { Hero } from "@/components/sections/hero/hero";
 import { TechStack } from "@/components/sections/tech-stack/tech-stack";
 import { Work } from "@/components/sections/work/work";
 import { LanguageProvider } from "@/components/shared/language-provider";
+import { getProjectsImageAvailability } from "@/lib/project-images";
 
 export default function Home() {
   return (
@@ -16,7 +17,7 @@ export default function Home() {
       <main id="top">
         <Hero />
         <About />
-        <Work />
+        <Work imagesAvailable={getProjectsImageAvailability()} />
         <TechStack />
         <Contact />
       </main>

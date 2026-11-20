@@ -8,6 +8,13 @@ export interface ProjectLinks {
   readonly demo?: string;
 }
 
+export interface ProjectImageAvailability {
+  readonly cover: boolean;
+  readonly gallery: readonly boolean[];
+}
+
+export type ProjectsImageAvailability = Readonly<Record<string, ProjectImageAvailability>>;
+
 export interface Project {
   readonly slug: string;
   readonly title: string;
@@ -22,14 +29,36 @@ export interface Project {
   readonly gallery: readonly string[];
 }
 
-// TODO(Fer): revisar texto. Solo se usa la información aportada; faltan capturas, enlaces, año y stack completo.
+/** Posición de cada proyecto en la hoja de contactos (numeración 01A…18A). */
+export const PROJECT_FRAME_POSITIONS: Readonly<Record<string, number>> = {
+  "twilight-chat": 2,
+  athenea: 5,
+  globalance: 9,
+  matecode: 16,
+};
+
+export function getProjectFrameNumber(slug: string): string {
+  const position = PROJECT_FRAME_POSITIONS[slug] ?? 1;
+  return `${String(position).padStart(2, "0")}A`;
+}
+
+/** Convención de capturas: public/images/projects/<slug>/cover.webp y 01…03.webp. */
+function projectImages(slug: string): Pick<Project, "cover" | "gallery"> {
+  return {
+    cover: `/images/projects/${slug}/cover.webp`,
+    gallery: [1, 2, 3].map((index) => `/images/projects/${slug}/0${index}.webp`),
+  };
+}
+
+// TODO(Fer): revisar texto y completar el stack de los 4 proyectos (Fer enviará la lista).
+// Las capturas se detectan en build; si falta un archivo se muestra el placeholder.
 export const projects: readonly Project[] = [
   {
     slug: "twilight-chat",
     title: "Twilight Chat",
     year: null,
-    role: { es: "Proyecto full stack individual", en: "Individual full-stack project" },
-    // TODO(Fer): completar el stack; la descripción no nombra tecnologías concretas.
+    role: { es: "Full Stack", en: "Full Stack" },
+    // TODO(Fer): completar stack.
     stack: [],
     summary: {
       es: "Proyecto full stack individual: una plataforma para conversar con personajes de la saga Twilight.",
@@ -51,18 +80,18 @@ export const projects: readonly Project[] = [
         "AI connected and trained to respond as the characters do.",
       ],
     },
-    // TODO(Fer): añadir repositorio y demo si existen.
-    links: {},
-    // TODO(Fer): añadir captura de portada y galería reales.
-    cover: null,
-    gallery: [],
+    links: {
+      demo: "https://twilight-chat-ai.vercel.app/",
+      repo: "https://github.com/ferposadagarcia-maker/Twilight-Chat-AI",
+    },
+    ...projectImages("twilight-chat"),
   },
   {
     slug: "athenea",
     title: "Athenea",
     year: null,
-    role: { es: "E-commerce full stack individual", en: "Individual full-stack e-commerce" },
-    // TODO(Fer): completar el stack; solo se listan tecnologías explícitas en la descripción.
+    role: { es: "Full Stack", en: "Full Stack" },
+    // TODO(Fer): completar stack.
     stack: ["AWS S3", "Firebase"],
     summary: {
       es: "E-commerce full stack individual con frontend para roles admin y customer, conectado a APIs, imágenes en AWS S3 y autenticación con Firebase.",
@@ -86,18 +115,21 @@ export const projects: readonly Project[] = [
         "Authentication with Firebase.",
       ],
     },
-    // TODO(Fer): añadir repositorio y demo si existen.
-    links: {},
-    // TODO(Fer): añadir captura de portada y galería reales.
-    cover: null,
-    gallery: [],
+    links: {
+      demo: "https://ecommerce-app-sage-sigma.vercel.app/",
+      repo: "https://github.com/ferposadagarcia-maker/Eccomerce-App",
+    },
+    ...projectImages("athenea"),
   },
   {
     slug: "globalance",
     title: "Globalance",
     year: null,
-    role: { es: "Frontend (equipo de 4)", en: "Frontend (team of 4)" },
-    // TODO(Fer): completar el stack; "endpoints" se registra como REST APIs, el resto queda pendiente.
+    role: {
+      es: "Frontend, diseño, UX y conexión con backend (proyecto en equipo)",
+      en: "Frontend, design, UX and backend integration (team project)",
+    },
+    // TODO(Fer): completar stack.
     stack: ["REST APIs"],
     summary: {
       es: "Proyecto final del curso, en equipo de 4: billetera virtual con frontend de diseño, funcionalidades y conexión con el backend mediante endpoints.",
@@ -119,18 +151,18 @@ export const projects: readonly Project[] = [
         "Connection to the backend through endpoints.",
       ],
     },
-    // TODO(Fer): añadir repositorio y demo si existen.
-    links: {},
-    // TODO(Fer): añadir captura de portada y galería reales.
-    cover: null,
-    gallery: [],
+    links: {
+      demo: "https://main-eta-jet.vercel.app/",
+      repo: "https://github.com/Globallink-Studio/Frontend-Globalance",
+    },
+    ...projectImages("globalance"),
   },
   {
     slug: "matecode",
     title: "MateCode",
     year: null,
-    role: { es: "Proyecto full stack individual", en: "Individual full-stack project" },
-    // TODO(Fer): completar el stack; la descripción no nombra tecnologías concretas.
+    role: { es: "Full Stack", en: "Full Stack" },
+    // TODO(Fer): completar stack.
     stack: [],
     summary: {
       es: "Organizador de tareas full stack con notificaciones, correos de recordatorio, estados de prioridad y autenticación.",
@@ -154,11 +186,11 @@ export const projects: readonly Project[] = [
         "Authentication.",
       ],
     },
-    // TODO(Fer): añadir repositorio y demo si existen.
-    links: {},
-    // TODO(Fer): añadir captura de portada y galería reales.
-    cover: null,
-    gallery: [],
+    links: {
+      demo: "https://mate-cod-to-do-app.vercel.app/login",
+      repo: "https://github.com/ferposadagarcia-maker/MateCod-ToDo-App",
+    },
+    ...projectImages("matecode"),
   },
 ] as const satisfies readonly Project[];
 

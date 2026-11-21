@@ -4,9 +4,8 @@
 }
 
 .sheet {
-  --old-columns: 6;
-  --old-gap-total: 1.75rem;
   --frame-gap: 0.35rem;
+  --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   position: relative;
 }
 
@@ -52,17 +51,16 @@
   gap: 0.75rem;
 }
 
-.strips[data-layout="tablet"] {
-  --old-columns: 9;
-  --old-gap-total: 2.8rem;
-}
-
 .strip {
+  /* Mismo fotograma que con seis por tira, sin pasar del ancho de la hoja. */
+  --frame-w: min(
+    calc((100vw - 2 * var(--page-gutter) - 5 * var(--frame-gap)) / 6),
+    calc((100% - 4 * var(--frame-gap) - 1rem - 2px) / 5)
+  );
   position: relative;
   display: grid;
-  width: calc(
-    (100% - 1rem - var(--old-gap-total)) / var(--old-columns) * 5 + 1.4rem + 1rem
-  );
+  grid-template-columns: repeat(5, var(--frame-w));
+  width: calc(5 * var(--frame-w) + 4 * var(--frame-gap) + 1rem + 2px);
   gap: var(--frame-gap);
   overflow: hidden;
   padding: 1.45rem 0.5rem 1.3rem;
@@ -463,12 +461,8 @@
     margin-top: 2.5rem;
   }
 
-  .sheet {
-    --old-columns: 6;
-    --old-gap-total: 0.35rem;
-  }
-
   .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: 0.3rem;
     padding-inline: 0.4rem;

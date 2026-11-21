@@ -15,6 +15,15 @@
   --color-grease-blue: #9FB8C9;
   --color-contact-strip: #050202;
 
+  /* Caja de luz y fugas: derivados de paper/film-amber/safelight, sin hex sueltos. */
+  --color-lightbox-core: color-mix(in srgb, var(--color-paper) 90%, var(--color-film-amber));
+  --color-lightbox-warm: color-mix(in srgb, var(--color-paper) 70%, var(--color-film-amber));
+  --color-leak-orange: color-mix(in srgb, var(--color-film-amber) 80%, var(--color-safelight));
+  --color-leak-gold: color-mix(in srgb, var(--color-film-amber) 55%, var(--color-paper));
+  --color-leak-core: color-mix(in srgb, var(--color-paper) 85%, var(--color-film-amber));
+  --color-leak-magenta: color-mix(in srgb, var(--color-safelight) 60%, var(--color-grease-blue));
+  --color-leak-cyan: var(--color-grease-blue);
+
   /* Alias heredados: apuntan a la paleta oscura y se eliminan en fases posteriores. */
   --color-photo-paper: var(--color-paper);
   --color-darkroom-black: var(--color-darkroom);

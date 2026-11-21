@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { LightLeak } from "@/components/shared/light-leak";
 import { projectCaseContent } from "@/lib/content/project-case";
 import {
   getProjectFrameNumber,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/content/projects";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { ProjectDetail } from "@/components/sections/project-case/project-detail";
+import { offsetRect, stripCenterOffset } from "./film-geometry";
 import styles from "./project-modal.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -20,6 +22,7 @@ const FULL_CLIP = "inset(0px 0px 0px 0px round 0px)";
 const NEGATIVE_FILTER = "invert(1) grayscale(1) blur(8px) brightness(0.8)";
 const NEUTRAL_FILTER = "invert(0) grayscale(0) blur(0px) brightness(1)";
 const TITLE_ID = "project-modal-title";
+const VEIL_OPACITY = { "--leak-opacity": 1 } as CSSProperties;
 
 function clipFromRect(rect: DOMRect): string {
   const top = Math.max(0, rect.top);
@@ -33,16 +36,22 @@ interface ProjectModalProps {
   readonly project: Project;
   readonly availability: ProjectImageAvailability;
   readonly originRect: DOMRect | null;
+  readonly sheetRef: RefObject<HTMLDivElement | null>;
+  readonly openedFromFrame: boolean;
   readonly onClose: () => void;
   readonly onNavigate: (slug: string) => void;
+  readonly onEntryComplete: () => void;
 }
 
 export function ProjectModal({
   project,
   availability,
   originRect,
+  sheetRef,
+  openedFromFrame,
   onClose,
   onNavigate,
+  onEntryComplete,
 }: ProjectModalProps) {
   const { locale } = useLanguage();
   const content = projectCaseContent[locale];
@@ -51,17 +60,34 @@ export function ProjectModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const flashRef = useRef<HTMLSpanElement>(null);
+  const veilRef = useRef<HTMLSpanElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const closingRef = useRef(false);
   const enteredRef = useRef(false);
+  const openingRef = useRef(false);
+  const pendingCloseRef = useRef(false);
+  const requestCloseRef = useRef<() => void>(() => {});
+  const closeTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const index = Math.max(0, projects.findIndex((item) => item.slug === project.slug));
   const previous = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
 
-  /* Una única timeline para la apertura; en cambios de proyecto se omiten el
-     zoom y el destello y solo se revelan la captura y el texto. */
+  const stage = useCallback(() => {
+    const root = sheetRef.current;
+    const frame = root?.querySelector<HTMLElement>(`[data-project-frame="${project.slug}"]`);
+    return {
+      root,
+      frame,
+      strip: frame?.closest<HTMLElement>("[data-strip-index]"),
+      strips: Array.from(root?.querySelectorAll<HTMLElement>("[data-strip-index]") ?? []),
+      cells: Array.from(root?.querySelectorAll<HTMLElement>("[data-frame-number]") ?? []),
+      lightbox: root?.querySelector<HTMLElement>("[data-lightbox]"),
+    };
+  }, [project.slug, sheetRef]);
+
+  /* Una única timeline para la apertura: avance, crecimiento, exposición,
+     revelado y texto. En cambios de proyecto se omiten avance y barrido. */
   const { contextSafe } = useGSAP(
     () => {
       const dialog = dialogRef.current;
@@ -72,42 +98,93 @@ export function ProjectModal({
 
       const image = dialog.querySelector<HTMLElement>("[data-reveal-image]");
       const texts = gsap.utils.toArray<HTMLElement>("[data-reveal-text]", dialog);
-      const flash = flashRef.current;
-      const isFirstEntry = !enteredRef.current;
-      const growsFromFrame = isFirstEntry && Boolean(originRect);
+      const veil = veilRef.current;
+      const firstEntry = !enteredRef.current;
+      const current = stage();
+      const shouldAdvance =
+        firstEntry &&
+        openedFromFrame &&
+        !prefersReducedMotion &&
+        Boolean(current.root && current.frame && current.strip);
 
       if (prefersReducedMotion) {
-        gsap.set(panel, { clipPath: FULL_CLIP });
-        gsap.set(flash, { opacity: 0 });
-        gsap.set(image, { clearProps: "filter" });
+        gsap.set(dialog, { opacity: 1 });
+        gsap.set(panel, { clipPath: FULL_CLIP, opacity: 1 });
+        if (veil) {
+          gsap.set(veil, { opacity: 0, xPercent: -110 });
+        }
+        if (image) {
+          gsap.set(image, { clearProps: "filter" });
+        }
         gsap.set(texts, { clearProps: "opacity,transform" });
+        enteredRef.current = true;
+        onEntryComplete();
         return;
       }
 
-      const timeline = gsap.timeline({ defaults: { ease: "power2.out" } });
+      const timeline = gsap.timeline({
+        defaults: { ease: "power2.out" },
+        onComplete: () => {
+          openingRef.current = false;
+          onEntryComplete();
+          if (pendingCloseRef.current) {
+            pendingCloseRef.current = false;
+            requestCloseRef.current();
+          }
+        },
+      });
+      openingRef.current = true;
 
-      if (growsFromFrame && originRect) {
-        timeline.fromTo(
-          panel,
-          { clipPath: clipFromRect(originRect) },
-          { clipPath: FULL_CLIP, duration: 0.55, ease: "power3.inOut" },
-          0
-        );
-        if (flash) {
-          timeline
-            .fromTo(flash, { opacity: 0 }, { opacity: 0.25, duration: 0.12, ease: "power1.out" }, 0.26)
-            .to(flash, { opacity: 0, duration: 0.23, ease: "power1.in" }, 0.38);
+      let revealAt = 0;
+      if (shouldAdvance) {
+        const root = current.root!;
+        const frame = current.frame!;
+        const strip = current.strip!;
+        const others = current.cells.filter((cell) => cell !== frame);
+        const otherStrips = current.strips.filter((item) => item !== strip);
+        const offset = stripCenterOffset(root, strip, frame);
+        const direction = Math.sign(offset) || 1;
+        const centeredRect = offsetRect(frame.getBoundingClientRect(), offset);
+
+        timeline.to(others, { opacity: 0.35, duration: 0.25 }, 0);
+        if (current.lightbox) {
+          timeline.to(current.lightbox, { filter: "brightness(0.6)", duration: 0.25 }, 0);
         }
+
+        timeline
+          .to(strip, { x: offset + direction * 6, duration: 0.45, ease: "power3.out" }, 0.05)
+          .to(strip, { x: offset, duration: 0.1, ease: "power1.out" }, 0.5)
+          .to(otherStrips, { x: -direction * 24, duration: 0.55, ease: "power3.inOut" }, 0.05);
+
+        gsap.set(dialog, { opacity: 0 });
+        gsap.set(panel, { clipPath: clipFromRect(centeredRect), opacity: 0 });
+        timeline
+          .to(dialog, { opacity: 1, duration: 0.12 }, 0.55)
+          .to(panel, { opacity: 1, duration: 0.01 }, 0.55)
+          .to(panel, { clipPath: FULL_CLIP, duration: 0.6, ease: "power3.inOut" }, 0.6);
+
+        if (veil) {
+          gsap.set(veil, { xPercent: -110, opacity: 0 });
+          timeline
+            .to(veil, { xPercent: 110, duration: 0.7, ease: "power2.inOut" }, 0.62)
+            .to(veil, { opacity: 0.85, duration: 0.16 }, 0.72)
+            .to(veil, { opacity: 0, duration: 0.16 }, 1.18);
+        }
+        revealAt = 0.82;
       } else {
-        gsap.set(panel, { clipPath: FULL_CLIP });
+        gsap.set(dialog, { opacity: 1 });
+        gsap.set(panel, { clipPath: FULL_CLIP, opacity: 1 });
+        if (veil) {
+          gsap.set(veil, { opacity: 0, xPercent: -110 });
+        }
       }
 
-      const revealAt = growsFromFrame ? 0.38 : 0;
+      const revealDuration = shouldAdvance ? 0.9 : 0.4;
       if (image) {
         timeline.fromTo(
           image,
           { filter: NEGATIVE_FILTER },
-          { filter: NEUTRAL_FILTER, duration: 0.9, ease: "sine.out", clearProps: "filter" },
+          { filter: NEUTRAL_FILTER, duration: revealDuration, ease: "sine.out", clearProps: "filter" },
           revealAt
         );
       }
@@ -116,7 +193,7 @@ export function ProjectModal({
           texts,
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, clearProps: "opacity,transform" },
-          revealAt + 0.35
+          revealAt + (shouldAdvance ? 0.35 : 0.1)
         );
       }
 
@@ -124,7 +201,7 @@ export function ProjectModal({
     },
     {
       scope: dialogRef,
-      dependencies: [project.slug, prefersReducedMotion, originRect],
+      dependencies: [project.slug, prefersReducedMotion, originRect, openedFromFrame],
       revertOnUpdate: true,
     }
   );
@@ -149,43 +226,83 @@ export function ProjectModal({
     if (closingRef.current) {
       return;
     }
+    if (openingRef.current) {
+      pendingCloseRef.current = true;
+      return;
+    }
     closingRef.current = true;
 
+    const dialog = dialogRef.current;
     const panel = panelRef.current;
-    const targetRect =
-      document.querySelector<HTMLElement>(`[data-project-frame="${project.slug}"]`)?.getBoundingClientRect() ??
-      originRect;
+    const current = stage();
+    const targetRect = current.frame?.getBoundingClientRect() ?? originRect;
 
-    if (prefersReducedMotion || !panel || !targetRect) {
+    if (prefersReducedMotion || !dialog || !panel || !targetRect) {
       onClose();
       return;
     }
 
-    gsap.to(contentRef.current, { opacity: 0, y: 8, duration: 0.16, ease: "power1.in" });
-    gsap.to(panel, {
-      clipPath: clipFromRect(targetRect),
-      duration: 0.42,
-      ease: "power3.inOut",
-      onComplete: onClose,
+    const others = current.cells.filter((cell) => cell !== current.frame);
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        closeTimelineRef.current = null;
+        onClose();
+      },
     });
-  }, [onClose, originRect, prefersReducedMotion, project.slug]);
+    closeTimelineRef.current = timeline;
+    timeline
+      .to(contentRef.current, { opacity: 0, y: 8, duration: 0.16, ease: "power1.in" }, 0)
+      .to(panel, { clipPath: clipFromRect(targetRect), duration: 0.5, ease: "power3.inOut" }, 0)
+      .to(dialog, { opacity: 0, duration: 0.2 }, 0.55);
+    if (others.length > 0) {
+      timeline.to(others, { opacity: 1, duration: 0.3 }, 0.5);
+    }
+    if (current.lightbox) {
+      timeline.to(
+        current.lightbox,
+        { filter: "brightness(1)", duration: 0.3, clearProps: "filter" },
+        0.5
+      );
+    }
+    if (current.strips.length > 0) {
+      timeline.to(current.strips, { x: 0, duration: 0.5, ease: "power3.inOut" }, 0.5);
+    }
+  }, [onClose, originRect, prefersReducedMotion, stage]);
+
+  requestCloseRef.current = requestClose;
+
+  useEffect(() => {
+    return () => {
+      closeTimelineRef.current?.kill();
+    };
+  }, []);
+
+  useEffect(() => () => {
+    if (openingRef.current) {
+      onEntryComplete();
+    }
+  }, [onEntryComplete]);
 
   useEffect(
     () => () => {
+      const dialog = dialogRef.current;
       const panel = panelRef.current;
       const content = contentRef.current;
-      const flash = flashRef.current;
-      if (panel) {
-        gsap.killTweensOf(panel);
+      const veil = veilRef.current;
+      for (const element of [dialog, panel, content, veil]) {
+        if (element) {
+          gsap.killTweensOf(element);
+        }
       }
-      if (content) {
-        gsap.killTweensOf(content);
+      const current = stage();
+      for (const element of [...current.strips, ...current.cells]) {
+        gsap.killTweensOf(element);
       }
-      if (flash) {
-        gsap.killTweensOf(flash);
+      if (current.lightbox) {
+        gsap.killTweensOf(current.lightbox);
       }
     },
-    []
+    [stage]
   );
 
   useEffect(() => {
@@ -195,6 +312,9 @@ export function ProjectModal({
       if (event.key === "Escape") {
         event.preventDefault();
         requestClose();
+        return;
+      }
+      if (openingRef.current) {
         return;
       }
       if (event.key === "ArrowLeft") {
@@ -281,7 +401,9 @@ export function ProjectModal({
             </button>
           </nav>
         </div>
-        <span ref={flashRef} className={styles.flash} aria-hidden="true" />
+        <span ref={veilRef} className={styles.sweep} aria-hidden="true">
+          <LightLeak direction="right" style={VEIL_OPACITY} />
+        </span>
       </div>
     </div>
   );

@@ -5,12 +5,14 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useLenis } from "@/components/shared/smooth-scroll-provider";
+import { LightLeak, type LightLeakDirection } from "@/components/shared/light-leak";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import {
@@ -23,20 +25,38 @@ import {
 import { gsap, useGSAP } from "@/lib/gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ContactFrame, type ContactFrameData } from "./contact-frame";
+import { stripCenterOffset } from "./film-geometry";
+import { workContent } from "@/lib/content/work";
 import { ProjectModal } from "./project-modal";
-import { workContent } from "./work-content";
 import styles from "./work.module.css";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const LENS_SIZE = 120;
 const ZOOM = 1.8;
-const FRAME_COUNT = 18;
+const FRAME_COUNT = 15;
 const INTRO_NUMBER = 1;
-// Se conservan los descartes que esconden los dos huevos interactivos.
-const EXTRA_MOBILE_NUMBERS = [4, 6, 8] as const;
+const EXTRA_MOBILE_NUMBERS = [4, 7, 11, 15] as const;
+const LEAK_FRAMES: Readonly<Record<number, LightLeakDirection>> = {
+  4: "left",
+  7: "right",
+  11: "bottom-streak",
+  15: "top-corner",
+};
+const FILM_PRINT_FRAMES: Readonly<Record<number, "top" | "bottom">> = {
+  2: "top",
+  4: "bottom",
+  6: "top",
+  9: "top",
+  12: "bottom",
+  15: "top",
+};
+const CROSSED_FRAMES = [3, 9, 12] as const;
+const BLUE_MARK_FRAMES = [10] as const;
+const SPILL_FRAMES = [4] as const;
 const PROJECT_PARAM = "proyecto";
 const LEAK_EDGE = 56;
+const LEAK_FULL_OPACITY = { "--leak-opacity": 1 } as CSSProperties;
 
 type QuickSetter = (value: number) => void;
 type SheetLayout = "mobile" | "tablet" | "desktop";
@@ -49,6 +69,9 @@ const frames: readonly ContactFrameData[] = Array.from(
   { length: FRAME_COUNT },
   (_, index): ContactFrameData => {
     const number = index + 1;
+    const filmPrintSide = FILM_PRINT_FRAMES[number];
+    const leak = LEAK_FRAMES[number];
+    const spill = (SPILL_FRAMES as readonly number[]).includes(number);
     const project = projects.find((item) => PROJECT_FRAME_POSITIONS[item.slug] === number);
 
     if (project) {
@@ -57,19 +80,25 @@ const frames: readonly ContactFrameData[] = Array.from(
         number,
         project,
         markVariant: projects.indexOf(project),
+        filmPrintSide,
+        leak,
+        spill,
       };
     }
 
     if (number === INTRO_NUMBER) {
-      return { kind: "intro", number };
+      return { kind: "intro", number, filmPrintSide, leak };
     }
 
     return {
       kind: "discard",
       number,
       variant: number % 3,
-      crossed: [3, 6, 11, 14, 18].includes(number),
-      blueMark: number === 12,
+      crossed: (CROSSED_FRAMES as readonly number[]).includes(number),
+      blueMark: (BLUE_MARK_FRAMES as readonly number[]).includes(number),
+      filmPrintSide,
+      leak,
+      spill,
     };
   }
 );
@@ -113,10 +142,16 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const prefersReducedMotion = useReducedMotion();
 
+  const [lensProject, setLensProject] = useState<Project | null>(null);
+  const [lensSize, setLensSize] = useState({ width: LENS_SIZE, height: LENS_SIZE });
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
+
   const layout: SheetLayout = isMobile ? "mobile" : isTabletOnly ? "tablet" : "desktop";
-  const magnifierEnabled = layout === "desktop" && finePointer && !prefersReducedMotion;
+  const magnifierEnabled =
+    layout === "desktop" && finePointer && !prefersReducedMotion && activeSlug === null;
   const sourceFrames = layout === "mobile" ? mobileFrames : frames;
-  const stripSize = layout === "mobile" ? 2 : layout === "tablet" ? 9 : 6;
+  const stripSize = layout === "mobile" ? 2 : 5;
   const strips = chunk(sourceFrames, stripSize);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -129,11 +164,8 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const quickTop = useRef<QuickSetter | null>(null);
   const pushedRef = useRef(false);
   const originSlugRef = useRef<string | null>(null);
-
-  const [lensProject, setLensProject] = useState<Project | null>(null);
-  const [lensSize, setLensSize] = useState({ width: LENS_SIZE, height: LENS_SIZE });
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
-  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
+  const busyRef = useRef(false);
+  const previousSlugRef = useRef<string | null>(null);
 
   const activeProject = activeSlug ? getProject(activeSlug) : undefined;
 
@@ -145,7 +177,23 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
       }
 
       const paths = gsap.utils.toArray<SVGPathElement>(`.${styles.pencilPath}`, root);
+      const lightbox = root.querySelector<HTMLElement>("[data-lightbox]");
       gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
+      if (lightbox) {
+        gsap.set(lightbox, { opacity: 0 });
+      }
+
+      const flicker = lightbox
+        ? gsap
+            .timeline({ paused: true })
+            .to(lightbox, { opacity: 1, duration: 0.08 })
+            .to(lightbox, { opacity: 0.22, duration: 0.07 })
+            .to(lightbox, { opacity: 1, duration: 0.08 })
+            .to(lightbox, { opacity: 0.4, duration: 0.07 })
+            .to(lightbox, { opacity: 1, duration: 0.08 })
+            .to(lightbox, { opacity: 0.65, duration: 0.06 })
+            .to(lightbox, { opacity: 1, duration: 0.16 })
+        : null;
 
       const trigger = ScrollTrigger.create({
         trigger: root,
@@ -158,10 +206,17 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
             stagger: 0.07,
             ease: "power2.out",
           });
+          flicker?.play(0);
         },
       });
 
-      return () => trigger.kill();
+      return () => {
+        trigger.kill();
+        flicker?.kill();
+        if (lightbox) {
+          gsap.killTweensOf(lightbox);
+        }
+      };
     },
     { scope: rootRef, dependencies: [layout, prefersReducedMotion] }
   );
@@ -245,8 +300,6 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   useEffect(() => {
     const initial = readProjectParam();
     if (initial) {
-      /* Una carga directa necesita su propia entrada: así "atrás" cierra el
-         modal en vez de llevar a la página anterior. */
       originSlugRef.current = initial;
       pushedRef.current = true;
       window.history.replaceState(null, "", projectUrl(null));
@@ -303,7 +356,32 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     document.querySelector<HTMLElement>(`[data-project-frame="${slug}"]`)?.focus({ preventScroll: true });
   }, [activeSlug]);
 
+  /* Al cambiar de proyecto bajo el modal, se recolocan las tiras en silencio
+     para que el cierre vuelva al fotograma activo sin repetir el avance. */
+  useEffect(() => {
+    const previous = previousSlugRef.current;
+    previousSlugRef.current = activeSlug;
+    if (!previous || !activeSlug || previous === activeSlug) {
+      return;
+    }
+
+    const root = rootRef.current;
+    const frame = root?.querySelector<HTMLElement>(`[data-project-frame="${activeSlug}"]`);
+    const strip = frame?.closest<HTMLElement>("[data-strip-index]");
+    if (!root || !frame || !strip) {
+      return;
+    }
+
+    const strips = Array.from(root.querySelectorAll<HTMLElement>("[data-strip-index]"));
+    gsap.set(strips, { x: 0 });
+    gsap.set(strip, { x: stripCenterOffset(root, strip, frame) });
+  }, [activeSlug]);
+
   const openProject = useCallback((project: Project, frame: HTMLAnchorElement) => {
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
     originSlugRef.current = project.slug;
     pushedRef.current = true;
     window.history.pushState(null, "", projectUrl(project.slug));
@@ -315,6 +393,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     if (!getProject(slug)) {
       return;
     }
+    originSlugRef.current = slug;
     window.history.replaceState(null, "", projectUrl(slug));
     setActiveSlug(slug);
   }, []);
@@ -328,6 +407,10 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     window.history.replaceState(null, "", projectUrl(null));
     setActiveSlug(null);
     setOriginRect(null);
+  }, []);
+
+  const onEntryComplete = useCallback(() => {
+    busyRef.current = false;
   }, []);
 
   const placeLens = (clientX: number, clientY: number, rect: DOMRect, immediate = false) => {
@@ -377,19 +460,16 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     setLensProject(null);
   };
 
-  /* Fuga de luz: solo cerca de los bordes de cada tira y con puntero fino. */
   useEffect(() => {
-    const root = rootRef.current;
-    return () => {
-      const leaks = root?.querySelectorAll<HTMLElement>("[data-leak]");
-      if (leaks) {
-        gsap.killTweensOf(Array.from(leaks));
-      }
-    };
-  }, []);
+    const leaks = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>("[data-edge-leak]") ?? []
+    );
+    return () => gsap.killTweensOf(leaks);
+  }, [layout]);
 
+  /* Fuga de borde: solo cerca de los extremos de cada tira y con puntero fino. */
   const handleStripPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!finePointer || prefersReducedMotion) {
+    if (!finePointer || prefersReducedMotion || activeSlug) {
       return;
     }
     const strip = event.currentTarget;
@@ -399,10 +479,10 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     const right = gsap.utils.clamp(0, 1, 1 - (rect.right - event.clientX) / threshold);
 
     for (const side of ["left", "right"] as const) {
-      const leak = strip.querySelector<HTMLElement>(`[data-leak="${side}"]`);
+      const leak = strip.querySelector<HTMLElement>(`[data-edge-leak="${side}"]`);
       if (leak) {
         gsap.to(leak, {
-          opacity: (side === "left" ? left : right) * 0.65,
+          opacity: (side === "left" ? left : right) * 0.75,
           duration: 0.3,
           ease: "power2.out",
           overwrite: true,
@@ -412,15 +492,13 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   };
 
   const handleStripPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const leaks = event.currentTarget.querySelectorAll<HTMLElement>("[data-leak]");
+    const leaks = event.currentTarget.querySelectorAll<HTMLElement>("[data-edge-leak]");
     gsap.to(Array.from(leaks), { opacity: 0, duration: 0.4, ease: "power2.out", overwrite: true });
   };
 
   return (
     <div ref={rootRef} className={styles.sheet}>
-      <span className={styles.filmEdge} aria-hidden="true">
-        {content.filmEdge}
-      </span>
+      <span className={styles.lightbox} data-lightbox aria-hidden="true" />
 
       <p className="sr-only">{content.summaryLabel}</p>
       <ul className="sr-only">
@@ -434,11 +512,25 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
           <div
             key={`${layout}-${index}`}
             className={styles.strip}
+            data-strip-index={index}
             onPointerMove={handleStripPointerMove}
             onPointerLeave={handleStripPointerLeave}
           >
-            <span className={`${styles.lightLeak} ${styles.lightLeakLeft}`} data-leak="left" aria-hidden="true" />
-            <span className={`${styles.lightLeak} ${styles.lightLeakRight}`} data-leak="right" aria-hidden="true" />
+            <span
+              className={`${styles.edgeLeak} ${styles.edgeLeakLeft}`}
+              data-edge-leak="left"
+              aria-hidden="true"
+            >
+              <LightLeak direction="left" style={LEAK_FULL_OPACITY} />
+            </span>
+            <span
+              className={`${styles.edgeLeak} ${styles.edgeLeakRight}`}
+              data-edge-leak="right"
+              aria-hidden="true"
+            >
+              <LightLeak direction="right" style={LEAK_FULL_OPACITY} />
+            </span>
+            <span className={styles.cutEdge} aria-hidden="true" />
             {strip.map((frame) => (
               <ContactFrame
                 key={frame.number}
@@ -448,9 +540,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
                 frameNumberPrefix={content.frameNumberPrefix}
                 viewCasePrefix={content.viewCasePrefix}
                 viewCaseHint={content.viewCaseHint}
-                doubleExposureLabel={content.doubleExposureLabel}
-                rejectFrameLabel={content.rejectFrameLabel}
-                muuText={content.muuText}
+                finePointer={finePointer}
                 coverAvailable={
                   frame.kind === "project" ? (imagesAvailable[frame.project.slug]?.cover ?? false) : false
                 }
@@ -491,8 +581,11 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
               project={activeProject}
               availability={imagesAvailable[activeProject.slug] ?? { cover: false, gallery: [] }}
               originRect={originRect}
+              sheetRef={rootRef}
+              openedFromFrame={originRect !== null}
               onClose={closeProject}
               onNavigate={navigateProject}
+              onEntryComplete={onEntryComplete}
             />,
             document.body
           )

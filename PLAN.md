@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3c (Hoja como película 35 mm y revelado del modal)
+**Estado actual:** Fase 3d (Caja de luz, película de 5 fotogramas y avance de película)
 
 ## La idea
 
@@ -96,7 +96,7 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 **Hecho cuando:** el Hero se lee como un visor, el contenido se mantiene legible y accesible en ES/EN, y el revelado conecta con él sin romper el concepto.
 
 ### Fase 3 — Sáb 21: Proyectos como hoja de contactos (hecha)
-- [x] Hoja de contactos con los 4 proyectos: tiras con perforaciones, numeración `01A…18A`, `FER 400 · SAFETY FILM`, descartes, papel crema y marcas de lápiz
+- [x] Hoja de contactos con los 4 proyectos: tiras con perforaciones, numeración `01A…15A`, descartes, papel crema y marcas de lápiz
 - [x] Fotogramos de proyecto con portada provisional, gris/color, retiro al hover/foco, trazo repintado y lupa desktop con `gsap.quickTo`
 - [x] Página de caso por proyecto (rol, stack, qué hice, enlaces, galería, anterior/siguiente y vuelta a `/#work`) con `generateStaticParams`, `generateMetadata`, ES/EN y `notFound()`
 - [x] QA de la hoja de contactos y las páginas de caso a 1440×800, 768×1024 y 390×800
@@ -115,11 +115,22 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 ### Fase 3c — Película 35 mm, imágenes completas y revelado (hecha)
 - [x] Fotogramas 3:2 y caja principal del modal 16:10 con `object-fit: contain`: las capturas completas, con franjas negras, sin recortes
 - [x] Galería con portada + capturas existentes; se ocultan las miniaturas vacías y la fila aparece solo con más de una captura
-- [x] Cada tira como película continua: esquinas redondeadas, perforaciones CSS repetidas, texto de borde «FERROCHROME 400 ▸ MUUU-FILM ▸ SAFETY FILM» y números `▸ 05A`
-- [x] Cuatro huevos discretos: marca FERROCHROME, doble exposición en 08A, fuga de luz en los bordes de la tira y «MUUU.» en 06A
+- [x] Cada tira como película continua: esquinas redondeadas, perforaciones CSS repetidas y números `▸ 05A`
+- [x] Fugas de luz en los bordes de la tira y marcas de lápiz sobre la hoja
 - [x] Transición de revelado del modal con GSAP: crecimiento, destello rojo, negativo a positivo y entrada escalonada del texto; al cambiar de proyecto o miniatura solo se repite lo necesario
 - [x] Stacks finales y «Qué hice» actualizado en ES/EN; documentación actualizada
 **Hecho cuando:** la hoja se lee como película 35 mm, las capturas no se recortan y el modal revela cada proyecto sin regresiones de foco, teclado o URL.
+
+### Fase 3d — Caja de luz y avance de película (hecha)
+- [x] Caja de luz cálida detrás de las tres tiras, con bordes difusos, viñeta y parpadeo de tubo al entrar con ScrollTrigger; título y descripción fuera del panel
+- [x] Perforaciones que dejan ver la luz; marcas rojas, X y círculo azul legibles sobre la película; lupa intacta
+- [x] Cinco fotogramas por tira (01A–15A) con corte recto a la derecha; proyectos en 02, 05, 08 y 14; móvil sin rotura
+- [x] Única marca «MOO FILM 400» en mono ámbar, dos veces por tira en posiciones intercaladas; números `▸ NN A` conservados
+- [x] Componente `LightLeak` reutilizable con variantes `left`, `right`, `bottom-streak` y `top-corner`; fugas fijas en 04A, 07A, 11A y 15A, con derrame de 04A sobre 05A y fuga de borde con puntero fino
+- [x] Transición del modal en una sola timeline: avance de la tira hasta centrar el fotograma, exposición con barrido iridiscente, revelado y stagger del texto; cierre inverso y Escape diferido
+- [x] Cambio de proyecto y de miniatura sin repetir avance; recentrado silencioso de las tiras bajo el modal; carga directa con revelado corto; `prefers-reduced-motion` sin animación
+- [x] Documentación actualizada; sin dependencias nuevas ni WebGL
+**Hecho cuando:** la caja de luz se enciende al llegar, la película tiene cinco fotogramas por tira, las fugas iridiscentes funcionan y el modal avanza, expone y revela sin regresiones de URL, foco ni teclado.
 
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
@@ -197,4 +208,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2d | Orden de secciones y navegación, navbar centrado y ajustes de cámara más ligeros | feat: section order, centered navbar and lighter camera readouts |
 | Fase 3 | Hoja de contactos con marcas de lápiz, lupa y páginas de caso ES/EN | feat: contact sheet projects section and case pages |
 | Fase 3b | Negativo ampliado en modal con URL, foco atrapado y galería; escala reducida y links reales | feat: expanded negative project modal and tighter scale |
-| Fase 3c | Película 35 mm, capturas completas, galería con portada, revelado GSAP y cuatro easter eggs | feat: 35mm contact sheet, full captures and reveal transition |
+| Fase 3c | Película 35 mm, capturas completas, galería con portada, revelado GSAP y marcas de lápiz | feat: 35mm contact sheet, full captures and reveal transition |
+| Fase 3d | Caja de luz cálida, cinco fotogramas por tira, fugas iridiscentes y avance de película en el modal | feat: lightbox contact sheet and film advance transition |

@@ -1,49 +1,77 @@
 .sheetWrap {
   margin-top: 2.5rem;
+  overflow-x: clip;
 }
 
 .sheet {
+  --old-columns: 6;
+  --old-gap-total: 1.75rem;
+  --frame-gap: 0.35rem;
   position: relative;
-  padding-left: 2rem;
 }
 
-.filmEdge {
+.lightbox {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  z-index: 0;
+  top: -0.75rem;
+  right: 0;
+  bottom: -0.75rem;
   left: 0;
-  display: flex;
-  width: 1rem;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: color-mix(in srgb, var(--color-film-amber) 70%, var(--color-paper-dim));
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  border: 1px solid color-mix(in srgb, var(--color-film-amber) 28%, var(--color-paper));
+  border-radius: 3px;
+  background:
+    radial-gradient(
+      ellipse 58% 62% at 50% 46%,
+      var(--color-lightbox-core) 0%,
+      var(--color-lightbox-warm) 48%,
+      color-mix(in srgb, var(--color-film-amber) 55%, var(--color-paper)) 100%
+    );
+  box-shadow:
+    0 0 70px 18px color-mix(in srgb, var(--color-lightbox-warm) 38%, transparent),
+    inset 0 0 90px 24px color-mix(in srgb, var(--color-safelight) 16%, transparent);
   pointer-events: none;
 }
 
+.lightbox::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 74% 78% at 50% 50%,
+    transparent 46%,
+    color-mix(in srgb, var(--color-safelight-deep) 32%, transparent) 100%
+  );
+}
+
 .strips {
+  position: relative;
+  z-index: 1;
   display: grid;
+  justify-items: start;
   gap: 0.75rem;
+}
+
+.strips[data-layout="tablet"] {
+  --old-columns: 9;
+  --old-gap-total: 2.8rem;
 }
 
 .strip {
   position: relative;
   display: grid;
-  gap: 0.35rem;
+  width: calc(
+    (100% - 1rem - var(--old-gap-total)) / var(--old-columns) * 5 + 1.4rem + 1rem
+  );
+  gap: var(--frame-gap);
   overflow: hidden;
   padding: 1.45rem 0.5rem 1.3rem;
   border: 1px solid var(--color-darkroom-line);
-  border-radius: 6px;
+  border-radius: 6px 0 0 6px;
   background: var(--color-contact-strip);
 }
 
-/* Perforaciones: una sola capa repetida por borde, sin nodos extra. */
+/* Perforaciones: Dejan ver la caja de luz cálida que hay detrás de la tira. */
 .strip::before,
 .strip::after {
   content: "";
@@ -55,13 +83,14 @@
     linear-gradient(
       to right,
       transparent 0 4px,
-      var(--color-darkroom) 4px 18px,
+      var(--color-lightbox-warm) 4px 18px,
       transparent 18px 22px
     ),
-    radial-gradient(ellipse 7px 5px at 11px 5px, var(--color-darkroom) 99%, transparent 100%);
+    radial-gradient(ellipse 7px 5px at 11px 5px, var(--color-lightbox-core) 99%, transparent 100%);
   background-size: 22px 10px;
   background-position: 0 0;
   background-repeat: repeat-x;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-lightbox-core) 55%, transparent));
   pointer-events: none;
 }
 
@@ -73,45 +102,34 @@
   bottom: 2px;
 }
 
-.strips[data-layout="desktop"] .strip {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.strips[data-layout="tablet"] .strip {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-}
-
-.strips[data-layout="mobile"] .strip {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.lightLeak {
+.cutEdge {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.5rem;
+  border-left: 1px solid var(--color-darkroom-line);
+  background: var(--color-contact-strip);
+  pointer-events: none;
+}
+
+.edgeLeak {
+  position: absolute;
+  z-index: 4;
   top: 0;
   bottom: 0;
   width: clamp(2rem, 8%, 5rem);
   opacity: 0;
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
-.lightLeakLeft {
+.edgeLeakLeft {
   left: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-safelight) 75%, var(--color-film-amber)) 0%,
-    transparent 100%
-  );
 }
 
-.lightLeakRight {
+.edgeLeakRight {
   right: 0;
-  background: linear-gradient(
-    270deg,
-    color-mix(in srgb, var(--color-safelight) 75%, var(--color-film-amber)) 0%,
-    transparent 100%
-  );
 }
 
 .frameCell {
@@ -122,22 +140,53 @@
   gap: 0.25rem;
 }
 
-.filmPrint {
+.frameLeak {
   position: absolute;
-  top: -0.62rem;
+  top: 0;
   right: 0;
   left: 0;
+  aspect-ratio: 3 / 2;
+  --leak-opacity: 0.28;
+}
+
+.leakSpill {
+  position: absolute;
+  top: 4%;
+  left: 94%;
+  z-index: 5;
+  width: 14%;
+  height: 92%;
+  --leak-opacity: 0.2;
+  transform: scaleX(-1);
+}
+
+.filmPrint {
+  position: absolute;
+  z-index: 6;
+  right: 0.2rem;
+  left: 0.2rem;
   overflow: hidden;
+  padding: 0.05rem 0.2rem;
+  background: color-mix(in srgb, var(--color-contact-strip) 82%, transparent);
   font-family: var(--font-mono);
   font-size: 0.375rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: color-mix(in srgb, var(--color-film-amber) 55%, var(--color-darkroom));
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--color-film-amber) 62%, var(--color-paper-dim));
   white-space: nowrap;
   pointer-events: none;
 }
 
-.projectFrame {
+.filmPrint[data-side="top"] {
+  top: 0.2rem;
+}
+
+.filmPrint[data-side="bottom"] {
+  bottom: 0.2rem;
+}
+
+.projectFrame,
+.decorFrame {
   position: relative;
   display: block;
   aspect-ratio: 3 / 2;
@@ -146,6 +195,9 @@
   border: 1px solid var(--color-darkroom-line);
   border-radius: 3px;
   background: var(--color-darkroom);
+}
+
+.projectFrame {
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   transition:
@@ -256,33 +308,9 @@
   text-align: center;
 }
 
-.decorFrame,
-.discardButton,
-.doubleExposureFrame {
-  position: relative;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  border: 1px solid var(--color-darkroom-line);
-  border-radius: 3px;
-  background: var(--color-darkroom-raised);
-}
-
 .decorFrame {
+  background: var(--color-darkroom-raised);
   pointer-events: none;
-}
-
-.discardButton,
-.doubleExposureFrame {
-  display: block;
-  width: 100%;
-  padding: 0;
-  cursor: pointer;
-}
-
-.discardButton:focus-visible,
-.doubleExposureFrame:focus-visible {
-  outline: 2px solid var(--color-film-amber);
-  outline-offset: 3px;
 }
 
 .discardTone {
@@ -337,50 +365,9 @@
 .crossMark path {
   fill: none;
   stroke: var(--color-safelight);
-  stroke-width: 3;
+  stroke-width: 3.4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-}
-
-.crossWrap {
-  position: absolute;
-  inset: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.crossWrap[data-hidden="true"] {
-  opacity: 0;
-}
-
-.doubleExposureOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  opacity: 0;
-  color: var(--color-paper);
-  pointer-events: none;
-}
-
-.cowSpots {
-  width: 100%;
-  height: 100%;
-  mix-blend-mode: screen;
-}
-
-.muuText {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: clamp(0.75rem, 1.5vw, 1.25rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--color-film-amber);
-  opacity: 0;
-  pointer-events: none;
 }
 
 .mark {
@@ -400,7 +387,7 @@
 
 .pencilPath {
   fill: none;
-  stroke-width: 2.6;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -408,7 +395,7 @@
 
 .markEcho {
   opacity: 0.45;
-  stroke-width: 1.2;
+  stroke-width: 1.4;
 }
 
 .redMark path,
@@ -477,18 +464,12 @@
   }
 
   .sheet {
-    padding-left: 0;
-  }
-
-  .filmEdge {
-    display: none;
-  }
-
-  .strips {
-    gap: 0.6rem;
+    --old-columns: 6;
+    --old-gap-total: 0.35rem;
   }
 
   .strip {
+    width: 100%;
     gap: 0.3rem;
     padding-inline: 0.4rem;
   }
@@ -516,8 +497,11 @@
   .projectFrame,
   .cover,
   .lens,
-  .viewHint,
-  .crossWrap {
+  .viewHint {
     transition: none;
+  }
+
+  .lightbox {
+    opacity: 1 !important;
   }
 }

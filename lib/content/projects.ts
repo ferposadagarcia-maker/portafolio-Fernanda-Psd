@@ -29,12 +29,12 @@ export interface Project {
   readonly gallery: readonly string[];
 }
 
-/** Posición de cada proyecto en la hoja de contactos (numeración 01A…18A). */
+/** Posición de cada proyecto en la hoja de contactos (numeración 01A…15A). */
 export const PROJECT_FRAME_POSITIONS: Readonly<Record<string, number>> = {
   "twilight-chat": 2,
   athenea: 5,
-  globalance: 9,
-  matecode: 16,
+  globalance: 8,
+  matecode: 14,
 };
 
 export function getProjectFrameNumber(slug: string): string {

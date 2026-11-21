@@ -3,8 +3,8 @@
 import { useLanguage } from "@/components/shared/language-provider";
 import { SectionHeading } from "@/components/shared/section-heading";
 import type { ProjectsImageAvailability } from "@/lib/content/projects";
+import { workContent } from "@/lib/content/work";
 import { ContactSheet } from "./contact-sheet";
-import { workContent } from "./work-content";
 import styles from "./work.module.css";
 
 interface WorkProps {

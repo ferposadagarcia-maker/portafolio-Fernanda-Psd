@@ -33,8 +33,10 @@ const LENS_SIZE = 120;
 const ZOOM = 1.8;
 const FRAME_COUNT = 18;
 const INTRO_NUMBER = 1;
-const EXTRA_MOBILE_NUMBER = 4;
+// Se conservan los descartes que esconden los dos huevos interactivos.
+const EXTRA_MOBILE_NUMBERS = [4, 6, 8] as const;
 const PROJECT_PARAM = "proyecto";
+const LEAK_EDGE = 56;
 
 type QuickSetter = (value: number) => void;
 type SheetLayout = "mobile" | "tablet" | "desktop";
@@ -73,7 +75,10 @@ const frames: readonly ContactFrameData[] = Array.from(
 );
 
 const mobileFrames = frames.filter(
-  (frame) => frame.kind === "project" || frame.number === INTRO_NUMBER || frame.number === EXTRA_MOBILE_NUMBER
+  (frame) =>
+    frame.kind === "project" ||
+    frame.number === INTRO_NUMBER ||
+    (EXTRA_MOBILE_NUMBERS as readonly number[]).includes(frame.number)
 );
 
 function chunk<T>(items: readonly T[], size: number): T[][] {
@@ -372,6 +377,45 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     setLensProject(null);
   };
 
+  /* Fuga de luz: solo cerca de los bordes de cada tira y con puntero fino. */
+  useEffect(() => {
+    const root = rootRef.current;
+    return () => {
+      const leaks = root?.querySelectorAll<HTMLElement>("[data-leak]");
+      if (leaks) {
+        gsap.killTweensOf(Array.from(leaks));
+      }
+    };
+  }, []);
+
+  const handleStripPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!finePointer || prefersReducedMotion) {
+      return;
+    }
+    const strip = event.currentTarget;
+    const rect = strip.getBoundingClientRect();
+    const threshold = Math.min(LEAK_EDGE, rect.width * 0.12);
+    const left = gsap.utils.clamp(0, 1, 1 - (event.clientX - rect.left) / threshold);
+    const right = gsap.utils.clamp(0, 1, 1 - (rect.right - event.clientX) / threshold);
+
+    for (const side of ["left", "right"] as const) {
+      const leak = strip.querySelector<HTMLElement>(`[data-leak="${side}"]`);
+      if (leak) {
+        gsap.to(leak, {
+          opacity: (side === "left" ? left : right) * 0.65,
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      }
+    }
+  };
+
+  const handleStripPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const leaks = event.currentTarget.querySelectorAll<HTMLElement>("[data-leak]");
+    gsap.to(Array.from(leaks), { opacity: 0, duration: 0.4, ease: "power2.out", overwrite: true });
+  };
+
   return (
     <div ref={rootRef} className={styles.sheet}>
       <span className={styles.filmEdge} aria-hidden="true">
@@ -387,14 +431,26 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
 
       <div className={styles.strips} data-layout={layout}>
         {strips.map((strip, index) => (
-          <div key={`${layout}-${index}`} className={styles.strip}>
+          <div
+            key={`${layout}-${index}`}
+            className={styles.strip}
+            onPointerMove={handleStripPointerMove}
+            onPointerLeave={handleStripPointerLeave}
+          >
+            <span className={`${styles.lightLeak} ${styles.lightLeakLeft}`} data-leak="left" aria-hidden="true" />
+            <span className={`${styles.lightLeak} ${styles.lightLeakRight}`} data-leak="right" aria-hidden="true" />
             {strip.map((frame) => (
               <ContactFrame
                 key={frame.number}
                 frame={frame}
                 introText={content.introFrame}
+                filmPrint={content.filmPrint}
+                frameNumberPrefix={content.frameNumberPrefix}
                 viewCasePrefix={content.viewCasePrefix}
                 viewCaseHint={content.viewCaseHint}
+                doubleExposureLabel={content.doubleExposureLabel}
+                rejectFrameLabel={content.rejectFrameLabel}
+                muuText={content.muuText}
                 coverAvailable={
                   frame.kind === "project" ? (imagesAvailable[frame.project.slug]?.cover ?? false) : false
                 }

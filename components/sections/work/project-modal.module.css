@@ -27,6 +27,21 @@
     );
 }
 
+.flash {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 75% 60% at 50% 35%,
+      color-mix(in srgb, var(--color-safelight) 65%, var(--color-film-amber)) 0%,
+      transparent 78%
+    );
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
 .content {
   display: flex;
   min-height: 100%;

@@ -9,6 +9,7 @@ interface ProjectCaseCopy {
   close: string;
   capturePending: string;
   captureLabel: string;
+  coverLabel: string;
   galleryLabel: string;
   repository: string;
   demo: string;
@@ -34,6 +35,7 @@ export const projectCaseContent = {
     close: "Close",
     capturePending: "Capture pending",
     captureLabel: "View capture",
+    coverLabel: "Cover",
     galleryLabel: "Project gallery",
     repository: "View repository",
     demo: "View demo",
@@ -57,6 +59,7 @@ export const projectCaseContent = {
     close: "Cerrar",
     capturePending: "Captura pendiente",
     captureLabel: "Ver captura",
+    coverLabel: "Portada",
     galleryLabel: "Galería del proyecto",
     repository: "Ver repositorio",
     demo: "Ver demo",

@@ -17,10 +17,10 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--color-paper-dim);
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--color-film-amber) 70%, var(--color-paper-dim));
   white-space: nowrap;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -35,35 +35,42 @@
 .strip {
   position: relative;
   display: grid;
-  gap: 0.6rem;
-  padding: 0.7rem 0.6rem;
-  border-block: 1px solid var(--color-darkroom-line);
+  gap: 0.35rem;
+  overflow: hidden;
+  padding: 1.45rem 0.5rem 1.3rem;
+  border: 1px solid var(--color-darkroom-line);
+  border-radius: 6px;
   background: var(--color-contact-strip);
 }
 
+/* Perforaciones: una sola capa repetida por borde, sin nodos extra. */
 .strip::before,
 .strip::after {
   content: "";
   position: absolute;
   right: 0.5rem;
   left: 0.5rem;
-  height: 8px;
-  background-image: radial-gradient(
-    ellipse 5px 3px at 6px 4px,
-    var(--color-darkroom) 96%,
-    transparent 100%
-  );
-  background-size: 22px 8px;
+  height: 10px;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 0 4px,
+      var(--color-darkroom) 4px 18px,
+      transparent 18px 22px
+    ),
+    radial-gradient(ellipse 7px 5px at 11px 5px, var(--color-darkroom) 99%, transparent 100%);
+  background-size: 22px 10px;
+  background-position: 0 0;
   background-repeat: repeat-x;
   pointer-events: none;
 }
 
 .strip::before {
-  top: 1px;
+  top: 2px;
 }
 
 .strip::after {
-  bottom: 1px;
+  bottom: 2px;
 }
 
 .strips[data-layout="desktop"] .strip {
@@ -78,21 +85,67 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.lightLeak {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: clamp(2rem, 8%, 5rem);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.lightLeakLeft {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-safelight) 75%, var(--color-film-amber)) 0%,
+    transparent 100%
+  );
+}
+
+.lightLeakRight {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--color-safelight) 75%, var(--color-film-amber)) 0%,
+    transparent 100%
+  );
+}
+
 .frameCell {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
+}
+
+.filmPrint {
+  position: absolute;
+  top: -0.62rem;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-film-amber) 55%, var(--color-darkroom));
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .projectFrame {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-darkroom-line);
-  background: var(--color-darkroom-raised);
+  border-radius: 3px;
+  background: var(--color-darkroom);
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   transition:
@@ -119,17 +172,14 @@
 }
 
 .cover {
-  object-fit: cover;
+  object-fit: contain;
   filter: grayscale(1) contrast(0.95);
-  transition:
-    filter var(--transition-slow),
-    transform var(--transition-slow);
+  transition: filter var(--transition-slow);
 }
 
 .projectFrame:hover .cover,
 .projectFrame:focus-visible .cover {
   filter: grayscale(0) contrast(1);
-  transform: scale(1.03);
 }
 
 .provisional {
@@ -158,7 +208,7 @@
   bottom: 0;
   left: 0;
   overflow: hidden;
-  padding: 0.3rem 0.4rem;
+  padding: 0.25rem 0.4rem;
   background: color-mix(in srgb, var(--color-darkroom) 88%, transparent);
   font-family: var(--font-mono);
   font-size: 0.5rem;
@@ -201,18 +251,38 @@
 .frameNumber {
   font-family: var(--font-mono);
   font-size: 0.5rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   color: var(--color-film-amber);
   text-align: center;
 }
 
-.decorFrame {
+.decorFrame,
+.discardButton,
+.doubleExposureFrame {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   border: 1px solid var(--color-darkroom-line);
+  border-radius: 3px;
   background: var(--color-darkroom-raised);
+}
+
+.decorFrame {
   pointer-events: none;
+}
+
+.discardButton,
+.doubleExposureFrame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.discardButton:focus-visible,
+.doubleExposureFrame:focus-visible {
+  outline: 2px solid var(--color-film-amber);
+  outline-offset: 3px;
 }
 
 .discardTone {
@@ -270,6 +340,47 @@
   stroke-width: 3;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+}
+
+.crossWrap {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.crossWrap[data-hidden="true"] {
+  opacity: 0;
+}
+
+.doubleExposureOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  opacity: 0;
+  color: var(--color-paper);
+  pointer-events: none;
+}
+
+.cowSpots {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+
+.muuText {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-film-amber);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .mark {
@@ -378,13 +489,17 @@
   }
 
   .strip {
-    gap: 0.4rem;
-    padding: 0.6rem 0.45rem;
+    gap: 0.3rem;
+    padding-inline: 0.4rem;
   }
 
   .frameNumber,
   .frameTitle {
     font-size: 0.4375rem;
+  }
+
+  .filmPrint {
+    font-size: 0.3125rem;
   }
 
   .provisionalName {
@@ -401,7 +516,8 @@
   .projectFrame,
   .cover,
   .lens,
-  .viewHint {
+  .viewHint,
+  .crossWrap {
     transition: none;
   }
 }

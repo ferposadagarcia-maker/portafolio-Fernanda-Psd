@@ -17,10 +17,16 @@ interface ProjectDetailProps {
   readonly headingId: string;
   readonly headingLevel?: "h1" | "h2";
   readonly className?: string;
+  readonly onCaptureChange?: (src: string) => void;
 }
 
 const GALLERY_SIZES = "(min-width: 1024px) 45vw, 100vw";
 const THUMB_SIZES = "120px";
+
+interface Shot {
+  readonly src: string;
+  readonly label: string;
+}
 
 /** Contenido compacto reutilizado por el modal y por /projects/[slug]. */
 export function ProjectDetail({
@@ -29,73 +35,88 @@ export function ProjectDetail({
   headingId,
   headingLevel = "h2",
   className = "",
+  onCaptureChange,
 }: ProjectDetailProps) {
   const { locale } = useLanguage();
   const content = projectCaseContent[locale];
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeSrc, setActiveSrc] = useState<string | null>(null);
 
   const Heading = headingLevel;
-  const availableShots = project.gallery
-    .map((src, index) => ({ src, index }))
-    .filter((shot) => availability.gallery[shot.index] ?? false);
-  const selected = availableShots.find((shot) => shot.index === activeIndex) ?? null;
-  const mainSrc =
-    selected?.src ??
-    (project.cover && availability.cover ? project.cover : (availableShots[0]?.src ?? null));
+  const shots: Shot[] = [
+    ...(project.cover && availability.cover
+      ? [{ src: project.cover, label: content.coverLabel }]
+      : []),
+    ...project.gallery.flatMap((src, index): Shot[] =>
+      availability.gallery[index] ? [{ src, label: `${content.captureLabel} ${index + 1}` }] : []
+    ),
+  ];
+  const selected = shots.find((shot) => shot.src === activeSrc) ?? shots[0] ?? null;
+
+  const selectShot = (src: string) => {
+    setActiveSrc(src);
+    onCaptureChange?.(src);
+  };
 
   return (
     <div className={`${styles.detail} ${className}`}>
       <section className={styles.galleryColumn} aria-label={content.galleryLabel}>
-        {mainSrc ? (
+        {selected ? (
           <div className={styles.mainFrame}>
             <Image
-              src={mainSrc}
-              alt={`${project.title} — ${content.galleryLabel}`}
+              src={selected.src}
+              alt={`${project.title} — ${selected.label}`}
               fill
               sizes={GALLERY_SIZES}
               className={styles.galleryImage}
+              data-reveal-image
             />
             <span className={styles.frameGrain} aria-hidden="true" />
           </div>
         ) : (
-          <div className={`${styles.mainFrame} ${styles.placeholder}`} role="img" aria-label={content.capturePending}>
+          <div
+            className={`${styles.mainFrame} ${styles.placeholder}`}
+            role="img"
+            aria-label={content.capturePending}
+            data-reveal-image
+          >
             <span className={styles.frameGrain} aria-hidden="true" />
             <span className={styles.placeholderText}>{content.capturePending}</span>
           </div>
         )}
 
-        {project.gallery.length > 0 ? (
+        {shots.length > 1 ? (
           <div className={styles.thumbs}>
-            {project.gallery.map((src, index) => {
-              if (!(availability.gallery[index] ?? false)) {
-                return <span key={src} className={`${styles.thumb} ${styles.thumbPlaceholder}`} aria-hidden="true" />;
-              }
-              return (
-                <button
-                  key={src}
-                  type="button"
-                  className={styles.thumb}
-                  aria-label={`${content.captureLabel} ${index + 1}`}
-                  aria-pressed={mainSrc === src}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <Image src={src} alt="" fill sizes={THUMB_SIZES} className={styles.galleryImage} />
-                </button>
-              );
-            })}
+            {shots.map((shot) => (
+              <button
+                key={shot.src}
+                type="button"
+                className={styles.thumb}
+                aria-label={shot.label}
+                aria-pressed={selected?.src === shot.src}
+                onClick={() => selectShot(shot.src)}
+              >
+                <Image src={shot.src} alt="" fill sizes={THUMB_SIZES} className={styles.galleryImage} />
+              </button>
+            ))}
           </div>
         ) : null}
       </section>
 
       <div className={styles.info}>
-        <p className={styles.frameNumber}>{getProjectFrameNumber(project.slug)}</p>
-        <Heading id={headingId} className={`display-title ${styles.title}`}>
+        <p className={styles.frameNumber} data-reveal-text>
+          {getProjectFrameNumber(project.slug)}
+        </p>
+        <Heading id={headingId} className={`display-title ${styles.title}`} data-reveal-text>
           {project.title}
         </Heading>
-        <p className={styles.role}>{project.role[locale]}</p>
-        <p className={styles.summary}>{project.summary[locale]}</p>
+        <p className={styles.role} data-reveal-text>
+          {project.role[locale]}
+        </p>
+        <p className={styles.summary} data-reveal-text>
+          {project.summary[locale]}
+        </p>
 
-        <div className={styles.stackRow}>
+        <div className={styles.stackRow} data-reveal-text>
           <span className={styles.blockLabel}>{content.stackLabel}</span>
           {project.stack.length > 0 ? (
             <ul className={styles.chips}>
@@ -110,8 +131,8 @@ export function ProjectDetail({
           )}
         </div>
 
-        <section className={styles.block}>
-          <h2 className={styles.blockLabel}>{content.highlightsLabel}</h2>
+        <section className={styles.block} data-reveal-text>
+          <h3 className={styles.blockLabel}>{content.highlightsLabel}</h3>
           <ul className={styles.highlights}>
             {project.highlights[locale].slice(0, 4).map((item) => (
               <li key={item}>{item}</li>
@@ -119,7 +140,7 @@ export function ProjectDetail({
           </ul>
         </section>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} data-reveal-text>
           {project.links.demo ? (
             <a
               href={project.links.demo}

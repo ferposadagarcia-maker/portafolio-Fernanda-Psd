@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3b (Proyectos como negativo ampliado)
+**Estado actual:** Fase 3c (Hoja como película 35 mm y revelado del modal)
 
 ## La idea
 
@@ -112,6 +112,15 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Links reales de demo y repo y roles definitivos; convención de capturas documentada
 **Hecho cuando:** el modal se abre, se navega y se cierra por teclado y ratón, la URL acompaña y las páginas directas siguen funcionando con el mismo contenido compacto.
 
+### Fase 3c — Película 35 mm, imágenes completas y revelado (hecha)
+- [x] Fotogramas 3:2 y caja principal del modal 16:10 con `object-fit: contain`: las capturas completas, con franjas negras, sin recortes
+- [x] Galería con portada + capturas existentes; se ocultan las miniaturas vacías y la fila aparece solo con más de una captura
+- [x] Cada tira como película continua: esquinas redondeadas, perforaciones CSS repetidas, texto de borde «FERROCHROME 400 ▸ MUUU-FILM ▸ SAFETY FILM» y números `▸ 05A`
+- [x] Cuatro huevos discretos: marca FERROCHROME, doble exposición en 08A, fuga de luz en los bordes de la tira y «MUUU.» en 06A
+- [x] Transición de revelado del modal con GSAP: crecimiento, destello rojo, negativo a positivo y entrada escalonada del texto; al cambiar de proyecto o miniatura solo se repite lo necesario
+- [x] Stacks finales y «Qué hice» actualizado en ES/EN; documentación actualizada
+**Hecho cuando:** la hoja se lee como película 35 mm, las capturas no se recortan y el modal revela cada proyecto sin regresiones de foco, teclado o URL.
+
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
 - [ ] Sobre mí
@@ -166,7 +175,7 @@ El entry, los proyectos y las skills no se recortan.
 - [x] Foto para el entry (alta resolución, la que más le guste)
 - [ ] CV en PDF (ES y EN)
 - [ ] Texto corto de "Sobre mí"
-- [ ] Por proyecto: completar el stack (queda `TODO(Fer)` en `lib/content/projects.ts`) y añadir `03.webp` cuando exista; repo, demo y capturas disponibles ya están configurados
+- [ ] Por proyecto: añadir `03.webp` cuando exista; repo, demo, capturas disponibles y stacks ya están configurados
 - [ ] Links de contacto (email, LinkedIn, GitHub)
 - [ ] 1–2 ideas para entradas de blog
 
@@ -188,3 +197,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 2d | Orden de secciones y navegación, navbar centrado y ajustes de cámara más ligeros | feat: section order, centered navbar and lighter camera readouts |
 | Fase 3 | Hoja de contactos con marcas de lápiz, lupa y páginas de caso ES/EN | feat: contact sheet projects section and case pages |
 | Fase 3b | Negativo ampliado en modal con URL, foco atrapado y galería; escala reducida y links reales | feat: expanded negative project modal and tighter scale |
+| Fase 3c | Película 35 mm, capturas completas, galería con portada, revelado GSAP y cuatro easter eggs | feat: 35mm contact sheet, full captures and reveal transition |

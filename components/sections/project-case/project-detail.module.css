@@ -15,10 +15,10 @@
 .mainFrame {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid var(--color-darkroom-line);
-  background: var(--color-darkroom-raised);
+  background: var(--color-darkroom);
   box-shadow: var(--shadow-soft);
 }
 
@@ -47,7 +47,7 @@
 }
 
 .galleryImage {
-  object-fit: cover;
+  object-fit: contain;
   filter: grayscale(0.35) contrast(1.02);
 }
 
@@ -84,7 +84,7 @@
 
 .thumbs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   gap: 0.5rem;
 }
 
@@ -96,7 +96,7 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--color-darkroom-line);
-  background: var(--color-darkroom-raised);
+  background: var(--color-darkroom);
   cursor: pointer;
 }
 
@@ -107,16 +107,6 @@
 .thumb:focus-visible {
   outline: 2px solid var(--color-film-amber);
   outline-offset: 2px;
-}
-
-.thumbPlaceholder {
-  cursor: default;
-  opacity: 0.5;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-darkroom-raised) 0 4px,
-    var(--color-contact-strip) 4px 8px
-  );
 }
 
 .info {

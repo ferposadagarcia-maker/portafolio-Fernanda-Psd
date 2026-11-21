@@ -58,7 +58,7 @@ export const projects: readonly Project[] = [
     title: "Twilight Chat",
     year: null,
     role: { es: "Full Stack", en: "Full Stack" },
-    stack: ["JavaScript", "Gemini AI", "Vercel Functions", "Vitest"],
+    stack: ["JavaScript", "HTML", "CSS", "Gemini AI", "Vercel Functions", "Testing (Vitest)"],
     summary: {
       es: "Proyecto full stack individual: una plataforma para conversar con personajes de la saga Twilight.",
       en: "Individual full-stack project: a platform for chatting with characters from the Twilight saga.",
@@ -72,11 +72,13 @@ export const projects: readonly Project[] = [
         "Desarrollo full stack individual.",
         "Plataforma de conversación con personajes de la saga Twilight.",
         "IA conectada y entrenada para responder como los personajes.",
+        "Construido solo con JavaScript, HTML y CSS, sin frameworks.",
       ],
       en: [
         "Individual full-stack development.",
         "Chat platform with characters from the Twilight saga.",
         "AI connected and trained to respond as the characters do.",
+        "Built with JavaScript, HTML and CSS only, with no frameworks.",
       ],
     },
     links: {
@@ -93,12 +95,12 @@ export const projects: readonly Project[] = [
     stack: [
       "React",
       "TypeScript",
-      "Vite",
       "Tailwind CSS",
       "React Router",
-      "Firebase",
+      "Firebase Auth",
       "AWS S3",
       "Vercel Functions",
+      "Testing (Vitest)",
     ],
     summary: {
       es: "E-commerce full stack individual con frontend para roles admin y customer, conectado a APIs, imágenes en AWS S3 y autenticación con Firebase.",
@@ -112,13 +114,13 @@ export const projects: readonly Project[] = [
       es: [
         "Desarrollo full stack individual del e-commerce.",
         "Frontend con roles admin y customer conectado a APIs.",
-        "Imágenes guardadas en un bucket de AWS S3.",
+        "Imágenes almacenadas en AWS S3 y servidas con URLs firmadas.",
         "Autenticación con Firebase.",
       ],
       en: [
         "Individual full-stack development of the e-commerce.",
         "Frontend with admin and customer roles connected to APIs.",
-        "Images stored in an AWS S3 bucket.",
+        "Images stored in AWS S3 and served with signed URLs.",
         "Authentication with Firebase.",
       ],
     },
@@ -142,7 +144,7 @@ export const projects: readonly Project[] = [
       "Vite",
       "Tailwind CSS",
       "React Router",
-      "Firebase",
+      "Firebase Auth",
       "Recharts",
       "Testing (Vitest)",
     ],
@@ -159,11 +161,13 @@ export const projects: readonly Project[] = [
         "Proyecto final del curso en equipo de 4.",
         "Billetera virtual con diseño y funcionalidades de frontend.",
         "Conexión con el backend mediante endpoints.",
+        "Autenticación con Firebase.",
       ],
       en: [
         "Final course project in a team of 4.",
         "Virtual wallet with frontend design and features.",
         "Connection to the backend through endpoints.",
+        "Authentication with Firebase.",
       ],
     },
     links: {
@@ -182,7 +186,7 @@ export const projects: readonly Project[] = [
       "TypeScript",
       "Vite",
       "React Router",
-      "Firebase",
+      "Firebase Auth",
       "AWS SES",
       "Vercel Functions",
       "Testing (Vitest)",
@@ -198,13 +202,13 @@ export const projects: readonly Project[] = [
     highlights: {
       es: [
         "Organizador de tareas full stack.",
-        "Notificaciones y correos con recordatorios.",
+        "Correos de recordatorio de tareas enviados con AWS SES.",
         "Estados de prioridad.",
         "Autenticación.",
       ],
       en: [
         "Full-stack task organizer.",
-        "Notifications and reminder emails.",
+        "Task reminder emails sent with AWS SES.",
         "Priority states.",
         "Authentication.",
       ],

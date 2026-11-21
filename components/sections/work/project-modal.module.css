@@ -3,6 +3,24 @@
   inset: 0;
   z-index: 70;
   overflow: hidden;
+  background: var(--color-darkroom);
+}
+
+.sheetDim {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  opacity: 0;
+  background: color-mix(in srgb, var(--color-darkroom) 78%, transparent);
+  pointer-events: none;
+}
+
+.backdrop {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 1;
+  clip-path: inset(0px 0px 0px 0px round 0px);
   background:
     radial-gradient(
       ellipse 85% 55% at 50% 0%,
@@ -10,15 +28,16 @@
       transparent 72%
     ),
     var(--color-darkroom);
+  pointer-events: none;
 }
 
 .panel {
   position: absolute;
+  z-index: 2;
   inset: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  clip-path: inset(0px 0px 0px 0px round 0px);
   background:
     radial-gradient(
       ellipse 60% 50% at 50% 50%,
@@ -27,11 +46,58 @@
     );
 }
 
+.flight {
+  position: fixed;
+  z-index: 3;
+  display: none;
+  overflow: hidden;
+  border: 1px solid var(--color-darkroom-line);
+  background: var(--color-darkroom);
+  pointer-events: none;
+  will-change: top, left, width, height, filter;
+}
+
+.flightImage {
+  object-fit: contain;
+}
+
+.flightFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: radial-gradient(circle at 30% 20%, var(--color-darkroom-raised), var(--color-contact-strip));
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-paper-dim);
+  text-align: center;
+  text-transform: uppercase;
+}
+
 .sweep {
   position: absolute;
   z-index: 4;
   inset: 0;
   opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.flash {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 50% at 50% 42%,
+      color-mix(in srgb, var(--color-leak-core) 70%, transparent) 0%,
+      color-mix(in srgb, var(--color-film-amber) 35%, transparent) 42%,
+      transparent 76%
+    );
   mix-blend-mode: screen;
   pointer-events: none;
 }
@@ -101,6 +167,10 @@
   flex: 1 1 auto;
 }
 
+.detail [data-reveal-image] {
+  filter: none;
+}
+
 .pager {
   display: flex;
   flex-shrink: 0;
@@ -139,5 +209,9 @@
   .closeButton,
   .pagerButton {
     transition: none;
+  }
+
+  .flight {
+    will-change: auto;
   }
 }

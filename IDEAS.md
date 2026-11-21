@@ -2,7 +2,8 @@
 
 Nada de lo de aquí se hace antes de publicar, salvo que `PLAN.md` lo indique.
 
-- Footer «tendedero»: fotos colgadas con pinzas que son enlaces (LinkedIn, GitHub, correo, CV). Sigue pendiente, con el guiño de la vaca colgada; **no** usar el avance de película allí: ya está reservado para la transición de proyectos.
+- Footer «tendedero»: fotos colgadas con pinzas que son enlaces (LinkedIn, GitHub, correo, CV). Sigue pendiente, con el guiño de la vaca colgada.
+- Avance de película (tira que se desliza hasta centrar un fotograma, con perforaciones en movimiento y 'clic') → reservado para el footer creativo
 - Mantener la mancha de vaca y el descartado que «MUUU.» como ideas opcionales futuras dentro de una fuga de luz (sin implementar en la Fase 3d).
 - Retrato que viaja del Hero a Sobre mí con el scroll, o «disparo» del visor al llegar a Sobre mí.
 - Cameo de una vaca en el footer.

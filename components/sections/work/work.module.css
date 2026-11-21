@@ -119,22 +119,37 @@
   background: var(--color-darkroom-raised);
 }
 
-.edgeLeak {
+.viewportLeak {
   position: absolute;
   z-index: 4;
   top: 0;
   bottom: 0;
-  width: clamp(2rem, 8%, 5rem);
+  width: max(160px, 14vw);
   opacity: 0;
   pointer-events: none;
 }
 
-.edgeLeakLeft {
+.viewportLeakLeft {
   left: 0;
 }
 
-.edgeLeakRight {
+.viewportLeakRight {
   right: 0;
+}
+
+.shutterGlow {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--color-film-amber) 42%, transparent) 0%,
+    color-mix(in srgb, var(--color-safelight) 22%, transparent) 46%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 .frameCell {
@@ -404,8 +419,8 @@
   z-index: 60;
   top: 0;
   left: 0;
-  width: 120px;
-  height: 120px;
+  width: 360px;
+  height: 360px;
   overflow: hidden;
   border: 1px solid var(--color-film-amber);
   border-radius: 50%;
@@ -429,8 +444,7 @@
   top: 0;
   left: 0;
   overflow: hidden;
-  transform: scale(1.8);
-  transform-origin: 0 0;
+  background: var(--color-darkroom);
   will-change: left, top;
 }
 

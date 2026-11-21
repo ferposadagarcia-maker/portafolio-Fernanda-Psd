@@ -166,7 +166,7 @@ export function ContactFrame({
           onPointerMove={(event) => onProjectMove?.(event)}
           onPointerLeave={() => onProjectLeave?.()}
         >
-          <span className={styles.frameInner}>
+          <span className={styles.frameInner} data-frame-visual>
             {frame.project.cover && coverAvailable ? (
               <Image
                 src={frame.project.cover}
@@ -185,6 +185,7 @@ export function ContactFrame({
               {viewCaseHint}
             </span>
             <PencilMark variant={frame.markVariant} tone="red" className={styles.projectMark} />
+            <span className={styles.shutterGlow} data-shutter-glow aria-hidden="true" />
           </span>
         </Link>
       ) : null}

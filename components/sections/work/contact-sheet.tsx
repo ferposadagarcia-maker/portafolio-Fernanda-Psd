@@ -26,15 +26,14 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ContactFrame, type ContactFrameData } from "./contact-frame";
 import { FilmDust } from "./film-dust";
-import { stripCenterOffset } from "./film-geometry";
 import { workContent } from "@/lib/content/work";
 import { ProjectModal } from "./project-modal";
 import styles from "./work.module.css";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LENS_SIZE = 120;
-const ZOOM = 1.8;
+const LENS_SIZE = 360;
+const ZOOM = 2.16;
 const FRAME_COUNT = 15;
 const INTRO_NUMBER = 1;
 const EXTRA_MOBILE_NUMBERS = [4, 7, 11, 15] as const;
@@ -52,9 +51,9 @@ const FILM_PRINT_FRAMES: Readonly<Record<number, "top" | "bottom">> = {
   12: "bottom",
   15: "top",
 };
-/* 2560 px: recorrido máximo ~523 px y paso ~261 px → ceil(523/261)+1 = 3;
-   se añade uno más por el desfase de 0,35 fotograma entre tiras. */
-const GHOST_FRAMES_PER_SIDE = 4;
+/* 2560 px: con el desfase máximo de 0,35 fotograma, 3 fantasmas por lado
+   cubren la tira completa sin dejar huecos en los extremos del viewport. */
+const GHOST_FRAMES_PER_SIDE = 3;
 const GHOST_INDICES = Array.from({ length: GHOST_FRAMES_PER_SIDE }, (_, index) => index);
 const STRIP_SHIFTS: readonly string[] = [
   "0px",
@@ -64,7 +63,8 @@ const STRIP_SHIFTS: readonly string[] = [
 const BLUE_MARK_FRAMES = [10] as const;
 const SPILL_FRAMES = [4] as const;
 const PROJECT_PARAM = "proyecto";
-const LEAK_EDGE = 56;
+const LEAK_ZONE = 220;
+const LENS_MARGIN = 12;
 const LEAK_FULL_OPACITY = { "--leak-opacity": 1 } as CSSProperties;
 
 type QuickSetter = (value: number) => void;
@@ -171,9 +171,9 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const quickLeft = useRef<QuickSetter | null>(null);
   const quickTop = useRef<QuickSetter | null>(null);
   const pushedRef = useRef(false);
+  const directLoadRef = useRef(false);
   const originSlugRef = useRef<string | null>(null);
   const busyRef = useRef(false);
-  const previousSlugRef = useRef<string | null>(null);
 
   const activeProject = activeSlug ? getProject(activeSlug) : undefined;
 
@@ -289,6 +289,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     const initial = readProjectParam();
     if (initial) {
       originSlugRef.current = initial;
+      directLoadRef.current = true;
       pushedRef.current = true;
       window.history.replaceState(null, "", projectUrl(null));
       window.history.pushState(null, "", projectUrl(initial));
@@ -300,6 +301,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
       if (slug) {
         originSlugRef.current = slug;
       }
+      directLoadRef.current = false;
       pushedRef.current = false;
       setOriginRect(null);
       setActiveSlug(slug);
@@ -344,27 +346,6 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     document.querySelector<HTMLElement>(`[data-project-frame="${slug}"]`)?.focus({ preventScroll: true });
   }, [activeSlug]);
 
-  /* Al cambiar de proyecto bajo el modal, se recolocan las tiras en silencio
-     para que el cierre vuelva al fotograma activo sin repetir el avance. */
-  useEffect(() => {
-    const previous = previousSlugRef.current;
-    previousSlugRef.current = activeSlug;
-    if (prefersReducedMotion || !previous || !activeSlug || previous === activeSlug) {
-      return;
-    }
-
-    const root = rootRef.current;
-    const frame = root?.querySelector<HTMLElement>(`[data-project-frame="${activeSlug}"]`);
-    const strip = frame?.closest<HTMLElement>("[data-strip-index]");
-    if (!root || !frame || !strip) {
-      return;
-    }
-
-    const strips = Array.from(root.querySelectorAll<HTMLElement>("[data-strip-index]"));
-    gsap.set(strips, { x: 0 });
-    gsap.set(strip, { x: stripCenterOffset(strip, frame) });
-  }, [activeSlug, prefersReducedMotion]);
-
   const openProject = useCallback((project: Project, frame: HTMLAnchorElement) => {
     if (busyRef.current) {
       return;
@@ -387,6 +368,14 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   }, []);
 
   const closeProject = useCallback(() => {
+    if (directLoadRef.current) {
+      directLoadRef.current = false;
+      pushedRef.current = false;
+      window.history.replaceState(null, "", projectUrl(null));
+      setActiveSlug(null);
+      setOriginRect(null);
+      return;
+    }
     if (pushedRef.current) {
       pushedRef.current = false;
       window.history.back();
@@ -404,10 +393,18 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const placeLens = (clientX: number, clientY: number, rect: DOMRect, immediate = false) => {
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
-    const x = clientX - LENS_SIZE / 2;
-    const y = clientY - LENS_SIZE / 2;
-    const left = LENS_SIZE / 2 - localX * ZOOM;
-    const top = LENS_SIZE / 2 - localY * ZOOM;
+    const x = gsap.utils.clamp(
+      LENS_MARGIN,
+      Math.max(LENS_MARGIN, window.innerWidth - LENS_SIZE - LENS_MARGIN),
+      clientX - LENS_SIZE / 2
+    );
+    const y = gsap.utils.clamp(
+      LENS_MARGIN,
+      Math.max(LENS_MARGIN, window.innerHeight - LENS_SIZE - LENS_MARGIN),
+      clientY - LENS_SIZE / 2
+    );
+    const left = clientX - x - localX * ZOOM;
+    const top = clientY - y - localY * ZOOM;
 
     if (immediate) {
       if (lensRef.current) {
@@ -432,7 +429,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     const rect = event.currentTarget.getBoundingClientRect();
     activeRect.current = rect;
     setLensProject(project);
-    setLensSize({ width: rect.width, height: rect.height });
+    setLensSize({ width: rect.width * ZOOM, height: rect.height * ZOOM });
     placeLens(event.clientX, event.clientY, rect, true);
   };
 
@@ -455,20 +452,17 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     return () => gsap.killTweensOf(leaks);
   }, [layout]);
 
-  /* Fuga de borde: solo cerca de los extremos de cada tira y con puntero fino. */
+  /* Fugas en los bordes del viewport, solo al pasar cerca de ellos con puntero fino. */
   const handleStripPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!finePointer || prefersReducedMotion || activeSlug) {
       return;
     }
-    const strip = event.currentTarget;
-    const group = strip.querySelector<HTMLElement>("[data-frame-group]");
-    const rect = (group ?? strip).getBoundingClientRect();
-    const threshold = Math.min(LEAK_EDGE, rect.width * 0.12);
-    const left = gsap.utils.clamp(0, 1, 1 - (event.clientX - rect.left) / threshold);
-    const right = gsap.utils.clamp(0, 1, 1 - (rect.right - event.clientX) / threshold);
+    const row = event.currentTarget.parentElement;
+    const left = gsap.utils.clamp(0, 1, 1 - event.clientX / LEAK_ZONE);
+    const right = gsap.utils.clamp(0, 1, 1 - (window.innerWidth - event.clientX) / LEAK_ZONE);
 
     for (const side of ["left", "right"] as const) {
-      const leak = strip.querySelector<HTMLElement>(`[data-edge-leak="${side}"]`);
+      const leak = row?.querySelector<HTMLElement>(`[data-edge-leak="${side}"]`);
       if (leak) {
         gsap.to(leak, {
           opacity: (side === "left" ? left : right) * 0.75,
@@ -481,8 +475,8 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   };
 
   const handleStripPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const leaks = event.currentTarget.querySelectorAll<HTMLElement>("[data-edge-leak]");
-    gsap.to(Array.from(leaks), { opacity: 0, duration: 0.4, ease: "power2.out", overwrite: true });
+    const leaks = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>("[data-edge-leak]");
+    gsap.to(Array.from(leaks ?? []), { opacity: 0, duration: 0.4, ease: "power2.out", overwrite: true });
   };
 
   return (
@@ -498,6 +492,20 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
         {strips.map((strip, index) => (
           <div key={`${layout}-${index}`} className={styles.stripRow}>
             <span className={styles.safelightGlow} data-safelight-glow aria-hidden="true" />
+            <span
+              className={`${styles.viewportLeak} ${styles.viewportLeakLeft}`}
+              data-edge-leak="left"
+              aria-hidden="true"
+            >
+              <LightLeak direction="left" style={LEAK_FULL_OPACITY} />
+            </span>
+            <span
+              className={`${styles.viewportLeak} ${styles.viewportLeakRight}`}
+              data-edge-leak="right"
+              aria-hidden="true"
+            >
+              <LightLeak direction="right" style={LEAK_FULL_OPACITY} />
+            </span>
             <div
               className={styles.strip}
               data-strip-index={index}
@@ -527,20 +535,6 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
                     ))
                   : null}
                 <div className={styles.frameGroup} data-frame-group>
-                  <span
-                    className={`${styles.edgeLeak} ${styles.edgeLeakLeft}`}
-                    data-edge-leak="left"
-                    aria-hidden="true"
-                  >
-                    <LightLeak direction="left" style={LEAK_FULL_OPACITY} />
-                  </span>
-                  <span
-                    className={`${styles.edgeLeak} ${styles.edgeLeakRight}`}
-                    data-edge-leak="right"
-                    aria-hidden="true"
-                  >
-                    <LightLeak direction="right" style={LEAK_FULL_OPACITY} />
-                  </span>
                   {strip.map((frame) => (
                     <ContactFrame
                       key={frame.number}
@@ -589,7 +583,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
             style={{ width: lensSize.width, height: lensSize.height }}
           >
             {lensProject?.cover && imagesAvailable[lensProject.slug]?.cover ? (
-              <Image src={lensProject.cover} alt="" fill sizes="120px" className={styles.cover} />
+              <Image src={lensProject.cover} alt="" fill sizes="720px" className={styles.cover} />
             ) : (
               <span className={styles.lensTitle}>{lensProject?.title}</span>
             )}

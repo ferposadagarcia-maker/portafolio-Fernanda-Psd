@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3d (Caja de luz, película de 5 fotogramas y avance de película)
+**Estado actual:** Fase 3f (Zoom FLIP del fotograma al modal y lupa ampliada)
 
 ## La idea
 
@@ -142,6 +142,16 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Cambio de proyecto, carga directa, foco, URL y `prefers-reduced-motion` sin regresiones; documentación actualizada
 **Hecho cuando:** la hoja se lee como película revelada en cuarto oscuro, el avance del modal se entiende sin texto nuevo y todo sigue funcionando con teclado, URL y movimiento reducido.
 
+### Fase 3f — Zoom FLIP y lupa ampliada (hecha)
+- [x] Se retira por completo el avance de película del modal: sin desplazamiento de tiras, parallax, estiramiento de perforaciones, pulso, número destacado ni `film-geometry.ts`; se conservan los desfases y los fotogramas fantasma mínimos hasta 2560 px
+- [x] Apertura de ~1,8 s desde el fotograma clicado: obturador y destello 0–0,3 s, crecimiento del fondo 0,3–1,2 s con `power3.inOut`, barrido `LightLeak`, negativo a positivo 1,0–1,8 s y texto escalonado desde 1,3 s
+- [x] La misma imagen con `object-fit: contain` hace FLIP desde el rect del fotograma hasta la galería del modal; el cierre invierte el recorrido en ~0,9 s y devuelve la imagen a positivo
+- [x] Cambio de proyecto sin crecimiento (revelado ~0,6 s), miniatura ~0,4 s, carga directa sin transición, Escape durante la apertura diferido y cierre al fotograma activo con scroll instantáneo si quedó fuera de viewport
+- [x] Fugas de borde movidas a los extremos del viewport de cada tira (mín. 160 px / ~14 vw, radio de 220 px con puntero fino); lupa de 360 px con zoom ×2,16, imagen de alta resolución y posición limitada al viewport
+- [x] Movimiento reducido sin crecimiento, destello, barrido ni filtros; limpieza de transforms, filtros y `will-change` al terminar; documentación y QA medido sin dependencias nuevas
+
+**Hecho cuando:** el fotograma clicado se convierte en la imagen del modal con un FLIP continuo, el cierre vuelve al proyecto activo aunque esté fuera de pantalla, la lupa y las fugas de borde no se recortan y `tsc`, `lint` y `build` pasan sin regresiones de teclado, URL ni movimiento reducido.
+
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
 - [ ] Sobre mí
@@ -221,3 +231,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 3c | Película 35 mm, capturas completas, galería con portada, revelado GSAP y marcas de lápiz | feat: 35mm contact sheet, full captures and reveal transition |
 | Fase 3d | Cinco fotogramas por tira, fugas iridiscentes y avance de película en el modal | feat: five-frame contact sheet and film advance transition |
 | Fase 3e | Cuarto oscuro sin caja beige, película a sangre con fantasmas y avance de modal más legible | feat: dark safelight contact sheet and clearer film advance |
+| Fase 3f | Zoom FLIP del fotograma al modal, fugas en bordes del viewport y lupa de 360 px | feat: flip zoom from contact frame into project modal |

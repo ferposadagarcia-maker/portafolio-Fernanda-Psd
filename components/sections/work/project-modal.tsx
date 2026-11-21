@@ -13,32 +13,40 @@ import {
   type ProjectImageAvailability,
 } from "@/lib/content/projects";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { Flip } from "gsap/Flip";
+import { CustomEase } from "gsap/CustomEase";
 import { ProjectDetail } from "@/components/sections/project-case/project-detail";
 import styles from "./project-modal.module.css";
 
-gsap.registerPlugin(Flip, useGSAP);
+gsap.registerPlugin(CustomEase, useGSAP);
+CustomEase.create(
+  "filmSnap",
+  "M0,0 C0.08,0 0.2,0.04 0.38,0.24 0.6,0.62 0.78,1.08 1,1"
+);
 
-const FULL_CLIP = "inset(0px 0px 0px 0px round 0px)";
-const NEGATIVE_FILTER = "invert(1) grayscale(1) blur(8px) brightness(0.8)";
-const NEUTRAL_FILTER = "invert(0) grayscale(0) blur(0px) brightness(1)";
-const SHUTTER_FILTER = "brightness(1.35)";
 const TITLE_ID = "project-modal-title";
-const VEIL_OPACITY = { "--leak-opacity": 1 } as CSSProperties;
+const SWEEP_OPACITY = { "--leak-opacity": 0.8 } as CSSProperties;
 const FLIGHT_SIZES = "(min-width: 1024px) 45vw, 100vw";
 
 type BoxRect = Pick<DOMRect, "top" | "left" | "width" | "height">;
 
-function clipFromRect(rect: DOMRect): string {
-  const top = Math.max(0, rect.top);
-  const right = Math.max(0, window.innerWidth - rect.right);
-  const bottom = Math.max(0, window.innerHeight - rect.bottom);
-  const left = Math.max(0, rect.left);
-  return `inset(${top}px ${right}px ${bottom}px ${left}px round 2px)`;
+interface FlightGeometry {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
 }
 
 function boxVars(rect: BoxRect) {
   return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+}
+
+/** El flyer mide el rect final; la transformación lo lleva al rect inicial. */
+function flightGeometry(from: BoxRect, to: BoxRect): FlightGeometry {
+  const scale = from.width / Math.max(1, to.width);
+  return {
+    x: from.left - to.left,
+    y: from.top + (from.height - to.height * scale) / 2 - to.top,
+    scale,
+  };
 }
 
 function firstAvailableShot(project: Project, availability: ProjectImageAvailability): string | null {
@@ -50,6 +58,7 @@ function firstAvailableShot(project: Project, availability: ProjectImageAvailabi
 }
 
 interface ProjectModalProps {
+  readonly open: boolean;
   readonly project: Project;
   readonly availability: ProjectImageAvailability;
   readonly originRect: DOMRect | null;
@@ -61,6 +70,7 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({
+  open,
   project,
   availability,
   originRect,
@@ -81,10 +91,12 @@ export function ProjectModal({
   const contentRef = useRef<HTMLDivElement>(null);
   const flightRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLSpanElement>(null);
-  const veilRef = useRef<HTMLSpanElement>(null);
+  const sweepRef = useRef<HTMLSpanElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const closingRef = useRef(false);
   const enteredRef = useRef(false);
+  const openedRef = useRef(false);
+  const lastSlugRef = useRef<string | null>(null);
   const readyRef = useRef(false);
   const openingRef = useRef(false);
   const pendingCloseRef = useRef(false);
@@ -102,7 +114,6 @@ export function ProjectModal({
     return {
       root,
       frame,
-      visual: frame?.querySelector<HTMLElement>("[data-frame-visual]") ?? null,
       glow: frame?.querySelector<HTMLElement>("[data-shutter-glow]") ?? null,
     };
   }, [project.slug, sheetRef]);
@@ -114,42 +125,52 @@ export function ProjectModal({
       const sheetDim = sheetDimRef.current;
       const flight = flightRef.current;
       const flash = flashRef.current;
-      const veil = veilRef.current;
+      const sweep = sweepRef.current;
       const panel = panelRef.current;
       const textBlock = contentRef.current;
-      if (!dialog || !backdrop || !flight || !panel || !textBlock) {
+      if (!dialog || !backdrop || !sheetDim || !flight || !flash || !sweep || !panel || !textBlock) {
         return;
       }
 
       const image = dialog.querySelector<HTMLElement>("[data-reveal-image]");
       const texts = gsap.utils.toArray<HTMLElement>("[data-reveal-text]", dialog);
       const current = stage();
-      const firstEntry = !enteredRef.current;
-      const shouldFlip =
-        firstEntry &&
-        openedFromFrame &&
-        !prefersReducedMotion &&
-        Boolean(originRect && current.frame && image);
+      const firstOpen = open && !openedRef.current;
+      const projectChange = open && openedRef.current && lastSlugRef.current !== project.slug;
+      openedRef.current = open;
+
+      if (!open) {
+        closingRef.current = false;
+        readyRef.current = false;
+        openedRef.current = false;
+        enteredRef.current = false;
+        lastSlugRef.current = null;
+        gsap.set(dialog, { autoAlpha: 0, pointerEvents: "none" });
+        return;
+      }
+
+      lastSlugRef.current = project.slug;
+      const shouldFly =
+        firstOpen && openedFromFrame && !prefersReducedMotion && Boolean(originRect && image);
 
       const finish = () => {
         openingRef.current = false;
         if (image) {
-          gsap.set(image, { opacity: 1, clearProps: "filter" });
+          gsap.set(image, { opacity: 1 });
         }
         gsap.set(flight, {
           display: "none",
           opacity: 0,
-          clearProps: "top,left,width,height,filter,transform",
+          x: 0,
+          y: 0,
+          scale: 1,
+          clearProps: "top,left,width,height,willChange",
         });
-        const transient = [
-          flash,
-          veil,
-          sheetDim,
-          current.frame,
-          current.visual,
-          current.glow,
-        ].filter((element): element is HTMLElement => Boolean(element));
-        gsap.set(transient, { clearProps: "opacity,filter,transform" });
+        const transient = [backdrop, sheetDim, panel, flash, sweep, current.frame, current.glow].filter(
+          (element): element is HTMLElement => Boolean(element)
+        );
+        gsap.set(transient, { clearProps: "opacity,transform,willChange" });
+        gsap.set(texts, { clearProps: "opacity,transform,willChange" });
         gsap.set(textBlock, { pointerEvents: "auto" });
         enteredRef.current = true;
         readyRef.current = true;
@@ -160,103 +181,120 @@ export function ProjectModal({
         }
       };
 
-      gsap.set(dialog, { opacity: 1 });
-      gsap.set(backdrop, {
-        clipPath: shouldFlip ? clipFromRect(originRect!) : FULL_CLIP,
-        opacity: 1,
-      });
-      gsap.set(sheetDim, { opacity: 0 });
-      gsap.set(flash, { opacity: 0 });
-      gsap.set(veil, { xPercent: -110, opacity: 0 });
-      gsap.set(textBlock, { opacity: 1, y: 0, pointerEvents: "none" });
-      gsap.set(texts, { opacity: 0, y: 12 });
-      gsap.set(flight, {
-        display: "none",
-        opacity: 0,
-        filter: NEGATIVE_FILTER,
-        clearProps: "top,left,width,height,transform",
-      });
+      gsap.set(dialog, { autoAlpha: 1, opacity: 1, pointerEvents: "auto" });
+      gsap.set([backdrop, sheetDim, panel, flash, sweep], { opacity: 0, willChange: "opacity" });
+      gsap.set([flight, sweep], { willChange: "transform, opacity" });
+      gsap.set(flight, { display: "none", opacity: 0, x: 0, y: 0, scale: 1 });
+      gsap.set(sweep, { xPercent: -110 });
+      gsap.set(texts, { opacity: 0, yPercent: 100, willChange: "transform,opacity" });
+      gsap.set(textBlock, { pointerEvents: "none" });
       if (image) {
-        gsap.set(image, { opacity: shouldFlip ? 0 : 1, filter: NEGATIVE_FILTER });
+        gsap.set(image, { opacity: shouldFly || projectChange ? 0 : 1, willChange: "opacity" });
       }
       if (current.frame) {
-        gsap.set(current.frame, { clearProps: "transform,filter" });
-      }
-      if (current.visual) {
-        gsap.set(current.visual, { clearProps: "filter" });
+        gsap.set(current.frame, { clearProps: "transform", willChange: "transform" });
       }
       if (current.glow) {
-        gsap.set(current.glow, { opacity: 0 });
+        gsap.set(current.glow, { opacity: 0, scale: 1, willChange: "transform,opacity" });
       }
 
-      if (prefersReducedMotion) {
-        if (image) {
-          gsap.set(image, { opacity: 1, filter: "none" });
+      let cancelled = false;
+      const start = () => {
+        if (cancelled) {
+          return;
         }
-        gsap.set(texts, { opacity: 1, y: 0 });
-        gsap.set(textBlock, { pointerEvents: "auto" });
-        enteredRef.current = true;
-        readyRef.current = true;
-        onEntryComplete();
-        if (pendingCloseRef.current) {
-          pendingCloseRef.current = false;
-          requestCloseRef.current();
+        if (prefersReducedMotion) {
+          if (image) {
+            gsap.set(image, { opacity: 1, clearProps: "willChange" });
+          }
+          gsap.set(texts, { opacity: 1, yPercent: 0, clearProps: "willChange" });
+          gsap.set([backdrop, sheetDim, panel], { opacity: 1, clearProps: "willChange" });
+          gsap.set(textBlock, { pointerEvents: "auto" });
+          enteredRef.current = true;
+          readyRef.current = true;
+          onEntryComplete();
+          if (pendingCloseRef.current) {
+            pendingCloseRef.current = false;
+            requestCloseRef.current();
+          }
+          return;
         }
-        return;
-      }
 
-      openingRef.current = true;
-      const timeline = gsap.timeline({ defaults: { ease: "power2.out" }, onComplete: finish });
+        openingRef.current = true;
+        const timeline = gsap.timeline({ defaults: { ease: "power2.out" }, onComplete: finish });
 
-      if (!shouldFlip) {
+        if (!shouldFly) {
+          timeline.to([backdrop, sheetDim, panel], { opacity: 1, duration: projectChange ? 0.2 : 0.4 }, 0);
+          if (image) {
+            timeline.to(image, { opacity: 1, duration: projectChange ? 0.6 : 0.45, ease: "sine.out" }, 0);
+          }
+          timeline.to(
+              texts,
+              {
+                opacity: 1,
+                yPercent: 0,
+                duration: 0.34,
+                stagger: 0.04,
+              },
+              0.12
+            );
+          return;
+        }
+
+        const targetRect = image!.getBoundingClientRect();
+        const geometry = flightGeometry(originRect!, targetRect);
+        gsap.set(flight, {
+          display: "block",
+          opacity: 1,
+          ...boxVars(targetRect),
+          transformOrigin: "top left",
+          willChange: "transform",
+        });
+
+        if (current.glow) {
+          timeline.to(current.glow, { opacity: 1, scale: 1.08, duration: 0.18 }, 0);
+        }
+        if (current.frame) {
+          timeline.to(current.frame, { scale: 1.03, duration: 0.18 }, 0);
+        }
+
         timeline
-          .to(image, { filter: NEUTRAL_FILTER, duration: firstEntry ? 0.4 : 0.6, ease: "sine.out" }, 0)
+          .to(flash, { opacity: 0.12, duration: 0.06 }, 0.06)
+          .to(flash, { opacity: 0, duration: 0.12 }, 0.12)
+          .to([backdrop, sheetDim], { opacity: 1, duration: 0.45 }, 0.12)
+          .to(panel, { opacity: 1, duration: 0.35 }, 0.22)
+          .fromTo(
+            flight,
+            { x: geometry.x, y: geometry.y, scale: geometry.scale },
+            { x: 0, y: 0, scale: 1, duration: 1.02, ease: "filmSnap" },
+            0.28
+          )
+          .to(sweep, { xPercent: 110, duration: 0.8, ease: "power2.inOut" }, 0.42)
+          .to(sweep, { opacity: 0.85, duration: 0.14 }, 0.55)
+          .to(sweep, { opacity: 0, duration: 0.18 }, 0.99)
+          .to(image, { opacity: 1, duration: 0.75, ease: "sine.out" }, 0.95)
           .to(
             texts,
-            { opacity: 1, y: 0, duration: 0.3, stagger: 0.035, clearProps: "opacity,transform" },
-            0.12
+            { opacity: 1, yPercent: 0, duration: 0.38, stagger: 0.04 },
+            1.12
           );
-        enteredRef.current = true;
-        return;
-      }
+      };
 
-      const targetRect = image!.getBoundingClientRect();
-      gsap.set(flight, { display: "block", opacity: 1, ...boxVars(originRect!) });
-      const flipState = Flip.getState(flight, { simple: true });
-      gsap.set(flight, boxVars(targetRect));
-      const flip = Flip.from(flipState, {
-        duration: 0.9,
-        ease: "power3.inOut",
-        simple: true,
-        scale: false,
-        paused: true,
-      });
-
-      timeline
-        .to(current.frame!, { scale: 1.03, filter: SHUTTER_FILTER, duration: 0.24 }, 0)
-        .to(current.glow!, { opacity: 1, duration: 0.24 }, 0)
-        .to(current.visual!, { filter: NEGATIVE_FILTER, duration: 0.12 }, 0.18)
-        .to(flash, { opacity: 0.14, duration: 0.07, ease: "power2.out" }, 0.12)
-        .to(flash, { opacity: 0, duration: 0.11, ease: "power2.in" }, 0.19)
-        .to(backdrop, { clipPath: FULL_CLIP, duration: 0.9, ease: "power3.inOut" }, 0.3)
-        .to(sheetDim, { opacity: 1, duration: 0.35 }, 0.3)
-        .to(current.root!, { opacity: 0.2, duration: 0.35 }, 0.3)
-        .call(() => flip.play(), undefined, 0.3)
-        .to(veil, { xPercent: 110, duration: 0.8, ease: "power2.inOut" }, 0.4)
-        .to(veil, { opacity: 0.85, duration: 0.22 }, 0.58)
-        .to(veil, { opacity: 0, duration: 0.22 }, 0.98)
-        .to(flight, { filter: NEUTRAL_FILTER, duration: 0.8, ease: "sine.out" }, 1)
-        .to(
-          texts,
-          { opacity: 1, y: 0, duration: 0.3, stagger: 0.035, clearProps: "opacity,transform" },
-          1.3
-        );
-
-      enteredRef.current = true;
+      requestAnimationFrame(() => requestAnimationFrame(start));
+      return () => {
+        cancelled = true;
+      };
     },
     {
       scope: dialogRef,
-      dependencies: [project.slug, prefersReducedMotion, originRect, openedFromFrame],
+      dependencies: [
+        open,
+        project.slug,
+        originRect,
+        openedFromFrame,
+        prefersReducedMotion,
+        onEntryComplete,
+      ],
       revertOnUpdate: true,
     }
   );
@@ -267,12 +305,14 @@ export function ProjectModal({
     const sheetDim = sheetDimRef.current;
     const flight = flightRef.current;
     const flash = flashRef.current;
-    const veil = veilRef.current;
+    const sweep = sweepRef.current;
+    const panel = panelRef.current;
     const textBlock = contentRef.current;
-    const current = stage();
     const image = dialog?.querySelector<HTMLElement>("[data-reveal-image]") ?? null;
+    const texts = dialog ? gsap.utils.toArray<HTMLElement>("[data-reveal-text]", dialog) : [];
+    const current = stage();
 
-    if (!dialog || !backdrop || !flight || !textBlock) {
+    if (!dialog || !backdrop || !flight || !flash || !sweep || !panel || !textBlock) {
       onClose();
       return;
     }
@@ -302,18 +342,25 @@ export function ProjectModal({
     }
 
     const imageRect = image.getBoundingClientRect();
+    const geometry = flightGeometry(frameRect, imageRect);
     gsap.set(textBlock, { pointerEvents: "none" });
     gsap.set(image, { opacity: 0 });
-    gsap.set(flight, { display: "block", opacity: 1, filter: "none", ...boxVars(imageRect) });
-    const flipState = Flip.getState(flight, { simple: true });
-    gsap.set(flight, boxVars(frameRect));
-    const flip = Flip.from(flipState, {
-      duration: 0.65,
-      ease: "power3.inOut",
-      simple: true,
-      scale: false,
-      paused: true,
+    gsap.set(flight, {
+      display: "block",
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      transformOrigin: "top left",
+      willChange: "transform",
+      ...boxVars(imageRect),
     });
+    if (current.glow) {
+      gsap.set(current.glow, { opacity: 1, scale: 1.08 });
+    }
+    if (current.frame) {
+      gsap.set(current.frame, { scale: 1.03 });
+    }
 
     const timeline = gsap.timeline({
       onComplete: () => {
@@ -321,43 +368,46 @@ export function ProjectModal({
         gsap.set(flight, {
           display: "none",
           opacity: 0,
-          clearProps: "top,left,width,height,filter,transform",
+          clearProps: "top,left,width,height,transform,willChange",
         });
         const restored = [
-          flash,
-          veil,
+          backdrop,
           sheetDim,
+          flash,
+          sweep,
+          panel,
           current.root,
           current.frame,
-          current.visual,
           current.glow,
         ].filter((element): element is HTMLElement => Boolean(element));
-        gsap.set(restored, { clearProps: "opacity,filter,transform" });
+        gsap.set(restored, { clearProps: "opacity,transform,willChange" });
+        gsap.set(texts, { clearProps: "opacity,transform,willChange" });
         onClose();
       },
     });
     closeTimelineRef.current = timeline;
 
-    if (current.frame) {
-      gsap.set(current.frame, { scale: 1.03 });
-    }
-    if (current.visual) {
-      gsap.set(current.visual, { filter: NEGATIVE_FILTER });
-    }
-    if (current.glow) {
-      gsap.set(current.glow, { opacity: 1 });
-    }
-
     timeline
-      .to(textBlock, { opacity: 0, y: 8, duration: 0.2, ease: "power1.in" }, 0)
-      .call(() => flip.play(), undefined, 0.05)
-      .to(backdrop, { clipPath: clipFromRect(frameRect), duration: 0.65, ease: "power3.inOut" }, 0.05)
-      .to(current.visual!, { filter: NEUTRAL_FILTER, duration: 0.5, ease: "sine.out" }, 0.35)
-      .to(sheetDim, { opacity: 0, duration: 0.45 }, 0.15)
-      .to(current.root!, { opacity: 1, duration: 0.45 }, 0.35)
-      .to(current.frame!, { scale: 1, duration: 0.4 }, 0.4)
-      .to(current.glow!, { opacity: 0, duration: 0.3 }, 0.5)
-      .to(dialog, { opacity: 0, duration: 0.2 }, 0.7);
+      .to(texts, { opacity: 0, yPercent: -40, duration: 0.18, stagger: 0.02, ease: "power1.in" }, 0)
+      .to(image, { opacity: 0, duration: 0.18 }, 0)
+      .to(
+        flight,
+        { x: geometry.x, y: geometry.y, scale: geometry.scale, duration: 0.65, ease: "filmSnap" },
+        0.05
+      )
+      .to(sweep, { opacity: 0, duration: 0.15 }, 0)
+      .to(flash, { opacity: 0.08, duration: 0.06 }, 0.55)
+      .to(flash, { opacity: 0, duration: 0.1 }, 0.61)
+      .to([backdrop, sheetDim], { opacity: 0, duration: 0.4 }, 0.25)
+      .to(panel, { opacity: 0, duration: 0.3 }, 0.4);
+
+    if (current.glow) {
+      timeline.to(current.glow, { opacity: 0, duration: 0.28 }, 0.4);
+    }
+    if (current.frame) {
+      timeline.to(current.frame, { scale: 1, duration: 0.35 }, 0.4);
+    }
+    timeline.to(dialog, { opacity: 0, duration: 0.14 }, 0.76);
   });
 
   const requestClose = useCallback(() => {
@@ -383,11 +433,7 @@ export function ProjectModal({
       return;
     }
     gsap.killTweensOf(image);
-    gsap.fromTo(
-      image,
-      { filter: NEGATIVE_FILTER },
-      { filter: NEUTRAL_FILTER, duration: 0.4, ease: "sine.out", clearProps: "filter" }
-    );
+    gsap.fromTo(image, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.out" });
   });
 
   useEffect(() => {
@@ -395,35 +441,15 @@ export function ProjectModal({
     return () => {
       closeTimelineRef.current?.kill();
       if (flight) {
-        Flip.killFlipsOf(flight, false);
+        gsap.killTweensOf(flight);
       }
     };
   }, []);
 
-  useEffect(() => () => {
-    if (openingRef.current) {
-      onEntryComplete();
-    }
-  }, [onEntryComplete]);
-
-  useEffect(() => () => {
-    const current = stage();
-    const targets = [
-      dialogRef.current,
-      backdropRef.current,
-      sheetDimRef.current,
-      flightRef.current,
-      flashRef.current,
-      veilRef.current,
-      current.root,
-      current.frame,
-      current.visual,
-      current.glow,
-    ].filter((element): element is HTMLElement => Boolean(element));
-    gsap.killTweensOf(targets);
-  }, [stage]);
-
   useEffect(() => {
+    if (!open) {
+      return;
+    }
     closeRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -472,15 +498,17 @@ export function ProjectModal({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [next.slug, onNavigate, previous.slug, requestClose]);
+  }, [next.slug, onNavigate, open, previous.slug, requestClose]);
 
   return (
     <div
       ref={dialogRef}
       className={styles.overlay}
+      data-open={open ? "true" : "false"}
       role="dialog"
       aria-modal="true"
       aria-labelledby={TITLE_ID}
+      aria-hidden={!open}
       onClick={requestClose}
     >
       <span ref={sheetDimRef} className={styles.sheetDim} aria-hidden="true" />
@@ -505,6 +533,7 @@ export function ProjectModal({
             headingId={TITLE_ID}
             headingLevel="h2"
             className={styles.detail}
+            reveal
             onCaptureChange={revealCapture}
           />
 
@@ -531,8 +560,9 @@ export function ProjectModal({
         )}
       </div>
 
-      <span ref={veilRef} className={styles.sweep} aria-hidden="true">
-        <LightLeak direction="right" style={VEIL_OPACITY} />
+      <span ref={sweepRef} className={styles.sweep} aria-hidden="true">
+        <LightLeak variant="streak" style={SWEEP_OPACITY} eager />
+        <LightLeak variant="bands" style={SWEEP_OPACITY} eager />
       </span>
       <span ref={flashRef} className={styles.flash} aria-hidden="true" />
     </div>

@@ -3,7 +3,12 @@
   inset: 0;
   z-index: 70;
   overflow: hidden;
-  background: var(--color-darkroom);
+  background: transparent;
+}
+
+.overlay[data-open="false"] {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .sheetDim {
@@ -19,8 +24,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  opacity: 1;
-  clip-path: inset(0px 0px 0px 0px round 0px);
+  opacity: 0;
   background:
     radial-gradient(
       ellipse 85% 55% at 50% 0%,
@@ -35,6 +39,7 @@
   position: absolute;
   z-index: 2;
   inset: 0;
+  opacity: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -53,8 +58,8 @@
   overflow: hidden;
   border: 1px solid var(--color-darkroom-line);
   background: var(--color-darkroom);
+  transform-origin: top left;
   pointer-events: none;
-  will-change: top, left, width, height, filter;
 }
 
 .flightImage {
@@ -81,8 +86,8 @@
   position: absolute;
   z-index: 4;
   inset: 0;
+  overflow: hidden;
   opacity: 0;
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -98,7 +103,6 @@
       color-mix(in srgb, var(--color-film-amber) 35%, transparent) 42%,
       transparent 76%
     );
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -167,10 +171,6 @@
   flex: 1 1 auto;
 }
 
-.detail [data-reveal-image] {
-  filter: none;
-}
-
 .pager {
   display: flex;
   flex-shrink: 0;
@@ -209,9 +209,5 @@
   .closeButton,
   .pagerButton {
     transition: none;
-  }
-
-  .flight {
-    will-change: auto;
   }
 }

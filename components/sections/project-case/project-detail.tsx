@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useLanguage } from "@/components/shared/language-provider";
 import { projectCaseContent } from "@/lib/content/project-case";
@@ -17,6 +17,7 @@ interface ProjectDetailProps {
   readonly headingId: string;
   readonly headingLevel?: "h1" | "h2";
   readonly className?: string;
+  readonly reveal?: boolean;
   readonly onCaptureChange?: (src: string) => void;
 }
 
@@ -28,6 +29,16 @@ interface Shot {
   readonly label: string;
 }
 
+function RevealMask({
+  reveal,
+  children,
+}: {
+  readonly reveal: boolean;
+  readonly children: ReactNode;
+}) {
+  return reveal ? <div className={styles.revealMask}>{children}</div> : <>{children}</>;
+}
+
 /** Contenido compacto reutilizado por el modal y por /projects/[slug]. */
 export function ProjectDetail({
   project,
@@ -35,6 +46,7 @@ export function ProjectDetail({
   headingId,
   headingLevel = "h2",
   className = "",
+  reveal = false,
   onCaptureChange,
 }: ProjectDetailProps) {
   const { locale } = useLanguage();
@@ -62,6 +74,17 @@ export function ProjectDetail({
       <section className={styles.galleryColumn} aria-label={content.galleryLabel}>
         {selected ? (
           <div className={styles.mainFrame}>
+            {reveal ? (
+              <Image
+                src={selected.src}
+                alt=""
+                aria-hidden="true"
+                fill
+                sizes={GALLERY_SIZES}
+                className={`${styles.galleryImage} ${styles.negativeImage}`}
+                data-negative-image
+              />
+            ) : null}
             <Image
               src={selected.src}
               alt={`${project.title} — ${selected.label}`}
@@ -103,65 +126,79 @@ export function ProjectDetail({
       </section>
 
       <div className={styles.info}>
-        <p className={styles.frameNumber} data-reveal-text>
-          {getProjectFrameNumber(project.slug)}
-        </p>
-        <Heading id={headingId} className={`display-title ${styles.title}`} data-reveal-text>
-          {project.title}
-        </Heading>
-        <p className={styles.role} data-reveal-text>
-          {project.role[locale]}
-        </p>
-        <p className={styles.summary} data-reveal-text>
-          {project.summary[locale]}
-        </p>
+        <RevealMask reveal={reveal}>
+          <p className={styles.frameNumber} data-reveal-text>
+            {getProjectFrameNumber(project.slug)}
+          </p>
+        </RevealMask>
+        <RevealMask reveal={reveal}>
+          <Heading id={headingId} className={`display-title ${styles.title}`} data-reveal-text>
+            {project.title}
+          </Heading>
+        </RevealMask>
+        <RevealMask reveal={reveal}>
+          <p className={styles.role} data-reveal-text>
+            {project.role[locale]}
+          </p>
+        </RevealMask>
+        <RevealMask reveal={reveal}>
+          <p className={styles.summary} data-reveal-text>
+            {project.summary[locale]}
+          </p>
+        </RevealMask>
 
-        <div className={styles.stackRow} data-reveal-text>
-          <span className={styles.blockLabel}>{content.stackLabel}</span>
-          {project.stack.length > 0 ? (
-            <ul className={styles.chips}>
-              {project.stack.map((item) => (
-                <li key={item} className={styles.chip}>
-                  {item}
-                </li>
+        <RevealMask reveal={reveal}>
+          <div className={styles.stackRow} data-reveal-text>
+            <span className={styles.blockLabel}>{content.stackLabel}</span>
+            {project.stack.length > 0 ? (
+              <ul className={styles.chips}>
+                {project.stack.map((item) => (
+                  <li key={item} className={styles.chip}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span className={styles.pending}>{content.stackPending}</span>
+            )}
+          </div>
+        </RevealMask>
+
+        <RevealMask reveal={reveal}>
+          <section className={styles.block} data-reveal-text>
+            <h3 className={styles.blockLabel}>{content.highlightsLabel}</h3>
+            <ul className={styles.highlights}>
+              {project.highlights[locale].slice(0, 4).map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
-          ) : (
-            <span className={styles.pending}>{content.stackPending}</span>
-          )}
-        </div>
+          </section>
+        </RevealMask>
 
-        <section className={styles.block} data-reveal-text>
-          <h3 className={styles.blockLabel}>{content.highlightsLabel}</h3>
-          <ul className={styles.highlights}>
-            {project.highlights[locale].slice(0, 4).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-
-        <div className={styles.actions} data-reveal-text>
-          {project.links.demo ? (
-            <a
-              href={project.links.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.button}
-            >
-              {content.demo} <span aria-hidden="true">↗</span>
-            </a>
-          ) : null}
-          {project.links.repo ? (
-            <a
-              href={project.links.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.button}
-            >
-              {content.repository} <span aria-hidden="true">↗</span>
-            </a>
-          ) : null}
-        </div>
+        <RevealMask reveal={reveal}>
+          <div className={styles.actions} data-reveal-text>
+            {project.links.demo ? (
+              <a
+                href={project.links.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.button}
+              >
+                {content.demo} <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+            {project.links.repo ? (
+              <a
+                href={project.links.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.button}
+              >
+                {content.repository} <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+          </div>
+        </RevealMask>
       </div>
     </div>
   );

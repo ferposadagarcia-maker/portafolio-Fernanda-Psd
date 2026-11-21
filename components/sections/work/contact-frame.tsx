@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointe
 import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { LightLeak, type LightLeakDirection } from "@/components/shared/light-leak";
+import { LightLeak, type LightLeakVariant } from "@/components/shared/light-leak";
 import type { Project } from "@/lib/content/projects";
 import { gsap } from "@/lib/gsap";
 import { FilmDust } from "./film-dust";
@@ -18,14 +18,14 @@ export type ContactFrameData =
       readonly project: Project;
       readonly markVariant: number;
       readonly filmPrintSide?: "top" | "bottom";
-      readonly leak?: LightLeakDirection;
+      readonly leak?: LightLeakVariant;
       readonly spill?: boolean;
     }
   | {
       readonly kind: "intro";
       readonly number: number;
       readonly filmPrintSide?: "top" | "bottom";
-      readonly leak?: LightLeakDirection;
+      readonly leak?: LightLeakVariant;
       readonly spill?: boolean;
     }
   | {
@@ -34,7 +34,7 @@ export type ContactFrameData =
       readonly variant: number;
       readonly blueMark?: boolean;
       readonly filmPrintSide?: "top" | "bottom";
-      readonly leak?: LightLeakDirection;
+      readonly leak?: LightLeakVariant;
       readonly spill?: boolean;
     };
 
@@ -49,6 +49,7 @@ interface ContactFrameProps {
   readonly coverAvailable?: boolean;
   readonly onProjectOpen?: (project: Project, frame: HTMLAnchorElement) => void;
   readonly onProjectEnter?: (event: ReactPointerEvent<HTMLAnchorElement>, project: Project) => void;
+  readonly onProjectFocus?: (project: Project) => void;
   readonly onProjectMove?: (event: ReactPointerEvent<HTMLAnchorElement>) => void;
   readonly onProjectLeave?: () => void;
 }
@@ -69,6 +70,7 @@ export function ContactFrame({
   coverAvailable = false,
   onProjectOpen,
   onProjectEnter,
+  onProjectFocus,
   onProjectMove,
   onProjectLeave,
 }: ContactFrameProps) {
@@ -83,7 +85,7 @@ export function ContactFrame({
   } as CSSProperties;
 
   useEffect(() => {
-    const leak = cellRef.current?.querySelector<HTMLElement>("[data-leak-direction]");
+    const leak = cellRef.current?.querySelector<HTMLElement>('[data-leak-variant]:not([data-leak-variant="edge"])');
     return () => {
       if (leak) {
         gsap.killTweensOf(leak);
@@ -95,26 +97,28 @@ export function ContactFrame({
     if (!hoverEnabled) {
       return;
     }
-    const leak = cellRef.current?.querySelector<HTMLElement>("[data-leak-direction]");
+    const leak = cellRef.current?.querySelector<HTMLElement>('[data-leak-variant]:not([data-leak-variant="edge"])');
     if (!leak) {
       return;
     }
     gsap.killTweensOf(leak);
+    const idleOpacity =
+      Number.parseFloat(getComputedStyle(leak).getPropertyValue("--leak-opacity")) || LEAK_IDLE_OPACITY;
     if (active) {
       gsap.to(leak, {
         opacity: 1,
         x: 14,
-        scaleX: 1.08,
-        duration: 2.4,
+        scale: 1.1,
+        duration: 2.6,
         ease: "sine.inOut",
         overwrite: true,
       });
       return;
     }
     gsap.to(leak, {
-      opacity: LEAK_IDLE_OPACITY,
+      opacity: idleOpacity,
       x: 0,
-      scaleX: 1,
+      scale: 1,
       duration: 0.6,
       ease: "power2.out",
       overwrite: true,
@@ -162,6 +166,7 @@ export function ContactFrame({
             event.preventDefault();
             onProjectOpen?.(frame.project, event.currentTarget);
           }}
+          onFocus={() => onProjectFocus?.(frame.project)}
           onPointerEnter={(event) => onProjectEnter?.(event, frame.project)}
           onPointerMove={(event) => onProjectMove?.(event)}
           onPointerLeave={() => onProjectLeave?.()}
@@ -212,8 +217,8 @@ export function ContactFrame({
         </div>
       ) : null}
 
-      {frame.leak ? <LightLeak direction={frame.leak} className={styles.frameLeak} /> : null}
-      {frame.spill ? <LightLeak direction="left" className={styles.leakSpill} /> : null}
+      {frame.leak ? <LightLeak variant={frame.leak} className={styles.frameLeak} /> : null}
+      {frame.spill ? <LightLeak variant="edge" className={styles.leakSpill} /> : null}
 
       <span className={styles.frameNumber} data-frame-number-label aria-hidden="true">
         {frameNumber}

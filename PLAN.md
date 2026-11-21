@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3f (Zoom FLIP del fotograma al modal y lupa ampliada)
+**Estado actual:** Fase 3g (transición ligera del modal y fugas con texturas WebP)
 
 ## La idea
 
@@ -152,6 +152,17 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 
 **Hecho cuando:** el fotograma clicado se convierte en la imagen del modal con un FLIP continuo, el cierre vuelve al proyecto activo aunque esté fuera de pantalla, la lupa y las fugas de borde no se recortan y `tsc`, `lint` y `build` pasan sin regresiones de teclado, URL ni movimiento reducido.
 
+### Fase 3g — Transición robusta y fugas texturizadas (hecha)
+- [x] Diagnóstico con Playwright/Chromium a DPR 2 y CPU 4×: en frío el montaje y decodificado de las imágenes del modal producía un bloqueo de ~2 s (LoAF máximo 2008 ms, 37,5 fps, sin primera pintura en 2,4 s); en caliente los filtros, `clip-path`, `mix-blend-mode`, el grano y la lupa apenas movían el max LoAF de 72 a 67–90 ms y se mantenían en ~59 fps
+- [x] Modal pre-montado y oculto, portada y galería precargadas/decodificadas en idle al cargar la sección, hover/foco o entrada en viewport; el click espera la portada como máximo 150 ms y arranca tras dos `requestAnimationFrame`
+- [x] Primera señal visible en 65–80 ms en frío y 61–78 ms en caliente desde el click: hoja atenuada y fotograma iluminado con `gsap.set` antes de cualquier `setState`; animación de ~1,8 s con flyer de `translate + scale`, curva `filmSnap` de CustomEase, backdrop por opacidad, negativo estático bajo positivo y barrido con texturas sin blend modes
+- [x] Cierre inverso de ~0,9 s, sin crecimiento en cambio de proyecto, revelado rápido de miniatura, carga directa, Escape diferido, scroll al fotograma fuera de vista y reduced-motion inmediato; solo transform/opacity, `will-change` temporal y limpieza en `gsap.context`
+- [x] `LightLeak` reescrito con las ocho texturas WebP: 04A `corner-tl`, 07A `streak`, 11A `corner-br`, 13A `redbars`, 15A `bands`, spill tenue de 04A y fugas de borde con `leak-edge` espejada y `gsap.quickTo`
+- [x] QA medido: primera pintura 65–80 ms en frío y 61–78 ms en caliente, 59,1–59,6 fps, max frame 33–50 ms, 0 long tasks y 0 LoAF >50 ms tras el primer frame, 51–52 posiciones del flyer entre 0,3 y 1,2 s, apertura 1809–1816 ms; WebKit no disponible (binario no instalado)
+- [x] QA funcional: 4 proyectos, pager, miniaturas, offscreen, Escape en apertura, directo, reduced-motion (39–47 ms), texturas cargadas, hover 0,6→1, bordes 0,709, sin scroll horizontal a 1280/1440/1920/2560; `tsc`, `lint` y `build` limpios
+
+**Hecho cuando:** la apertura responde al instante incluso con CPU 4× y DPR 2, el flyer crece de forma continua y visible, las fugas salen de las texturas sin degradados ni blend modes y no hay regresiones de URL, foco, teclado ni movimiento reducido.
+
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
 - [ ] Sobre mí
@@ -232,3 +243,4 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 3d | Cinco fotogramas por tira, fugas iridiscentes y avance de película en el modal | feat: five-frame contact sheet and film advance transition |
 | Fase 3e | Cuarto oscuro sin caja beige, película a sangre con fantasmas y avance de modal más legible | feat: dark safelight contact sheet and clearer film advance |
 | Fase 3f | Zoom FLIP del fotograma al modal, fugas en bordes del viewport y lupa de 360 px | feat: flip zoom from contact frame into project modal |
+| Fase 3g | Transición ligera con pre-decodificación y fugas con texturas WebP | feat: lightweight modal transition and textured light leaks |

@@ -1,130 +1,59 @@
 .leak {
-  --leak-opacity: 0.28;
+  --leak-opacity: 0.5;
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
   opacity: var(--leak-opacity);
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
-.leak > span {
-  position: absolute;
-  display: block;
+.texture {
+  object-fit: cover;
   pointer-events: none;
 }
 
-.wash {
-  inset: -12%;
-  background:
-    radial-gradient(
-      ellipse 58% 52% at var(--leak-x) var(--leak-y),
-      color-mix(in srgb, var(--color-leak-orange) 90%, transparent) 0%,
-      transparent 74%
-    ),
-    linear-gradient(
-      var(--leak-angle),
-      transparent 0%,
-      color-mix(in srgb, var(--color-safelight) 72%, transparent) 28%,
-      color-mix(in srgb, var(--color-leak-orange) 86%, transparent) 52%,
-      color-mix(in srgb, var(--color-leak-gold) 72%, transparent) 76%,
-      transparent 100%
-    );
+.corner-tl .texture {
+  object-position: left top;
+  transform: scale(1.35);
+  transform-origin: left top;
 }
 
-.core {
-  top: var(--leak-core-y);
-  right: -10%;
-  left: -10%;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-leak-gold) 70%, transparent) 18%,
-    var(--color-leak-core) 50%,
-    color-mix(in srgb, var(--color-leak-orange) 80%, transparent) 82%,
-    transparent 100%
-  );
-  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--color-leak-orange) 65%, transparent);
-  filter: blur(0.4px);
+.corner-tr .texture {
+  object-position: right top;
+  transform: scale(1.35);
+  transform-origin: right top;
 }
 
-.tint {
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse 26% 62% at var(--leak-x) var(--leak-y),
-      color-mix(in srgb, var(--color-leak-magenta) 60%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 18% 46% at var(--leak-tint-x) var(--leak-tint-y),
-      color-mix(in srgb, var(--color-leak-cyan) 45%, transparent) 0%,
-      transparent 75%
-    );
-  opacity: 0.65;
+.corner-bl .texture {
+  object-position: left bottom;
+  transform: scale(1.35);
+  transform-origin: left bottom;
 }
 
-.dust {
-  inset: 0;
-  background-color: var(--color-leak-gold);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='white' fill-opacity='.8'%3E%3Ccircle cx='4' cy='6' r='.8'/%3E%3Ccircle cx='17' cy='3' r='.5'/%3E%3Ccircle cx='26' cy='11' r='.7'/%3E%3Ccircle cx='10' cy='19' r='.6'/%3E%3Ccircle cx='22' cy='24' r='.9'/%3E%3Ccircle cx='3' cy='28' r='.5'/%3E%3C/g%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='white' fill-opacity='.8'%3E%3Ccircle cx='4' cy='6' r='.8'/%3E%3Ccircle cx='17' cy='3' r='.5'/%3E%3Ccircle cx='26' cy='11' r='.7'/%3E%3Ccircle cx='10' cy='19' r='.6'/%3E%3Ccircle cx='22' cy='24' r='.9'/%3E%3Ccircle cx='3' cy='28' r='.5'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask-size: 32px 32px;
-  mask-size: 32px 32px;
-  opacity: 0.45;
+.corner-br .texture {
+  object-position: right bottom;
+  transform: scale(1.35);
+  transform-origin: right bottom;
 }
 
-.left {
-  --leak-x: 0%;
-  --leak-y: 48%;
-  --leak-tint-x: 96%;
-  --leak-tint-y: 62%;
-  --leak-angle: 90deg;
-  --leak-core-y: 46%;
+.streak .texture {
+  object-position: center;
+  transform: scale(1.25) rotate(-16deg);
 }
 
-.right {
-  --leak-x: 100%;
-  --leak-y: 40%;
-  --leak-tint-x: 4%;
-  --leak-tint-y: 58%;
-  --leak-angle: 270deg;
-  --leak-core-y: 52%;
+.bands .texture {
+  object-position: center;
+  transform: scale(1.2);
 }
 
-.bottomStreak {
-  --leak-x: 36%;
-  --leak-y: 100%;
-  --leak-tint-x: 82%;
-  --leak-tint-y: 18%;
-  --leak-angle: 0deg;
-  --leak-core-y: 78%;
+.redbars .texture {
+  object-position: center;
+  transform: scale(1.15);
 }
 
-.topCorner {
-  --leak-x: 100%;
-  --leak-y: 0%;
-  --leak-tint-x: 6%;
-  --leak-tint-y: 88%;
-  --leak-angle: 135deg;
-  --leak-core-y: 18%;
-}
-
-/* El matiz solo cambia sobre el fotograma señalado con el puntero. */
-[data-leak-host="true"]:hover .wash,
-[data-leak-host="true"]:hover .dust {
-  filter: hue-rotate(16deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .leak > span {
-    transform: none !important;
-  }
-
-  [data-leak-host="true"]:hover .wash,
-  [data-leak-host="true"]:hover .dust {
-    filter: none;
-  }
+.edge .texture {
+  object-position: left center;
+  transform: scale(1.5);
+  transform-origin: left center;
 }

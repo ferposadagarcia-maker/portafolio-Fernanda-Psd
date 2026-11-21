@@ -51,6 +51,15 @@
   filter: grayscale(0.35) contrast(1.02);
 }
 
+.negativeImage {
+  filter: invert(1) grayscale(1) brightness(0.8);
+}
+
+.revealMask {
+  display: block;
+  overflow: clip;
+}
+
 .frameGrain {
   position: absolute;
   inset: 0;

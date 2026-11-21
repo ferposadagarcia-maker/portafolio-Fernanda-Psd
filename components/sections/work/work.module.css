@@ -124,7 +124,7 @@
   z-index: 4;
   top: 0;
   bottom: 0;
-  width: max(160px, 14vw);
+  width: max(160px, 16vw);
   opacity: 0;
   pointer-events: none;
 }
@@ -148,7 +148,6 @@
     color-mix(in srgb, var(--color-safelight) 22%, transparent) 46%,
     transparent 78%
   );
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -166,7 +165,20 @@
   right: 0;
   left: 0;
   aspect-ratio: 3 / 2;
-  --leak-opacity: 0.28;
+  --leak-opacity: 0.5;
+}
+
+.frameLeak[data-leak-variant="corner-tl"],
+.frameLeak[data-leak-variant="corner-br"] {
+  --leak-opacity: 0.6;
+}
+
+.frameLeak[data-leak-variant="streak"] {
+  --leak-opacity: 0.55;
+}
+
+.frameLeak[data-leak-variant="redbars"] {
+  --leak-opacity: 0.3;
 }
 
 .leakSpill {
@@ -176,8 +188,13 @@
   z-index: 5;
   width: 14%;
   height: 92%;
-  --leak-opacity: 0.2;
+  --leak-opacity: 0.14;
   transform: scaleX(-1);
+}
+
+.viewportLeakRight [data-leak-variant="edge"] img {
+  transform: scaleX(-1) scale(1.5);
+  transform-origin: right center;
 }
 
 /* Impreso en la banda de película, nunca sobre el recuadro del fotograma. */

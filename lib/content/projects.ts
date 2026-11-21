@@ -50,7 +50,7 @@ function projectImages(slug: string): Pick<Project, "cover" | "gallery"> {
   };
 }
 
-// TODO(Fer): revisar texto y completar el stack de los 4 proyectos (Fer enviará la lista).
+// TODO(Fer): revisar texto de los 4 proyectos.
 // Las capturas se detectan en build; si falta un archivo se muestra el placeholder.
 export const projects: readonly Project[] = [
   {
@@ -58,8 +58,7 @@ export const projects: readonly Project[] = [
     title: "Twilight Chat",
     year: null,
     role: { es: "Full Stack", en: "Full Stack" },
-    // TODO(Fer): completar stack.
-    stack: [],
+    stack: ["JavaScript", "Gemini AI", "Vercel Functions", "Vitest"],
     summary: {
       es: "Proyecto full stack individual: una plataforma para conversar con personajes de la saga Twilight.",
       en: "Individual full-stack project: a platform for chatting with characters from the Twilight saga.",
@@ -91,8 +90,16 @@ export const projects: readonly Project[] = [
     title: "Athenea",
     year: null,
     role: { es: "Full Stack", en: "Full Stack" },
-    // TODO(Fer): completar stack.
-    stack: ["AWS S3", "Firebase"],
+    stack: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "React Router",
+      "Firebase",
+      "AWS S3",
+      "Vercel Functions",
+    ],
     summary: {
       es: "E-commerce full stack individual con frontend para roles admin y customer, conectado a APIs, imágenes en AWS S3 y autenticación con Firebase.",
       en: "Individual full-stack e-commerce with a frontend for admin and customer roles, connected to APIs, images in AWS S3 and Firebase authentication.",
@@ -129,8 +136,16 @@ export const projects: readonly Project[] = [
       es: "Frontend, diseño, UX y conexión con backend (proyecto en equipo)",
       en: "Frontend, design, UX and backend integration (team project)",
     },
-    // TODO(Fer): completar stack.
-    stack: ["REST APIs"],
+    stack: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "React Router",
+      "Firebase",
+      "Recharts",
+      "Testing (Vitest)",
+    ],
     summary: {
       es: "Proyecto final del curso, en equipo de 4: billetera virtual con frontend de diseño, funcionalidades y conexión con el backend mediante endpoints.",
       en: "Final course project, built in a team of 4: a virtual wallet with frontend design, features and connection to the backend through endpoints.",
@@ -162,8 +177,16 @@ export const projects: readonly Project[] = [
     title: "MateCode",
     year: null,
     role: { es: "Full Stack", en: "Full Stack" },
-    // TODO(Fer): completar stack.
-    stack: [],
+    stack: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "React Router",
+      "Firebase",
+      "AWS SES",
+      "Vercel Functions",
+      "Testing (Vitest)",
+    ],
     summary: {
       es: "Organizador de tareas full stack con notificaciones, correos de recordatorio, estados de prioridad y autenticación.",
       en: "Full-stack task organizer with notifications, reminder emails, priority states and authentication.",

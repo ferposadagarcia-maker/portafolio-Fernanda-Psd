@@ -1,0 +1,139 @@
+.dust {
+  --dust-opacity: 0.62;
+  --tile-size: 78px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--dust-opacity);
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at var(--dot-a-x) var(--dot-a-y), var(--color-paper-dim) 0 0.7px, transparent 1.1px),
+    radial-gradient(circle at var(--dot-b-x) var(--dot-b-y), var(--color-paper) 0 0.5px, transparent 0.9px),
+    radial-gradient(circle at var(--dot-c-x) var(--dot-c-y), var(--color-paper-dim) 0 0.6px, transparent 1px);
+  background-size: var(--tile-size) var(--tile-size);
+  background-position: var(--dust-offset-x) var(--dust-offset-y);
+  mix-blend-mode: screen;
+}
+
+.dust[data-variant="0"] {
+  --dot-a-x: 14px;
+  --dot-a-y: 21px;
+  --dot-b-x: 56px;
+  --dot-b-y: 12px;
+  --dot-c-x: 38px;
+  --dot-c-y: 62px;
+  --dust-offset-x: 3px;
+  --dust-offset-y: 9px;
+  --scratch-left: 18%;
+  --scratch-top: 24%;
+  --scratch-width: 44%;
+  --scratch-rotation: -2deg;
+  --scratch2-left: 62%;
+  --scratch2-top: 72%;
+  --scratch2-width: 22%;
+  --scratch2-rotation: 3deg;
+}
+
+.dust[data-variant="1"] {
+  --dot-a-x: 68px;
+  --dot-a-y: 33px;
+  --dot-b-x: 27px;
+  --dot-b-y: 70px;
+  --dot-c-x: 9px;
+  --dot-c-y: 46px;
+  --dust-offset-x: -12px;
+  --dust-offset-y: 4px;
+  --tile-size: 92px;
+  --scratch-left: 54%;
+  --scratch-top: 16%;
+  --scratch-width: 31%;
+  --scratch-rotation: 4deg;
+  --scratch2-left: 12%;
+  --scratch2-top: 81%;
+  --scratch2-width: 38%;
+  --scratch2-rotation: -3deg;
+}
+
+.dust[data-variant="2"] {
+  --dot-a-x: 31px;
+  --dot-a-y: 8px;
+  --dot-b-x: 74px;
+  --dot-b-y: 58px;
+  --dot-c-x: 45px;
+  --dot-c-y: 39px;
+  --dust-offset-x: 16px;
+  --dust-offset-y: -7px;
+  --scratch-left: 8%;
+  --scratch-top: 63%;
+  --scratch-width: 57%;
+  --scratch-rotation: 1deg;
+  --scratch2-width: 0;
+}
+
+.dust[data-variant="3"] {
+  --dot-a-x: 52px;
+  --dot-a-y: 76px;
+  --dot-b-x: 19px;
+  --dot-b-y: 29px;
+  --dot-c-x: 70px;
+  --dot-c-y: 17px;
+  --dust-offset-x: -6px;
+  --dust-offset-y: 18px;
+  --tile-size: 64px;
+  --scratch-left: 36%;
+  --scratch-top: 38%;
+  --scratch-width: 49%;
+  --scratch-rotation: -5deg;
+  --scratch2-left: 24%;
+  --scratch2-top: 88%;
+  --scratch2-width: 26%;
+  --scratch2-rotation: 2deg;
+}
+
+.dust[data-variant="4"] {
+  --dot-a-x: 24px;
+  --dot-a-y: 54px;
+  --dot-b-x: 61px;
+  --dot-b-y: 26px;
+  --dot-c-x: 8px;
+  --dot-c-y: 15px;
+  --dust-offset-x: 10px;
+  --dust-offset-y: -14px;
+  --scratch-left: 67%;
+  --scratch-top: 51%;
+  --scratch-width: 28%;
+  --scratch-rotation: 2deg;
+  --scratch2-left: 5%;
+  --scratch2-top: 12%;
+  --scratch2-width: 33%;
+  --scratch2-rotation: -4deg;
+}
+
+.dust[data-faint="true"] {
+  --dust-opacity: 0.28;
+}
+
+.scratch {
+  position: absolute;
+  top: var(--scratch-top);
+  left: var(--scratch-left);
+  width: var(--scratch-width);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-paper-dim) 70%, transparent) 18% 72%,
+    transparent
+  );
+  opacity: 0.5;
+  transform: rotate(var(--scratch-rotation));
+  transform-origin: left center;
+}
+
+.scratch[data-scratch="1"] {
+  top: var(--scratch2-top);
+  left: var(--scratch2-left);
+  width: var(--scratch2-width);
+  opacity: 0.35;
+  transform: rotate(var(--scratch2-rotation));
+}

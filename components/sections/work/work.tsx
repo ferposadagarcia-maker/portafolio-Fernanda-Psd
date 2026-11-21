@@ -19,7 +19,7 @@ export function Work({ imagesAvailable }: WorkProps) {
     <section
       id="work"
       aria-labelledby="work-title"
-      className="scroll-mt-32 border-t border-[var(--border)] md:scroll-mt-24"
+      className="scroll-mt-32 overflow-x-clip border-t border-[var(--border)] md:scroll-mt-24"
     >
       <div className="container-custom py-14 md:py-20">
         <SectionHeading

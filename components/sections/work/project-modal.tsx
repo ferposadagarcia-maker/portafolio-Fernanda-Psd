@@ -76,13 +76,19 @@ export function ProjectModal({
   const stage = useCallback(() => {
     const root = sheetRef.current;
     const frame = root?.querySelector<HTMLElement>(`[data-project-frame="${project.slug}"]`);
+    const cell = frame?.closest<HTMLElement>("[data-frame-number]");
     return {
       root,
       frame,
+      cell,
       strip: frame?.closest<HTMLElement>("[data-strip-index]"),
       strips: Array.from(root?.querySelectorAll<HTMLElement>("[data-strip-index]") ?? []),
       cells: Array.from(root?.querySelectorAll<HTMLElement>("[data-frame-number]") ?? []),
-      lightbox: root?.querySelector<HTMLElement>("[data-lightbox]"),
+      group: frame?.closest<HTMLElement>("[data-frame-group]") ?? null,
+      glows: Array.from(root?.querySelectorAll<HTMLElement>("[data-safelight-glow]") ?? []),
+      perforations: Array.from(root?.querySelectorAll<HTMLElement>("[data-perforations]") ?? []),
+      filmPrints: Array.from(root?.querySelectorAll<HTMLElement>("[data-film-print]") ?? []),
+      number: cell?.querySelector<HTMLElement>("[data-frame-number-label]") ?? null,
     };
   }, [project.slug, sheetRef]);
 
@@ -126,6 +132,17 @@ export function ProjectModal({
         defaults: { ease: "power2.out" },
         onComplete: () => {
           openingRef.current = false;
+          const transient = [
+            image,
+            veil,
+            current.number,
+            current.group,
+            current.frame,
+            ...current.glows,
+            ...current.perforations,
+            ...current.filmPrints,
+          ].filter((element): element is HTMLElement => Boolean(element));
+          gsap.set(transient, { clearProps: "opacity,filter,transform" });
           onEntryComplete();
           if (pendingCloseRef.current) {
             pendingCloseRef.current = false;
@@ -137,49 +154,127 @@ export function ProjectModal({
 
       let revealAt = 0;
       if (shouldAdvance) {
-        const root = current.root!;
         const frame = current.frame!;
         const strip = current.strip!;
         const others = current.cells.filter((cell) => cell !== frame);
         const otherStrips = current.strips.filter((item) => item !== strip);
-        const offset = stripCenterOffset(root, strip, frame);
+        const offset = stripCenterOffset(strip, frame);
         const direction = Math.sign(offset) || 1;
         const centeredRect = offsetRect(frame.getBoundingClientRect(), offset);
 
-        timeline.to(others, { opacity: 0.35, duration: 0.25 }, 0);
-        if (current.lightbox) {
-          timeline.to(current.lightbox, { filter: "brightness(0.6)", duration: 0.25 }, 0);
+        if (others.length > 0) {
+          timeline.to(others, { opacity: 0.35, duration: 0.3 }, 0);
+        }
+        if (current.glows.length > 0) {
+          timeline.to(current.glows, { opacity: 0.45, duration: 0.3 }, 0);
+        }
+        if (current.perforations.length > 0) {
+          timeline.to(current.perforations, { opacity: 0.55, duration: 0.3 }, 0);
+        }
+        if (current.filmPrints.length > 0) {
+          timeline.to(current.filmPrints, { opacity: 0.4, duration: 0.3 }, 0);
+        }
+
+        /* Señal de avance: la base se estira y se desenfoque durante el recorrido. */
+        if (current.group) {
+          timeline.fromTo(
+            current.group,
+            { scaleX: 1.014, filter: "blur(1.2px)" },
+            {
+              scaleX: 1,
+              filter: "blur(0px)",
+              duration: 0.62,
+              ease: "power3.out",
+              clearProps: "transform,filter",
+            },
+            0.05
+          );
         }
 
         timeline
-          .to(strip, { x: offset + direction * 6, duration: 0.45, ease: "power3.out" }, 0.05)
-          .to(strip, { x: offset, duration: 0.1, ease: "power1.out" }, 0.5)
-          .to(otherStrips, { x: -direction * 24, duration: 0.55, ease: "power3.inOut" }, 0.05);
+          .to(strip, { x: offset + direction * 8, duration: 0.46, ease: "power3.out" }, 0.06)
+          .to(strip, { x: offset, duration: 0.12, ease: "power1.out" }, 0.52);
+        if (otherStrips.length > 0) {
+          timeline.to(otherStrips, { x: -direction * 24, duration: 0.62, ease: "power3.inOut" }, 0.06);
+        }
+
+        /* Asentamiento: pulso breve en el fotograma y énfasis en su número. */
+        if (current.number) {
+          timeline.fromTo(
+            current.number,
+            { scale: 1, filter: "brightness(1)" },
+            {
+              scale: 1.22,
+              filter: "brightness(1.7)",
+              duration: 0.18,
+              yoyo: true,
+              repeat: 1,
+              ease: "power2.inOut",
+              transformOrigin: "center center",
+              clearProps: "transform,filter",
+            },
+            0.62
+          );
+        }
+        if (frame) {
+          timeline.fromTo(
+            frame,
+            { scale: 1 },
+            {
+              scale: 1.05,
+              duration: 0.14,
+              yoyo: true,
+              repeat: 1,
+              ease: "power2.out",
+              clearProps: "transform",
+            },
+            0.64
+          );
+        }
 
         gsap.set(dialog, { opacity: 0 });
         gsap.set(panel, { clipPath: clipFromRect(centeredRect), opacity: 0 });
         timeline
-          .to(dialog, { opacity: 1, duration: 0.12 }, 0.55)
-          .to(panel, { opacity: 1, duration: 0.01 }, 0.55)
-          .to(panel, { clipPath: FULL_CLIP, duration: 0.6, ease: "power3.inOut" }, 0.6);
+          .to(dialog, { opacity: 1, duration: 0.14 }, 0.72)
+          .to(panel, { opacity: 1, duration: 0.01 }, 0.72)
+          .to(panel, { clipPath: FULL_CLIP, duration: 0.72, ease: "power3.inOut" }, 0.74);
 
         if (veil) {
           gsap.set(veil, { xPercent: -110, opacity: 0 });
           timeline
-            .to(veil, { xPercent: 110, duration: 0.7, ease: "power2.inOut" }, 0.62)
-            .to(veil, { opacity: 0.85, duration: 0.16 }, 0.72)
-            .to(veil, { opacity: 0, duration: 0.16 }, 1.18);
+            .to(veil, { xPercent: 110, duration: 0.8, ease: "power2.inOut" }, 0.8)
+            .to(veil, { opacity: 0.85, duration: 0.2 }, 0.92)
+            .to(veil, { opacity: 0, duration: 0.2 }, 1.42);
         }
-        revealAt = 0.82;
+
+        if (current.glows.length > 0) {
+          timeline.to(current.glows, { opacity: 1, duration: 0.5 }, 1);
+        }
+        if (current.perforations.length > 0) {
+          timeline.to(current.perforations, { opacity: 1, duration: 0.4 }, 1);
+        }
+        if (current.filmPrints.length > 0) {
+          timeline.to(current.filmPrints, { opacity: 1, duration: 0.4 }, 1);
+        }
+        revealAt = 1.08;
       } else {
         gsap.set(dialog, { opacity: 1 });
         gsap.set(panel, { clipPath: FULL_CLIP, opacity: 1 });
         if (veil) {
           gsap.set(veil, { opacity: 0, xPercent: -110 });
         }
+        const restored = [
+          ...current.glows,
+          ...current.perforations,
+          ...current.filmPrints,
+          current.number,
+          current.group,
+          current.frame,
+        ].filter((element): element is HTMLElement => Boolean(element));
+        gsap.set(restored, { clearProps: "opacity,filter,transform" });
       }
 
-      const revealDuration = shouldAdvance ? 0.9 : 0.4;
+      const revealDuration = shouldAdvance ? 1.1 : 0.4;
       if (image) {
         timeline.fromTo(
           image,
@@ -193,7 +288,7 @@ export function ProjectModal({
           texts,
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, clearProps: "opacity,transform" },
-          revealAt + (shouldAdvance ? 0.35 : 0.1)
+          revealAt + (shouldAdvance ? 0.4 : 0.1)
         );
       }
 
@@ -246,26 +341,44 @@ export function ProjectModal({
     const timeline = gsap.timeline({
       onComplete: () => {
         closeTimelineRef.current = null;
+        const restored = [
+          current.number,
+          current.group,
+          current.frame,
+          ...current.glows,
+          ...current.perforations,
+          ...current.filmPrints,
+        ].filter((element): element is HTMLElement => Boolean(element));
+        gsap.set(restored, { clearProps: "opacity,filter,transform" });
         onClose();
       },
     });
     closeTimelineRef.current = timeline;
     timeline
-      .to(contentRef.current, { opacity: 0, y: 8, duration: 0.16, ease: "power1.in" }, 0)
-      .to(panel, { clipPath: clipFromRect(targetRect), duration: 0.5, ease: "power3.inOut" }, 0)
-      .to(dialog, { opacity: 0, duration: 0.2 }, 0.55);
+      .to(contentRef.current, { opacity: 0, y: 8, duration: 0.18, ease: "power1.in" }, 0)
+      .to(panel, { clipPath: clipFromRect(targetRect), duration: 0.65, ease: "power3.inOut" }, 0)
+      .to(dialog, { opacity: 0, duration: 0.22 }, 0.78);
     if (others.length > 0) {
-      timeline.to(others, { opacity: 1, duration: 0.3 }, 0.5);
+      timeline.to(others, { opacity: 1, duration: 0.35 }, 0.55);
     }
-    if (current.lightbox) {
+    if (current.glows.length > 0) {
+      timeline.to(current.glows, { opacity: 1, duration: 0.4, clearProps: "opacity" }, 0.55);
+    }
+    if (current.perforations.length > 0) {
+      timeline.to(current.perforations, { opacity: 1, duration: 0.4, clearProps: "opacity" }, 0.55);
+    }
+    if (current.filmPrints.length > 0) {
+      timeline.to(current.filmPrints, { opacity: 1, duration: 0.4, clearProps: "opacity" }, 0.55);
+    }
+    if (current.number) {
       timeline.to(
-        current.lightbox,
-        { filter: "brightness(1)", duration: 0.3, clearProps: "filter" },
-        0.5
+        current.number,
+        { scale: 1, filter: "brightness(1)", duration: 0.3, clearProps: "transform,filter" },
+        0.55
       );
     }
     if (current.strips.length > 0) {
-      timeline.to(current.strips, { x: 0, duration: 0.5, ease: "power3.inOut" }, 0.5);
+      timeline.to(current.strips, { x: 0, duration: 0.45, ease: "power3.inOut" }, 0.55);
     }
   }, [onClose, originRect, prefersReducedMotion, stage]);
 
@@ -285,22 +398,22 @@ export function ProjectModal({
 
   useEffect(
     () => () => {
-      const dialog = dialogRef.current;
-      const panel = panelRef.current;
-      const content = contentRef.current;
-      const veil = veilRef.current;
-      for (const element of [dialog, panel, content, veil]) {
-        if (element) {
-          gsap.killTweensOf(element);
-        }
-      }
       const current = stage();
-      for (const element of [...current.strips, ...current.cells]) {
-        gsap.killTweensOf(element);
-      }
-      if (current.lightbox) {
-        gsap.killTweensOf(current.lightbox);
-      }
+      const targets = [
+        dialogRef.current,
+        panelRef.current,
+        contentRef.current,
+        veilRef.current,
+        current.number,
+        current.group,
+        current.frame,
+        ...current.strips,
+        ...current.cells,
+        ...current.glows,
+        ...current.perforations,
+        ...current.filmPrints,
+      ].filter((element): element is HTMLElement => Boolean(element));
+      gsap.killTweensOf(targets);
     },
     [stage]
   );

@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LightLeak, type LightLeakDirection } from "@/components/shared/light-leak";
 import type { Project } from "@/lib/content/projects";
 import { gsap } from "@/lib/gsap";
+import { FilmDust } from "./film-dust";
 import { PencilMark } from "./pencil-mark";
 import styles from "./work.module.css";
 
@@ -31,7 +32,6 @@ export type ContactFrameData =
       readonly kind: "discard";
       readonly number: number;
       readonly variant: number;
-      readonly crossed?: boolean;
       readonly blueMark?: boolean;
       readonly filmPrintSide?: "top" | "bottom";
       readonly leak?: LightLeakDirection;
@@ -56,21 +56,7 @@ interface ContactFrameProps {
 const TONE_CLASSES = [styles.tone0, styles.tone1, styles.tone2];
 const COVER_SIZES = "(min-width: 1024px) 15vw, (min-width: 640px) 10vw, 45vw";
 const LEAK_IDLE_OPACITY = 0.28;
-
-function CrossMark() {
-  return (
-    <svg
-      className={styles.crossMark}
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M14 16C34 35 62 65 86 85" />
-      <path d="M85 14C64 36 35 64 15 86" />
-    </svg>
-  );
-}
+const DUST_FRAMES = [3, 6, 9, 12, 13] as const;
 
 export function ContactFrame({
   frame,
@@ -146,7 +132,12 @@ export function ContactFrame({
       onPointerLeave={hoverEnabled ? () => animateLeak(false) : undefined}
     >
       {frame.filmPrintSide ? (
-        <span className={styles.filmPrint} data-side={frame.filmPrintSide} aria-hidden="true">
+        <span
+          className={styles.filmPrint}
+          data-film-print
+          data-side={frame.filmPrintSide}
+          aria-hidden="true"
+        >
           {filmPrint}
         </span>
       ) : null}
@@ -213,7 +204,9 @@ export function ContactFrame({
         <div className={styles.decorFrame} aria-hidden="true" style={grainStyle}>
           <span className={`${styles.discardTone} ${TONE_CLASSES[discardVariant % TONE_CLASSES.length]}`} />
           <span className={styles.grain} />
-          {frame.crossed ? <CrossMark /> : null}
+          {(DUST_FRAMES as readonly number[]).includes(frame.number) ? (
+            <FilmDust variant={frame.number % 5} />
+          ) : null}
           {frame.blueMark ? <PencilMark tone="blue" className={styles.blueMark} /> : null}
         </div>
       ) : null}
@@ -221,7 +214,7 @@ export function ContactFrame({
       {frame.leak ? <LightLeak direction={frame.leak} className={styles.frameLeak} /> : null}
       {frame.spill ? <LightLeak direction="left" className={styles.leakSpill} /> : null}
 
-      <span className={styles.frameNumber} aria-hidden="true">
+      <span className={styles.frameNumber} data-frame-number-label aria-hidden="true">
         {frameNumber}
       </span>
     </div>

@@ -121,16 +121,26 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Stacks finales y «Qué hice» actualizado en ES/EN; documentación actualizada
 **Hecho cuando:** la hoja se lee como película 35 mm, las capturas no se recortan y el modal revela cada proyecto sin regresiones de foco, teclado o URL.
 
-### Fase 3d — Caja de luz y avance de película (hecha)
-- [x] Caja de luz cálida detrás de las tres tiras, con bordes difusos, viñeta y parpadeo de tubo al entrar con ScrollTrigger; título y descripción fuera del panel
-- [x] Perforaciones que dejan ver la luz; marcas rojas, X y círculo azul legibles sobre la película; lupa intacta
-- [x] Cinco fotogramas por tira (01A–15A) con corte recto a la derecha; proyectos en 02, 05, 08 y 14; móvil sin rotura
+### Fase 3d — Cinco fotogramas, fugas y avance de película (hecha)
+- [x] Tres tiras continuas sobre el fondo oscuro del cuarto; título y descripción fuera del panel
+- [x] Perforaciones iluminadas, marcas rojas y círculo azul legibles sobre la película; lupa intacta
+- [x] Cinco fotogramas por tira (01A–15A); proyectos en 02, 05, 08 y 14; móvil sin rotura
 - [x] Única marca «MOO FILM 400» en mono ámbar, dos veces por tira en posiciones intercaladas; números `▸ NN A` conservados
 - [x] Componente `LightLeak` reutilizable con variantes `left`, `right`, `bottom-streak` y `top-corner`; fugas fijas en 04A, 07A, 11A y 15A, con derrame de 04A sobre 05A y fuga de borde con puntero fino
-- [x] Transición del modal en una sola timeline: avance de la tira hasta centrar el fotograma, exposición con barrido iridiscente, revelado y stagger del texto; cierre inverso y Escape diferido
+- [x] Transición del modal en una sola timeline: avance de la tira, exposición con barrido iridiscente, revelado y stagger del texto; cierre inverso y Escape diferido
 - [x] Cambio de proyecto y de miniatura sin repetir avance; recentrado silencioso de las tiras bajo el modal; carga directa con revelado corto; `prefers-reduced-motion` sin animación
 - [x] Documentación actualizada; sin dependencias nuevas ni WebGL
-**Hecho cuando:** la caja de luz se enciende al llegar, la película tiene cinco fotogramas por tira, las fugas iridiscentes funcionan y el modal avanza, expone y revela sin regresiones de URL, foco ni teclado.
+**Hecho cuando:** la película tiene cinco fotogramas por tira, las fugas iridiscentes funcionan y el modal avanza, expone y revela sin regresiones de URL, foco ni teclado.
+
+### Fase 3e — Cuarto oscuro, película a sangre y avance legible (hecha)
+- [x] Se retira el panel beige y el parpadeo: las tiras quedan sobre el fondo rojo del cuarto, con un resplandor difuso de luz de seguridad
+- [x] Perforaciones con contraste luminoso medido sobre la base negra; sin caja recta ni viñeta cálida
+- [x] Se retiran las marcas de rechazo; `FilmDust` aporta polvo y rayones estáticos en 03A, 06A, 09A, 12A y 13A
+- [x] Tiras a sangre con fotogramas fantasma a ambos lados (4 por lado, desfases `0`, `+0,35` y `−0,2` de fotograma) y fugas de borde ancladas al grupo central; sin scroll horizontal
+- [x] «MOO FILM 400» impreso en las bandas de película, fuera de los recuadros y de los números
+- [x] Modal de apertura ~2,4 s: recorrido, señal de `scaleX` y blur, parallax, asentamiento con pulso y número destacado; cierre ~1,0 s
+- [x] Cambio de proyecto, carga directa, foco, URL y `prefers-reduced-motion` sin regresiones; documentación actualizada
+**Hecho cuando:** la hoja se lee como película revelada en cuarto oscuro, el avance del modal se entiende sin texto nuevo y todo sigue funcionando con teclado, URL y movimiento reducido.
 
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
@@ -209,4 +219,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 3 | Hoja de contactos con marcas de lápiz, lupa y páginas de caso ES/EN | feat: contact sheet projects section and case pages |
 | Fase 3b | Negativo ampliado en modal con URL, foco atrapado y galería; escala reducida y links reales | feat: expanded negative project modal and tighter scale |
 | Fase 3c | Película 35 mm, capturas completas, galería con portada, revelado GSAP y marcas de lápiz | feat: 35mm contact sheet, full captures and reveal transition |
-| Fase 3d | Caja de luz cálida, cinco fotogramas por tira, fugas iridiscentes y avance de película en el modal | feat: lightbox contact sheet and film advance transition |
+| Fase 3d | Cinco fotogramas por tira, fugas iridiscentes y avance de película en el modal | feat: five-frame contact sheet and film advance transition |
+| Fase 3e | Cuarto oscuro sin caja beige, película a sangre con fantasmas y avance de modal más legible | feat: dark safelight contact sheet and clearer film advance |

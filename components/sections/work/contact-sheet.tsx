@@ -25,6 +25,7 @@ import {
 import { gsap, useGSAP } from "@/lib/gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ContactFrame, type ContactFrameData } from "./contact-frame";
+import { FilmDust } from "./film-dust";
 import { stripCenterOffset } from "./film-geometry";
 import { workContent } from "@/lib/content/work";
 import { ProjectModal } from "./project-modal";
@@ -47,11 +48,19 @@ const FILM_PRINT_FRAMES: Readonly<Record<number, "top" | "bottom">> = {
   2: "top",
   4: "bottom",
   6: "top",
-  9: "top",
+  9: "bottom",
   12: "bottom",
   15: "top",
 };
-const CROSSED_FRAMES = [3, 9, 12] as const;
+/* 2560 px: recorrido máximo ~523 px y paso ~261 px → ceil(523/261)+1 = 3;
+   se añade uno más por el desfase de 0,35 fotograma entre tiras. */
+const GHOST_FRAMES_PER_SIDE = 4;
+const GHOST_INDICES = Array.from({ length: GHOST_FRAMES_PER_SIDE }, (_, index) => index);
+const STRIP_SHIFTS: readonly string[] = [
+  "0px",
+  "calc(var(--frame-w) * 0.35)",
+  "calc(var(--frame-w) * -0.2)",
+];
 const BLUE_MARK_FRAMES = [10] as const;
 const SPILL_FRAMES = [4] as const;
 const PROJECT_PARAM = "proyecto";
@@ -94,7 +103,6 @@ const frames: readonly ContactFrameData[] = Array.from(
       kind: "discard",
       number,
       variant: number % 3,
-      crossed: (CROSSED_FRAMES as readonly number[]).includes(number),
       blueMark: (BLUE_MARK_FRAMES as readonly number[]).includes(number),
       filmPrintSide,
       leak,
@@ -177,23 +185,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
       }
 
       const paths = gsap.utils.toArray<SVGPathElement>(`.${styles.pencilPath}`, root);
-      const lightbox = root.querySelector<HTMLElement>("[data-lightbox]");
       gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
-      if (lightbox) {
-        gsap.set(lightbox, { opacity: 0 });
-      }
-
-      const flicker = lightbox
-        ? gsap
-            .timeline({ paused: true })
-            .to(lightbox, { opacity: 1, duration: 0.08 })
-            .to(lightbox, { opacity: 0.22, duration: 0.07 })
-            .to(lightbox, { opacity: 1, duration: 0.08 })
-            .to(lightbox, { opacity: 0.4, duration: 0.07 })
-            .to(lightbox, { opacity: 1, duration: 0.08 })
-            .to(lightbox, { opacity: 0.65, duration: 0.06 })
-            .to(lightbox, { opacity: 1, duration: 0.16 })
-        : null;
 
       const trigger = ScrollTrigger.create({
         trigger: root,
@@ -206,16 +198,12 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
             stagger: 0.07,
             ease: "power2.out",
           });
-          flicker?.play(0);
         },
       });
 
       return () => {
         trigger.kill();
-        flicker?.kill();
-        if (lightbox) {
-          gsap.killTweensOf(lightbox);
-        }
+        gsap.killTweensOf(paths);
       };
     },
     { scope: rootRef, dependencies: [layout, prefersReducedMotion] }
@@ -361,7 +349,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   useEffect(() => {
     const previous = previousSlugRef.current;
     previousSlugRef.current = activeSlug;
-    if (!previous || !activeSlug || previous === activeSlug) {
+    if (prefersReducedMotion || !previous || !activeSlug || previous === activeSlug) {
       return;
     }
 
@@ -374,8 +362,8 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
 
     const strips = Array.from(root.querySelectorAll<HTMLElement>("[data-strip-index]"));
     gsap.set(strips, { x: 0 });
-    gsap.set(strip, { x: stripCenterOffset(root, strip, frame) });
-  }, [activeSlug]);
+    gsap.set(strip, { x: stripCenterOffset(strip, frame) });
+  }, [activeSlug, prefersReducedMotion]);
 
   const openProject = useCallback((project: Project, frame: HTMLAnchorElement) => {
     if (busyRef.current) {
@@ -473,7 +461,8 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
       return;
     }
     const strip = event.currentTarget;
-    const rect = strip.getBoundingClientRect();
+    const group = strip.querySelector<HTMLElement>("[data-frame-group]");
+    const rect = (group ?? strip).getBoundingClientRect();
     const threshold = Math.min(LEAK_EDGE, rect.width * 0.12);
     const left = gsap.utils.clamp(0, 1, 1 - (event.clientX - rect.left) / threshold);
     const right = gsap.utils.clamp(0, 1, 1 - (rect.right - event.clientX) / threshold);
@@ -498,8 +487,6 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
 
   return (
     <div ref={rootRef} className={styles.sheet}>
-      <span className={styles.lightbox} data-lightbox aria-hidden="true" />
-
       <p className="sr-only">{content.summaryLabel}</p>
       <ul className="sr-only">
         {projects.map((project) => (
@@ -509,47 +496,82 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
 
       <div className={styles.strips} data-layout={layout}>
         {strips.map((strip, index) => (
-          <div
-            key={`${layout}-${index}`}
-            className={styles.strip}
-            data-strip-index={index}
-            onPointerMove={handleStripPointerMove}
-            onPointerLeave={handleStripPointerLeave}
-          >
-            <span
-              className={`${styles.edgeLeak} ${styles.edgeLeakLeft}`}
-              data-edge-leak="left"
-              aria-hidden="true"
+          <div key={`${layout}-${index}`} className={styles.stripRow}>
+            <span className={styles.safelightGlow} data-safelight-glow aria-hidden="true" />
+            <div
+              className={styles.strip}
+              data-strip-index={index}
+              onPointerMove={handleStripPointerMove}
+              onPointerLeave={handleStripPointerLeave}
             >
-              <LightLeak direction="left" style={LEAK_FULL_OPACITY} />
-            </span>
-            <span
-              className={`${styles.edgeLeak} ${styles.edgeLeakRight}`}
-              data-edge-leak="right"
-              aria-hidden="true"
-            >
-              <LightLeak direction="right" style={LEAK_FULL_OPACITY} />
-            </span>
-            <span className={styles.cutEdge} aria-hidden="true" />
-            {strip.map((frame) => (
-              <ContactFrame
-                key={frame.number}
-                frame={frame}
-                introText={content.introFrame}
-                filmPrint={content.filmPrint}
-                frameNumberPrefix={content.frameNumberPrefix}
-                viewCasePrefix={content.viewCasePrefix}
-                viewCaseHint={content.viewCaseHint}
-                finePointer={finePointer}
-                coverAvailable={
-                  frame.kind === "project" ? (imagesAvailable[frame.project.slug]?.cover ?? false) : false
-                }
-                onProjectOpen={openProject}
-                onProjectEnter={handleProjectEnter}
-                onProjectMove={handleProjectMove}
-                onProjectLeave={handleProjectLeave}
+              <span
+                className={`${styles.perforations} ${styles.perforationsTop}`}
+                data-perforations
+                aria-hidden="true"
               />
-            ))}
+              <span
+                className={`${styles.perforations} ${styles.perforationsBottom}`}
+                data-perforations
+                aria-hidden="true"
+              />
+              <div
+                className={styles.film}
+                data-film
+                style={{ "--strip-shift": STRIP_SHIFTS[index] } as CSSProperties}
+              >
+                {layout !== "mobile"
+                  ? GHOST_INDICES.map((ghost) => (
+                      <span key={`left-${ghost}`} className={styles.ghostFrame} aria-hidden="true">
+                        <FilmDust variant={(index * 5 + ghost) % 5} faint />
+                      </span>
+                    ))
+                  : null}
+                <div className={styles.frameGroup} data-frame-group>
+                  <span
+                    className={`${styles.edgeLeak} ${styles.edgeLeakLeft}`}
+                    data-edge-leak="left"
+                    aria-hidden="true"
+                  >
+                    <LightLeak direction="left" style={LEAK_FULL_OPACITY} />
+                  </span>
+                  <span
+                    className={`${styles.edgeLeak} ${styles.edgeLeakRight}`}
+                    data-edge-leak="right"
+                    aria-hidden="true"
+                  >
+                    <LightLeak direction="right" style={LEAK_FULL_OPACITY} />
+                  </span>
+                  {strip.map((frame) => (
+                    <ContactFrame
+                      key={frame.number}
+                      frame={frame}
+                      introText={content.introFrame}
+                      filmPrint={content.filmPrint}
+                      frameNumberPrefix={content.frameNumberPrefix}
+                      viewCasePrefix={content.viewCasePrefix}
+                      viewCaseHint={content.viewCaseHint}
+                      finePointer={finePointer}
+                      coverAvailable={
+                        frame.kind === "project"
+                          ? (imagesAvailable[frame.project.slug]?.cover ?? false)
+                          : false
+                      }
+                      onProjectOpen={openProject}
+                      onProjectEnter={handleProjectEnter}
+                      onProjectMove={handleProjectMove}
+                      onProjectLeave={handleProjectLeave}
+                    />
+                  ))}
+                </div>
+                {layout !== "mobile"
+                  ? GHOST_INDICES.map((ghost) => (
+                      <span key={`right-${ghost}`} className={styles.ghostFrame} aria-hidden="true">
+                        <FilmDust variant={(index * 5 + ghost + 2) % 5} faint />
+                      </span>
+                    ))
+                  : null}
+              </div>
+            </div>
           </div>
         ))}
       </div>

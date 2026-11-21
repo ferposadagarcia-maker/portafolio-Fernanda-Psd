@@ -1,14 +1,13 @@
 import { gsap } from "@/lib/gsap";
 
-/** Desplazamiento máximo de una tira para centrar un fotograma sin salir del panel. */
-export function stripCenterOffset(root: HTMLElement, strip: HTMLElement, frame: HTMLElement): number {
-  const sheetRect = root.getBoundingClientRect();
+/** Desplazamiento de una tira para centrar un fotograma sin dejar hueco a ningún lado. */
+export function stripCenterOffset(strip: HTMLElement, frame: HTMLElement): number {
   const stripRect = strip.getBoundingClientRect();
   const frameRect = frame.getBoundingClientRect();
   const desired = window.innerWidth / 2 - (frameRect.left + frameRect.width / 2);
-  const min = sheetRect.left - stripRect.right + 64;
-  const max = sheetRect.right - stripRect.left - 64;
-  return gsap.utils.clamp(min, max, desired);
+  const filmWidth = strip.querySelector<HTMLElement>("[data-film]")?.getBoundingClientRect().width;
+  const limit = Math.max(0, ((filmWidth ?? stripRect.width) - window.innerWidth) / 2);
+  return gsap.utils.clamp(-limit, limit, desired);
 }
 
 export function offsetRect(rect: DOMRect, dx: number): DOMRect {

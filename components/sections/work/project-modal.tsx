@@ -174,7 +174,10 @@ export function ProjectModal({
           scale: 1,
           clearProps: "top,left,width,height,willChange",
         });
-        const transient = [backdrop, sheetDim, panel, flash, sweep, current.frame, current.glow].filter(
+        /* El CSS parte de opacity: 0; si se limpiara la opacidad, el modal
+           volvería a ser invisible justo al terminar la apertura. */
+        gsap.set([backdrop, sheetDim, panel], { opacity: 1, clearProps: "transform,willChange" });
+        const transient = [flash, sweep, current.frame, current.glow].filter(
           (element): element is HTMLElement => Boolean(element)
         );
         gsap.set(transient, { clearProps: "opacity,transform,willChange" });

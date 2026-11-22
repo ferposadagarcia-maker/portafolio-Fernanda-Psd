@@ -90,6 +90,7 @@ export function ProjectDetail({
               alt={`${project.title} — ${selected.label}`}
               fill
               sizes={GALLERY_SIZES}
+              loading="eager"
               className={styles.galleryImage}
               data-reveal-image
             />

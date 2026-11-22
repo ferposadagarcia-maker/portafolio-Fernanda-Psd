@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
 import Image from "next/image";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -283,6 +291,14 @@ export function ProjectModal({
       requestAnimationFrame(() => requestAnimationFrame(start));
       return () => {
         cancelled = true;
+        /* Strict Mode ejecuta setup→cleanup→setup: si la apertura no llegó a
+           terminar, el siguiente setup debe volver a tratarla como la primera. */
+        if (!enteredRef.current) {
+          openedRef.current = false;
+          lastSlugRef.current = null;
+          openingRef.current = false;
+          readyRef.current = false;
+        }
       };
     },
     {
@@ -424,6 +440,31 @@ export function ProjectModal({
 
   requestCloseRef.current = requestClose;
 
+  const pressRef = useRef<{ x: number; y: number; backdrop: boolean } | null>(null);
+
+  const isBackdrop = (target: EventTarget | null) =>
+    target === dialogRef.current ||
+    target === backdropRef.current ||
+    target === sheetDimRef.current ||
+    target === panelRef.current;
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    pressRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      backdrop: isBackdrop(event.target),
+    };
+  };
+
+  const handleOverlayClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const press = pressRef.current;
+    pressRef.current = null;
+    if (!press?.backdrop || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) {
+      return;
+    }
+    requestClose();
+  };
+
   const revealCapture = contextSafe(() => {
     if (prefersReducedMotion) {
       return;
@@ -440,6 +481,14 @@ export function ProjectModal({
     const flight = flightRef.current;
     return () => {
       closeTimelineRef.current?.kill();
+      closeTimelineRef.current = null;
+      closingRef.current = false;
+      enteredRef.current = false;
+      lastSlugRef.current = null;
+      openedRef.current = false;
+      openingRef.current = false;
+      pendingCloseRef.current = false;
+      readyRef.current = false;
       if (flight) {
         gsap.killTweensOf(flight);
       }
@@ -509,16 +558,13 @@ export function ProjectModal({
       aria-modal="true"
       aria-labelledby={TITLE_ID}
       aria-hidden={!open}
-      onClick={requestClose}
+      onPointerDown={handlePointerDown}
+      onClick={handleOverlayClick}
     >
       <span ref={sheetDimRef} className={styles.sheetDim} aria-hidden="true" />
       <span ref={backdropRef} className={styles.backdrop} aria-hidden="true" />
-      <div ref={panelRef} className={styles.panel} data-lenis-prevent onClick={requestClose}>
-        <div
-          ref={contentRef}
-          className={styles.content}
-          onClick={(event) => event.stopPropagation()}
-        >
+      <div ref={panelRef} className={styles.panel} data-lenis-prevent>
+        <div ref={contentRef} className={styles.content}>
           <div className={styles.topBar}>
             <span className={styles.code}>{getProjectFrameNumber(project.slug)}</span>
             <button ref={closeRef} type="button" className={styles.closeButton} onClick={requestClose}>

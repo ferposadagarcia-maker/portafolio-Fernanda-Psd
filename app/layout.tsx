@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
@@ -51,12 +52,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased font-mono">
-        {/* Raw inline script at the top of <body>: it runs before hydration so
-            returning visitors never paint the entry overlay. */}
-        <script
-          id="entry-bootstrap"
-          dangerouslySetInnerHTML={{ __html: entryBootstrap }}
-        />
+        {/* Inline bootstrap: Next lo inyecta antes de la hidratación, así que
+            los visitantes recurrentes nunca pintan la entrada. */}
+        <Script id="entry-bootstrap" strategy="beforeInteractive">
+          {entryBootstrap}
+        </Script>
         <MotionProvider>
           <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </MotionProvider>

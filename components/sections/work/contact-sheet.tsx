@@ -195,12 +195,12 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
   const directLoadRef = useRef(false);
   const originSlugRef = useRef<string | null>(null);
   const busyRef = useRef(false);
+  const openTokenRef = useRef(0);
   const coverPromisesRef = useRef(new Map<string, Promise<void>>());
   const projectPromisesRef = useRef(new Map<string, Promise<void>>());
   const edgeQuickRef = useRef(new Map<HTMLElement, QuickSetter>());
 
   const activeProject = activeSlug ? getProject(activeSlug) : undefined;
-  const modalProject = activeProject ?? projects[0];
 
   useGSAP(
     () => {
@@ -326,6 +326,8 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
       if (slug) {
         originSlugRef.current = slug;
       }
+      openTokenRef.current += 1;
+      busyRef.current = false;
       directLoadRef.current = false;
       pushedRef.current = false;
       setOriginRect(null);
@@ -448,6 +450,7 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
         return;
       }
       busyRef.current = true;
+      const token = ++openTokenRef.current;
       const rect = frame.getBoundingClientRect();
 
       /* La primera señal se pinta antes de cualquier setState: sin esperar al modal. */
@@ -472,6 +475,9 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
         preloadCover(project),
         new Promise<void>((resolve) => window.setTimeout(resolve, 150)),
       ]).then(() => {
+        if (token !== openTokenRef.current) {
+          return;
+        }
         setOriginRect(frame.getBoundingClientRect());
         setActiveSlug(project.slug);
       });
@@ -483,12 +489,16 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
     if (!getProject(slug)) {
       return;
     }
+    openTokenRef.current += 1;
+    busyRef.current = false;
     originSlugRef.current = slug;
     window.history.replaceState(null, "", projectUrl(slug));
     setActiveSlug(slug);
   }, []);
 
   const closeProject = useCallback(() => {
+    openTokenRef.current += 1;
+    busyRef.current = false;
     if (directLoadRef.current) {
       directLoadRef.current = false;
       pushedRef.current = false;
@@ -749,12 +759,12 @@ export function ContactSheet({ imagesAvailable }: ContactSheetProps) {
         </div>
       ) : null}
 
-      {typeof document !== "undefined"
+      {activeProject
         ? createPortal(
             <ProjectModal
-              open={activeProject !== undefined}
-              project={modalProject}
-              availability={imagesAvailable[modalProject.slug] ?? { cover: false, gallery: [] }}
+              open
+              project={activeProject}
+              availability={imagesAvailable[activeProject.slug] ?? { cover: false, gallery: [] }}
               originRect={originRect}
               sheetRef={rootRef}
               openedFromFrame={originRect !== null}

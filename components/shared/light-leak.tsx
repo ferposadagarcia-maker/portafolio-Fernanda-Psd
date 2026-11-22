@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import styles from "./light-leak.module.css";
 
 export type LightLeakVariant =
@@ -39,11 +38,12 @@ export function LightLeak({ variant, className = "", style, eager = false }: Lig
       data-leak-variant={variant}
       aria-hidden="true"
     >
-      <Image
+      {/* Textura decorativa: no necesita el pipeline de next/image. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- textura decorativa con alfa */}
+      <img
         src={TEXTURES[variant]}
         alt=""
-        fill
-        sizes="100vw"
+        aria-hidden="true"
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         className={styles.texture}

@@ -52,3 +52,6 @@ next-env.d.ts
 # local env files
 .env*.local
 node_modules
+
+# Claude Code local
+.claude/

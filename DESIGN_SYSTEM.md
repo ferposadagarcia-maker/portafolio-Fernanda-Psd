@@ -99,6 +99,6 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 - Texto pequeño siempre en `paper` o `paper-dim`. `safelight` solo en rellenos, bordes y texto de 24 px o más. Botón primario: fondo `safelight`, texto `paper`.
 - `:focus-visible` con anillo rojo; el foco programático (`[tabindex="-1"]`) no muestra anillo.
 - Todo texto visible vive en `lib/content/` con versiones ES y EN.
-- Sin WebGL, Three/R3F, Pixi ni Motion en código nuevo. Solo GSAP para animar.
+- Sin Three/R3F ni Pixi. GSAP para animar; Motion y WebGL ligero solo se contemplan para el revelado líquido del entry, con carga diferida.
 - `prefers-reduced-motion`: sin animación y con el contenido siempre completo.
 - La ruta `/style` es una revisión temporal; se borra en la Fase 6.

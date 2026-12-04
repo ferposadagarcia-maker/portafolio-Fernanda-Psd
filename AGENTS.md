@@ -14,7 +14,7 @@ Proyecto: portafolio personal de Fer, concepto "Cuarto oscuro" (revelado de foto
 ## Stack permitido
 
 Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react), Lenis (opcional), Lucide.
-**Prohibido:** Three.js, R3F, PixiJS y cualquier WebGL. Motion/Framer Motion: existe de forma temporal en el código heredado; está prohibido usarlo en código nuevo. Se elimina cuando ya no quede ningún import.
+**Prohibido:** Three.js, R3F y PixiJS. WebGL solo para el revelado líquido del entry (Capa 2 del plan), si se elige esa técnica, con carga diferida. Motion se conserva: puede usarse en el revelado líquido del entry; para lo demás, GSAP.
 
 ## Convenciones
 
@@ -27,7 +27,7 @@ Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react), 
 
 - Solo GSAP. Limpia timelines y listeners al desmontar.
 - Respeta `prefers-reduced-motion` en todo: sin animación, el contenido debe verse completo.
-- Nada de canvas ni WebGL pesado.
+- Nada de canvas ni WebGL pesado. La única excepción posible es el revelado líquido del entry, con carga diferida.
 
 ## Accesibilidad
 

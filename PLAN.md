@@ -2,7 +2,7 @@
 
 **Fecha estimada:** alrededor del 1 de diciembre de 2026 (flexible; se publica cuando se cumplan los criterios de listo)
 **Dedicación:** 6 horas al día
-**Estado actual:** Fase 3g (transición ligera del modal y fugas con texturas WebP)
+**Estado actual:** Fase 4 (Skills, Sobre mí, Contacto y CV). La Fase 3h (bug del modal) quedó resuelta
 
 ## La idea
 
@@ -22,8 +22,8 @@ Un portafolio que se **revela** como una fotografía analógica. Todo el sitio v
 
 Next.js, React, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger y @gsap/react). Lenis es opcional (scroll suave). Despliegue en Vercel.
 
-**No se usa:** Three.js, R3F, PixiJS ni otro WebGL.
-**Motion/Framer Motion:** solo existe en código heredado y no se usa en código nuevo; se desinstala en la Fase 5.
+**No se usa:** Three.js, R3F ni PixiJS. WebGL solo si se elige para el revelado líquido del entry (Capa 2), con carga diferida.
+**Motion:** se conserva. Puede usarse para el revelado líquido del entry; GSAP sigue siendo la base del resto de animaciones.
 
 ## Estructura del sitio
 
@@ -75,12 +75,11 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [x] Niebla 2D a pantalla completa que se borra con el cursor o el dedo, con "Revelar" accesible
 - [x] Pistas de un verbo por paso, aria-live, movimiento reducido y foco final en el Hero sin anillo
 
-#### Capa 2 (no implementada todavía)
-- [ ] Revelado líquido/WebGL con carga diferida solo en el entry, sin reemplazar la salida accesible de la Capa 1b
+#### Capa 2 (no implementada todavía, se mantiene)
+- [ ] Efecto líquido al encender la luz del entry, que simule el revelado de una fotografía en la charola. Técnica por decidir: WebGL ligero o filtros SVG con GSAP/Motion, siempre con carga diferida solo en el entry y sin reemplazar la salida accesible de la Capa 1b ("Saltar", teclado, movimiento reducido)
 
 #### Capa 3 (pulido)
-- [ ] QA en 1440×800 y 390×800: teclado, movimiento reducido, sin errores de consola
-- [ ] Ajustes finales de tiempos, contraste y limpieza de listeners y timers
+- QA y ajustes finales del entry pasan a la Fase 5
 
 **Hecho cuando:** se puede entrar por la cadena, por la agitación de la niebla y por "Saltar" con teclado; el indicador y la copia de papel de About se ven completas.
 
@@ -163,13 +162,24 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 
 **Hecho cuando:** la apertura responde al instante incluso con CPU 4× y DPR 2, el flyer crece de forma continua y visible, las fugas salen de las texturas sin degradados ni blend modes y no hay regresiones de URL, foco, teclado ni movimiento reducido.
 
+### Fase 3h — Bug del modal de proyectos (hecha)
+- [x] Causa: `.sheetDim`, `.backdrop` y `.panel` parten de `opacity: 0` en CSS y `finish()` limpiaba su opacidad al terminar la apertura; el modal desaparecía a ~1,8 s y la página quedaba con `inert` y Lenis detenido
+- [x] Arreglo: `finish()` fija `opacity: 1` en esos tres elementos y solo limpia `transform`/`will-change`
+- [x] Servidor mezclado (chunks en 500, #418): `npm run build` con `next start` activo sobre el mismo `.next`; con build limpio no hay errores de consola ni avisos de `next/image`
+- [x] Verificado en producción con clics reales: abrir, «Next project», «Close», Escape, carga directa y móvil a 390 px
+- [x] Se retira la captura `03.webp`: cada proyecto usa portada, `01.webp` y `02.webp`
+
+**Hecho cuando:** el modal se queda abierto tras la animación y se cierra solo por acción del usuario.
+
 ### Fase 4 — Dom 22: Skills, Sobre mí, Contacto, CV
 - [ ] Skills como negativos interactivos
 - [ ] Sobre mí
 - [ ] Contacto y CV descargable (ES/EN)
 
 ### Fase 5 — Responsive y pulido móvil
-- [ ] Revisar el entry a 390 px y 768 px: cadena, niebla, "Saltar", teclado y movimiento reducido
+- [ ] QA del entry en 1440×800, 768 px y 390×800: cadena, niebla, "Saltar", teclado, movimiento reducido y sin errores de consola
+- [ ] Ajustes finales del entry: tiempos, contraste y limpieza de listeners y timers
+- [ ] Pendientes del modal sin verificar: `prefers-reduced-motion` y cierre por click en el fondo
 - [ ] Revisar el Hero a 390 px y 768 px: nombre, retícula, ajustes de cámara y medidor sin desbordes
 - [ ] Revisar todas las secciones a 390 px y 768 px: Sobre mí, Proyectos, Skills y Contacto
 
@@ -179,8 +189,7 @@ Orden de proyectos: Twilight Chat, Athenea, Globalance, MateCode.
 - [ ] Blog mínimo
 - [ ] Traducción EN completa
 - [ ] Accesibilidad y rendimiento
-- [ ] Desinstalar `motion` (criterio: `grep` sin ningún import)
-- [ ] Revisar `lucide-react`: si sigue sin usarse, desinstalarlo
+- [ ] Desinstalar `lucide-react` (no tiene imports). `motion` se conserva
 
 ### Fase 7 — Mar 24: Publicación
 - [ ] Borrar la ruta temporal `/style`
@@ -215,10 +224,10 @@ El entry, los proyectos y las skills no se recortan.
 ## Contenido que debe aportar Fer
 
 - [x] Foto para el entry (alta resolución, la que más le guste)
-- [ ] CV en PDF (ES y EN)
-- [ ] Texto corto de "Sobre mí"
-- [ ] Por proyecto: añadir `03.webp` cuando exista; repo, demo, capturas disponibles y stacks ya están configurados
-- [ ] Links de contacto (email, LinkedIn, GitHub)
+- [x] CV en PDF (ES y EN), entregado el 4-dic-2026
+- [ ] Texto corto de "Sobre mí" (se redacta con Claude a partir de preguntas)
+- [x] Por proyecto: portada, `01.webp` y `02.webp`; `03.webp` descartado
+- [x] Links de contacto: email, LinkedIn y GitHub, entregados el 4-dic-2026
 - [ ] 1–2 ideas para entradas de blog
 
 ## Registro de avance
@@ -244,3 +253,5 @@ El entry, los proyectos y las skills no se recortan.
 | Fase 3e | Cuarto oscuro sin caja beige, película a sangre con fantasmas y avance de modal más legible | feat: dark safelight contact sheet and clearer film advance |
 | Fase 3f | Zoom FLIP del fotograma al modal, fugas en bordes del viewport y lupa de 360 px | feat: flip zoom from contact frame into project modal |
 | Fase 3g | Transición ligera con pre-decodificación y fugas con texturas WebP | feat: lightweight modal transition and textured light leaks |
+| Fase 3h | Modal estable: la apertura ya no limpia la opacidad que lo dejaba invisible | face3e5 |
+| Fase 3h | Sin captura `03.webp` en la convención de proyectos | a95471b |

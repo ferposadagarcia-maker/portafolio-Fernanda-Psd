@@ -10,7 +10,8 @@
 
 ## Stack y reglas (resumen; ver AGENTS.md)
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, GSAP (+ScrollTrigger, `@gsap/react` `useGSAP`/`contextSafe`, CustomEase "filmSnap"), Lenis.
-- **Prohibido**: Motion/Framer, Three/Pixi/WebGL, shadcn. **No agregar dependencias nuevas.** `motion` es legacy (desinstalar en limpieza).
+- **Prohibido**: Three/R3F/Pixi, shadcn. **No agregar dependencias nuevas.** `motion` se conserva (Fer, 4-dic-2026): puede usarse para el revelado líquido del entry. WebGL solo para ese efecto, si se elige, con carga diferida.
+- **Efecto líquido del entry (pendiente, se mantiene):** al encender la luz, un efecto líquido simula el revelado de la foto. Ver PLAN, Fase 2 Capa 2.
 - Contenido ES/EN en `lib/content`. Fuentes: Space Mono (cuerpo), Space Grotesk (títulos). Paleta: darkroom #0A0505, safelight #B8261F, paper #E9DFCF, film-amber #D9922E.
 - Animar solo `transform`/`opacity`. Respetar `prefers-reduced-motion` (instantáneo).
 
@@ -18,7 +19,7 @@
 - `components/sections/work/contact-sheet.tsx`: hoja de contactos (15 fotogramas 01A–15A en 3 tiras de 5, fotogramas fantasma, perforaciones, "MOO FILM 400" fuera de los fotogramas, lupa 360px ×2.16). Orquesta `openProject`/`closeProject`, espejo de URL `?proyecto=<slug>` (pushState/popstate), `inert` en header/main/footer, clase `projects-modal-active`, Lenis detenido, modal vía `createPortal` a `document.body`.
 - `components/sections/work/project-modal.tsx`: modal "negativo ampliado". Timeline GSAP: flash de obturador → la MISMA imagen del fotograma vuela (FLIP, "flyer") a la imagen principal → barrido iridiscente → revelado negativo→positivo (capas apiladas) → texto. ~1.8s abrir, ~0.9s cerrar; cambiar de proyecto = solo revelado. Focus trap, Escape (diferido mientras abre), flechas, cierre por backdrop requiere pointerdown+click en backdrop.
 - `contact-frame.tsx`, `film-dust.tsx`, `components/shared/light-leak.tsx` (texturas WebP en `public/images/leaks/`, `<img>` plano), `components/sections/project-case/project-detail.tsx`.
-- Proyectos en `lib/content/projects.ts` (posiciones: twilight-chat 2, athenea 5, globalance 8, matecode 14). Falta `03.webp` en los 4.
+- Proyectos en `lib/content/projects.ts` (posiciones: twilight-chat 2, athenea 5, globalance 8, matecode 14). Galería: portada, `01.webp` y `02.webp`.
 
 ## ✅ Bug del modal (resuelto el 21-nov-2026)
 **Síntoma:** al hacer clic en un proyecto, el modal se abría y desaparecía en ~1,8 s, y la página quedaba bloqueada.
@@ -44,10 +45,9 @@ Nunca correr `npm run build` con `next dev` o `next start` activos sobre `.next`
 - Criterios de aceptación medibles en cada tarea.
 
 ## Pendiente
-Responsive/mobile, sección Skills, About (quitar "Chaotic Nature"), Contacto + CV, Footer ("tendedero" + avance de película), blog, `03.webp` faltantes, Lighthouse, deploy en Vercel + OG.
+Fase 4 en curso: Skills, About (texto nuevo, sin "Chaotic Nature"), Contacto + CV (PDF ES/EN y links ya entregados). Después: efecto líquido del entry, responsive + QA del entry (Fase 5), Footer ("tendedero" + avance de película), blog, Lighthouse, deploy en Vercel + OG. `03.webp` descartado.
 
 Hallazgos de la revisión del 21-nov-2026 (sin tocar todavía):
-- `motion` sigue en uso en `section-reveal.tsx` y `motion-provider.tsx` (About, Tech Stack y Contact dependen de `SectionReveal`); migrar a GSAP antes de desinstalarlo.
 - `lucide-react` instalado pero sin imports: se puede desinstalar.
 - Textos fuera de `lib/content/`: `about-content.ts`, `contact-content.ts`, `tech-stack-content.ts` en `components/sections/`.
 - Restos de "Chaotic Nature": texto de About, clave `chaotic-nature:entry` en `lib/entry.ts`, comentario en `lib/motion.ts`.

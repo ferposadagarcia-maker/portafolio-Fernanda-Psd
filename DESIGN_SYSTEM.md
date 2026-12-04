@@ -73,9 +73,9 @@ Los alias heredados (`--background`, `--accent`, `--color-soft-rose`, etc.) apun
 
 ## Capturas de proyectos
 
-- Convención: `public/images/projects/<slug>/cover.webp` y `public/images/projects/<slug>/01.webp`, `02.webp`, `03.webp`. Las rutas ya están configuradas en `lib/content/projects.ts`.
+- Convención: `public/images/projects/<slug>/cover.webp` y `public/images/projects/<slug>/01.webp` y `02.webp`. Las rutas ya están configuradas en `lib/content/projects.ts`.
 - `lib/project-images.ts` comprueba en build qué archivos existen y pasa la disponibilidad a la hoja, al modal y a la página de caso. Si no hay ninguna captura se muestra un recuadro de negativo con grano y la etiqueta «Captura pendiente» / «Capture pending»; nunca se renderiza una imagen rota ni una miniatura vacía.
-- Los archivos ya presentes se sirven tal cual; al añadir `03.webp` aparece como una miniatura más tras reconstruir. No se inventan capturas.
+- Los archivos ya presentes se sirven tal cual. Cada proyecto tiene portada y dos capturas; no se inventan capturas.
 
 ## Fugas de luz `LightLeak`
 

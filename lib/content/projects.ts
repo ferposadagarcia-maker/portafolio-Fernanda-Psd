@@ -42,11 +42,11 @@ export function getProjectFrameNumber(slug: string): string {
   return `${String(position).padStart(2, "0")}A`;
 }
 
-/** Convención de capturas: public/images/projects/<slug>/cover.webp y 01…03.webp. */
+/** Convención de capturas: public/images/projects/<slug>/cover.webp, 01.webp y 02.webp. */
 function projectImages(slug: string): Pick<Project, "cover" | "gallery"> {
   return {
     cover: `/images/projects/${slug}/cover.webp`,
-    gallery: [1, 2, 3].map((index) => `/images/projects/${slug}/0${index}.webp`),
+    gallery: [1, 2].map((index) => `/images/projects/${slug}/0${index}.webp`),
   };
 }
 

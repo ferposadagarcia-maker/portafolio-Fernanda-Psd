@@ -47,7 +47,7 @@ export function TechStack() {
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.6 },
+      { threshold: 0.6 }
     );
 
     for (const band of bandRefs.current) {

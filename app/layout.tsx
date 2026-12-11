@@ -4,7 +4,10 @@ import { Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { SmoothScrollProvider } from "@/components/shared/smooth-scroll-provider";
+import { metadataContent } from "@/lib/content/metadata";
+import { siteConfig } from "@/lib/content/site";
 import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
+import { getSiteUrl } from "@/lib/site-url";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -21,8 +24,24 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fernanda Posada — Full Stack Developer, Frontend Focused",
-  description: "Portafolio de Fernanda Posada. Full Stack Developer, Frontend Focused.",
+  metadataBase: getSiteUrl(),
+  title: metadataContent.title,
+  description: metadataContent.description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: siteConfig.name,
+    title: metadataContent.title,
+    description: metadataContent.description,
+    locale: "en_US",
+    alternateLocale: ["es_MX"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: metadataContent.title,
+    description: metadataContent.description,
+  },
 };
 
 /**

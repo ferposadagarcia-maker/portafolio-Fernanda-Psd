@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectCase } from "@/components/sections/project-case/project-case";
 import { ProjectCasePageShell } from "@/components/sections/project-case/project-case-page-shell";
+import { metadataContent } from "@/lib/content/metadata";
 import { getProject, projects } from "@/lib/content/projects";
 import { siteConfig } from "@/lib/content/site";
 import { getProjectImageAvailability } from "@/lib/project-images";
@@ -22,9 +23,35 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     return { title: siteConfig.name };
   }
 
+  const title = `${project.title} — ${siteConfig.name}`;
+  const description = project.summary.en;
+  const path = `/projects/${project.slug}`;
+  // Al definir openGraph aquí se pierde la imagen del layout: se vuelve a poner.
+  const ogImage = {
+    url: "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: metadataContent.ogImageAlt,
+  };
+
   return {
-    title: `${project.title} — ${siteConfig.name}`,
-    description: project.summary.es,
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      url: path,
+      siteName: siteConfig.name,
+      title,
+      description,
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

@@ -5,7 +5,7 @@ export const easeInOut: [number, number, number, number] = [0.4, 0, 0.2, 1];
 export const easeSpring: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
 
 /**
- * Motion variants base for Chaotic Nature design system
+ * Variantes base de Motion para el portafolio «Cuarto oscuro»
  * Respect prefers-reduced-motion in implementations
  */
 export const fadeIn: Variants = {

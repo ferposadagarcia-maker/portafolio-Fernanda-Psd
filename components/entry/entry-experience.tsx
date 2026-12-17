@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLanguage } from "@/components/shared/language-provider";
 import { useLenis } from "@/components/shared/smooth-scroll-provider";
@@ -9,13 +10,24 @@ import { ENTRY_COMPLETE_VALUE, ENTRY_SESSION_KEY } from "@/lib/entry";
 import { gsap } from "@/lib/gsap";
 import { DarkroomLamp } from "./darkroom-lamp";
 import { FogCanvas } from "./fog-canvas";
+import type { FluidReveal } from "./fluid-canvas";
 import { PullChain } from "./pull-chain";
 import styles from "./entry-experience.module.css";
+
+const loadFluidCanvas = () => import("./fluid-canvas");
+
+/* El líquido WebGL solo se descarga en la primera visita, cuando el entry está activo. */
+const FluidCanvas = dynamic(() => loadFluidCanvas().then((module) => module.FluidCanvas), {
+  ssr: false,
+  loading: () => <div className={styles.fluidPending} aria-hidden="true" />,
+});
 
 const PULL_HINT_DELAY_MS = 1200;
 const STIR_HINT_DELAY_MS = 1000;
 const DEVELOP_DELAY_MS = 8000;
 const REVEAL_SECONDS = 1.8;
+const RIPPLE_FILTER_ID = "entry-ripple";
+const RIPPLE_PEAK_SCALE = 34;
 const REVEAL_FALLBACK_MS = 2400;
 const REDUCED_EXIT_MS = 300;
 const COVERAGE_DONE = 0.6;
@@ -52,6 +64,8 @@ export function EntryExperience() {
   const [stirHintVisible, setStirHintVisible] = useState(false);
   const [developVisible, setDevelopVisible] = useState(false);
   const [revealing, setRevealing] = useState(false);
+  /* Si el dispositivo no soporta WebGL2 se usa la niebla 2D de antes. */
+  const [fluidSupported, setFluidSupported] = useState(true);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
@@ -69,6 +83,9 @@ export function EntryExperience() {
   const lampOnRef = useRef(false);
   const revealStartedRef = useRef(false);
   const coverageRef = useRef(0);
+  const fluidRevealRef = useRef<FluidReveal>({ progress: 0, x: 0, y: 0 });
+  const rippleRef = useRef<SVGFEDisplacementMapElement>(null);
+  const rippleNoiseRef = useRef<SVGFETurbulenceElement>(null);
 
   const clearAllTimers = useCallback(() => {
     for (const timer of [
@@ -104,6 +121,12 @@ export function EntryExperience() {
       root.classList.remove("entry-active");
     }
   }, [active, mounted]);
+
+  useEffect(() => {
+    if (active) {
+      void loadFluidCanvas();
+    }
+  }, [active]);
 
   useEffect(() => {
     if (!active || !lenis) {
@@ -157,6 +180,14 @@ export function EntryExperience() {
     [clearAllTimers]
   );
 
+  const clearRipple = useCallback(() => {
+    const hero = document.getElementById("hero");
+    if (hero) {
+      gsap.killTweensOf(hero);
+      hero.style.removeProperty("filter");
+    }
+  }, []);
+
   const finish = useCallback(
     (revealed = false) => {
       if (exitRef.current) {
@@ -169,13 +200,15 @@ export function EntryExperience() {
       revealTimelineRef.current?.kill();
       veilTweenRef.current?.kill();
       curtainTweenRef.current?.kill();
+      /* El filtro vive dentro del entry: quitarlo antes de desmontar o el Hero desaparece. */
+      clearRipple();
 
       document.documentElement.dataset.entry = "complete";
       document.documentElement.dataset.entryReveal = revealed ? "revealed" : "skipped";
       document.documentElement.classList.remove("entry-active");
       setActive(false);
     },
-    [clearAllTimers]
+    [clearAllTimers, clearRipple]
   );
 
   useEffect(() => {
@@ -238,10 +271,7 @@ export function EntryExperience() {
     const height = window.innerHeight;
     const origin = lastPointerRef.current ?? { x: width / 2, y: height / 2 };
     const maxRadius =
-      Math.hypot(
-        Math.max(origin.x, width - origin.x),
-        Math.max(origin.y, height - origin.y)
-      ) + 48;
+      Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 48;
 
     const root = rootRef.current;
     const fog = root?.querySelector<HTMLCanvasElement>("[data-entry-fog]");
@@ -262,7 +292,20 @@ export function EntryExperience() {
     const timeline = gsap.timeline({ onComplete: () => finish(true) });
     revealTimelineRef.current = timeline;
 
-    if (fog) {
+    const fluid = fog?.dataset.entryFog === "fluid";
+
+    if (fluid) {
+      /* El químico se derrama desde el último punto y revela lo que falta. */
+      const reveal = fluidRevealRef.current;
+      reveal.x = origin.x;
+      reveal.y = origin.y;
+      timeline.fromTo(
+        reveal,
+        { progress: 0 },
+        { progress: 1, duration: REVEAL_SECONDS * 0.72, ease: "power1.inOut" },
+        0
+      );
+    } else if (fog) {
       timeline.fromTo(
         fog,
         { "--fog-radius": "0px" },
@@ -273,6 +316,32 @@ export function EntryExperience() {
         },
         0
       );
+    }
+
+    /* La copia ondula bajo el líquido y se asienta, como al sacarla de la charola. */
+    const hero = document.getElementById("hero");
+    const ripple = rippleRef.current;
+    const rippleNoise = rippleNoiseRef.current;
+    if (fluid && hero && ripple && rippleNoise) {
+      hero.style.filter = `url(#${RIPPLE_FILTER_ID})`;
+      timeline.fromTo(
+        ripple,
+        { attr: { scale: 0 } },
+        { attr: { scale: RIPPLE_PEAK_SCALE }, duration: REVEAL_SECONDS * 0.2, ease: "power2.out" },
+        0
+      );
+      timeline.to(
+        ripple,
+        { attr: { scale: 0 }, duration: REVEAL_SECONDS * 0.75, ease: "power2.out" },
+        REVEAL_SECONDS * 0.2
+      );
+      timeline.fromTo(
+        rippleNoise,
+        { attr: { baseFrequency: "0.006 0.014" } },
+        { attr: { baseFrequency: "0.012 0.024" }, duration: REVEAL_SECONDS * 0.95, ease: "none" },
+        0
+      );
+      timeline.call(clearRipple, undefined, REVEAL_SECONDS * 0.95);
     }
 
     if (curtain) {
@@ -306,7 +375,7 @@ export function EntryExperience() {
 
     /* A hidden or throttled tab may not run rAF; never trap the visitor inside. */
     revealTimerRef.current = window.setTimeout(() => finish(true), REVEAL_FALLBACK_MS);
-  }, [clearAllTimers, finish, prefersReducedMotion]);
+  }, [clearAllTimers, clearRipple, finish, prefersReducedMotion]);
 
   const handlePull = useCallback(() => {
     if (exitRef.current || lampOnRef.current) {
@@ -346,6 +415,8 @@ export function EntryExperience() {
       }
     }, DEVELOP_DELAY_MS);
   }, [finish, prefersReducedMotion, startReveal]);
+
+  const handleFluidUnsupported = useCallback(() => setFluidSupported(false), []);
 
   const handleCoverage = useCallback(
     (coverage: number) => {
@@ -447,7 +518,45 @@ export function EntryExperience() {
     >
       <div ref={curtainRef} className={styles.curtain} aria-hidden="true" />
 
-      {fogVisible && <FogCanvas fading={revealing} onCoverage={handleCoverage} />}
+      {fogVisible &&
+        (fluidSupported ? (
+          <FluidCanvas
+            fading={revealing}
+            revealRef={fluidRevealRef}
+            onCoverage={handleCoverage}
+            onUnsupported={handleFluidUnsupported}
+          />
+        ) : (
+          <FogCanvas fading={revealing} onCoverage={handleCoverage} />
+        ))}
+
+      <svg className={styles.filters} aria-hidden="true" focusable="false">
+        <filter
+          id={RIPPLE_FILTER_ID}
+          x="-5%"
+          y="-5%"
+          width="110%"
+          height="110%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feTurbulence
+            ref={rippleNoiseRef}
+            type="fractalNoise"
+            baseFrequency="0.006 0.014"
+            numOctaves={2}
+            seed={7}
+            result="noise"
+          />
+          <feDisplacementMap
+            ref={rippleRef}
+            in="SourceGraphic"
+            in2="noise"
+            scale={0}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
 
       <div ref={veilRef} className={styles.veil} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />

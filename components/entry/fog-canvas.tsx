@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { readColorToken } from "./read-color-token";
 import styles from "./fog-canvas.module.css";
 
 const RESOLUTION = 0.5;
@@ -20,24 +21,6 @@ interface Point {
   readonly x: number;
   readonly y: number;
   readonly time: number;
-}
-
-function readColorToken(name: string): [number, number, number] {
-  const token = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const hex = token.replace("#", "");
-  const full =
-    hex.length === 3
-      ? hex
-          .split("")
-          .map((character) => character + character)
-          .join("")
-      : hex;
-
-  return [
-    Number.parseInt(full.slice(0, 2), 16) || 0,
-    Number.parseInt(full.slice(2, 4), 16) || 0,
-    Number.parseInt(full.slice(4, 6), 16) || 0,
-  ];
 }
 
 export function FogCanvas({ fading, onCoverage }: FogCanvasProps) {
@@ -236,12 +219,5 @@ export function FogCanvas({ fading, onCoverage }: FogCanvasProps) {
     segmentsRef.current = [];
   }, [fading]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      data-entry-fog=""
-      className={styles.canvas}
-      aria-hidden="true"
-    />
-  );
+  return <canvas ref={canvasRef} data-entry-fog="" className={styles.canvas} aria-hidden="true" />;
 }

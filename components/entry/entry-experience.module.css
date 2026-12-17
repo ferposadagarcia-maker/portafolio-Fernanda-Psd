@@ -204,3 +204,20 @@
     font-size: 0.625rem;
   }
 }
+
+/* Mientras se descarga el líquido, la niebla ya cubre el Hero con su tono. */
+.fluidPending {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--color-darkroom) 70%, var(--color-safelight-deep));
+  opacity: 0.85;
+}
+
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

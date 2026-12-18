@@ -6,6 +6,7 @@ interface HeroCopy {
   role: string;
   description: string;
   focusHint: string;
+  touchFocusHint: string;
   primaryCta: string;
   primaryArrow: string;
   secondaryCta: string;
@@ -28,6 +29,7 @@ export const heroContent = {
     role: "Full Stack Developer · Frontend Focused",
     description: "I build digital experiences where logic meets creativity.",
     focusHint: "MOVE YOUR CURSOR TO FOCUS",
+    touchFocusHint: "TAP THE NAME TO FOCUS",
     primaryCta: "Explore projects",
     primaryArrow: "↘",
     secondaryCta: "Get in touch",
@@ -48,8 +50,10 @@ export const heroContent = {
     name: ["FERNANDA", "POSADA."],
     sectionLabel: "01 — Introducción",
     role: "Desarrolladora Full Stack · Enfoque Frontend",
-    description: "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
+    description:
+      "Construyo experiencias digitales donde la lógica se encuentra con la creatividad.",
     focusHint: "MUEVE EL CURSOR PARA ENFOCAR",
+    touchFocusHint: "TOCA EL NOMBRE PARA ENFOCAR",
     primaryCta: "Explorar proyectos",
     primaryArrow: "↘",
     secondaryCta: "Contacto",

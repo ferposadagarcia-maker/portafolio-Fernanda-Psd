@@ -14,6 +14,11 @@ const SHARP_RADIUS = 120;
 const BLUR_RADIUS = 420;
 const MAX_BLUR = 6;
 const HINT_TIMEOUT_MS = 6000;
+/* Táctil: la retícula recorre el nombre sola; un toque la lleva a ese punto. */
+const DRIFT_MIN_SECONDS = 2.2;
+const DRIFT_MAX_SECONDS = 3.4;
+const DRIFT_HOLD_SECONDS = 0.9;
+const TAP_RESUME_SECONDS = 2.8;
 
 interface TrackedLetter {
   readonly node: HTMLElement;
@@ -25,11 +30,15 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-function blurForDistance(distance: number): number {
-  if (distance <= SHARP_RADIUS) {
+function blurForDistance(
+  distance: number,
+  sharpRadius = SHARP_RADIUS,
+  blurRadius = BLUR_RADIUS
+): number {
+  if (distance <= sharpRadius) {
     return 0;
   }
-  const ratio = clamp((distance - SHARP_RADIUS) / (BLUR_RADIUS - SHARP_RADIUS), 0, 1);
+  const ratio = clamp((distance - sharpRadius) / (blurRadius - sharpRadius), 0, 1);
   return ratio * ratio * (3 - 2 * ratio) * MAX_BLUR;
 }
 
@@ -39,6 +48,7 @@ export function Hero() {
   const prefersReducedMotion = useReducedMotion();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const interactive = finePointer && !prefersReducedMotion;
+  const drifting = !finePointer && !prefersReducedMotion;
 
   const [hintVisible, setHintVisible] = useState(true);
 
@@ -63,7 +73,7 @@ export function Hero() {
       return;
     }
 
-    section.dataset.interactive = interactive ? "true" : "false";
+    section.dataset.interactive = interactive || drifting ? "true" : "false";
     section.dataset.focused = "false";
 
     const letters: TrackedLetter[] = Array.from(
@@ -108,6 +118,17 @@ export function Hero() {
     let lastX = homeX;
     let lastY = homeY;
     let focused = false;
+    /* El nombre en táctil es más pequeño: el radio nítido se ajusta a su ancho. */
+    let sharpRadius = SHARP_RADIUS;
+    let blurRadius = BLUR_RADIUS;
+    const updateRadii = () => {
+      if (!drifting) {
+        return;
+      }
+      sharpRadius = Math.max(40, nameRect.width * 0.16);
+      blurRadius = Math.max(sharpRadius + 80, nameRect.width * 0.6);
+    };
+    updateRadii();
 
     const clearBlur = () => {
       for (const letter of letters) {
@@ -143,7 +164,10 @@ export function Hero() {
 
       for (const letter of letters) {
         const distance = Math.hypot(letter.x - x, letter.y - y);
-        letter.node.style.setProperty("--letter-blur", `${blurForDistance(distance).toFixed(2)}px`);
+        letter.node.style.setProperty(
+          "--letter-blur",
+          `${blurForDistance(distance, sharpRadius, blurRadius).toFixed(2)}px`
+        );
       }
 
       setFocused(x >= 0 && x <= nameRect.width && y >= 0 && y <= nameRect.height);
@@ -223,14 +247,103 @@ export function Hero() {
       measureLetters();
       homeX = nameRect.width / 2;
       homeY = nameRect.height / 2;
-      resetToHome();
+      updateRadii();
+      /* En táctil la barra del navegador cambia el alto al hacer scroll: solo se mide. */
+      if (!drifting) {
+        resetToHome();
+      }
     };
+
+    /* Deriva: un punto invisible recorre el nombre y la retícula lo sigue. */
+    const driftPoint = { x: homeX, y: homeY };
+    let driftTween: gsap.core.Tween | null = null;
+    let resumeCall: gsap.core.Tween | null = null;
+    let heroVisible = true;
+
+    const followDriftPoint = () => {
+      gsap.set(reticle, { x: driftPoint.x, y: driftPoint.y });
+      meterX(clamp(driftPoint.x / Math.max(1, nameRect.width), 0, 1) * meterWidth);
+      applyFocus();
+    };
+
+    const stopDrift = () => {
+      driftTween?.kill();
+      driftTween = null;
+      resumeCall?.kill();
+      resumeCall = null;
+    };
+
+    const driftNext = () => {
+      if (!heroVisible) {
+        driftTween = null;
+        return;
+      }
+      driftTween = gsap.to(driftPoint, {
+        x: gsap.utils.random(0.08, 0.92) * nameRect.width,
+        y: gsap.utils.random(0.15, 0.85) * nameRect.height,
+        duration: gsap.utils.random(DRIFT_MIN_SECONDS, DRIFT_MAX_SECONDS),
+        delay: DRIFT_HOLD_SECONDS,
+        ease: "sine.inOut",
+        onUpdate: followDriftPoint,
+        onComplete: driftNext,
+      });
+    };
+
+    const startDrift = () => {
+      if (driftTween || resumeCall) {
+        return;
+      }
+      driftNext();
+    };
+
+    const handleTap = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        return;
+      }
+      measure();
+      const x = event.clientX - nameRect.left;
+      const y = event.clientY - nameRect.top;
+      if (x < 0 || y < 0 || x > nameRect.width || y > nameRect.height) {
+        return;
+      }
+
+      dismissHint();
+      stopDrift();
+      driftTween = gsap.to(driftPoint, {
+        x,
+        y,
+        duration: 0.45,
+        ease: "power3.out",
+        onUpdate: followDriftPoint,
+        onComplete: () => {
+          driftTween = null;
+          resumeCall = gsap.delayedCall(TAP_RESUME_SECONDS, () => {
+            resumeCall = null;
+            startDrift();
+          });
+        },
+      });
+    };
+
+    /* Fuera de pantalla no se gasta batería en la deriva. */
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      heroVisible = Boolean(entry?.isIntersecting);
+      if (heroVisible) {
+        startDrift();
+      }
+    });
 
     const handleScroll = () => {
       measure();
     };
 
     let hintTimer = 0;
+    if (drifting) {
+      hintTimer = window.setTimeout(dismissHint, HINT_TIMEOUT_MS);
+      gsap.set(reticle, { x: driftPoint.x, y: driftPoint.y });
+      section.addEventListener("pointerdown", handleTap, { passive: true });
+      visibilityObserver.observe(section);
+    }
     if (interactive) {
       hintTimer = window.setTimeout(dismissHint, HINT_TIMEOUT_MS);
       section.addEventListener("pointerenter", handlePointerEnter);
@@ -246,6 +359,9 @@ export function Hero() {
     return () => {
       window.clearTimeout(hintTimer);
       resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      stopDrift();
+      section.removeEventListener("pointerdown", handleTap);
       section.removeEventListener("pointerenter", handlePointerEnter);
       section.removeEventListener("pointermove", handlePointerMove);
       section.removeEventListener("pointerleave", handlePointerLeave);
@@ -255,8 +371,9 @@ export function Hero() {
         window.cancelAnimationFrame(focusFrame);
       }
       gsap.killTweensOf([reticle, light, meterMarker]);
+      clearBlur();
     };
-  }, [interactive, locale]);
+  }, [interactive, drifting, locale]);
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -356,9 +473,9 @@ export function Hero() {
         <span className={styles.focusDot} />
       </span>
 
-      {interactive && (
+      {(interactive || drifting) && (
         <p className={styles.focusHint} data-visible={hintVisible ? "true" : "false"}>
-          {content.focusHint}
+          {drifting ? content.touchFocusHint : content.focusHint}
         </p>
       )}
 

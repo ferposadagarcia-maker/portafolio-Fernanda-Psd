@@ -23,8 +23,8 @@ export function About() {
 
         {/* Foto y texto arrancan a la misma altura; la copia es pequeña, como una prueba de contacto. */}
         <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:items-start md:gap-8">
-          <SectionReveal className="md:col-span-4 lg:col-span-3">
-            <figure className="w-[60%] max-w-[260px] md:w-full">
+          <SectionReveal className="md:col-span-4">
+            <figure className="w-[60%] max-w-[300px] md:w-full">
               <figcaption className="mb-3 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-[var(--color-film-amber)]">
                 {content.visual.frameLabel}
               </figcaption>
@@ -36,7 +36,7 @@ export function About() {
                       alt={content.visual.portraitAlt}
                       width={1333}
                       height={2000}
-                      sizes="(max-width: 768px) 60vw, 260px"
+                      sizes="(max-width: 768px) 60vw, 300px"
                       className="h-full w-full object-cover object-top grayscale"
                     />
                   </div>
@@ -45,7 +45,7 @@ export function About() {
             </figure>
           </SectionReveal>
 
-          <SectionReveal className="min-w-0 md:col-span-8 lg:col-span-7 lg:col-start-5" delay={0.1}>
+          <SectionReveal className="min-w-0 md:col-span-8 lg:col-span-7 lg:col-start-6" delay={0.1}>
             <blockquote className="border-l-2 border-[var(--accent)] pl-5 font-display text-[clamp(1.25rem,2vw,1.75rem)] leading-snug text-[var(--text-primary)]">
               “{content.quote}”
             </blockquote>

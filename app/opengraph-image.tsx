@@ -125,7 +125,9 @@ export default async function OpengraphImage() {
             <span style={{ color: tokens.lampOn }}>POSADA.</span>
           </div>
 
-          <div style={{ display: "flex", marginTop: 30, fontSize: 34 }}>{og.role}</div>
+          <div style={{ display: "flex", marginTop: 30, fontSize: 27, whiteSpace: "nowrap" }}>
+            {og.role}
+          </div>
           <div style={{ display: "flex", marginTop: 10, fontSize: 24, color: tokens.filmAmber }}>
             {og.stack}
           </div>

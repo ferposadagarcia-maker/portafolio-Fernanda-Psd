@@ -202,6 +202,14 @@ export function Hero() {
       requestFocusFrame();
     };
 
+    /* Mide de nuevo al entrar: el nombre pudo moverse sin que la ventana cambiara. */
+    const handlePointerEnter = () => {
+      if (!interactive) {
+        return;
+      }
+      measureLetters();
+    };
+
     const handlePointerLeave = () => {
       if (!interactive) {
         return;
@@ -209,6 +217,8 @@ export function Hero() {
       resetToHome();
     };
 
+    /* La fuente del título llega después del montaje y cambia su ancho; también
+       aparece la barra de scroll al salir del entry. Ninguno dispara "resize". */
     const handleResize = () => {
       measureLetters();
       homeX = nameRect.width / 2;
@@ -223,14 +233,20 @@ export function Hero() {
     let hintTimer = 0;
     if (interactive) {
       hintTimer = window.setTimeout(dismissHint, HINT_TIMEOUT_MS);
+      section.addEventListener("pointerenter", handlePointerEnter);
       section.addEventListener("pointermove", handlePointerMove, { passive: true });
       section.addEventListener("pointerleave", handlePointerLeave);
     }
     window.addEventListener("resize", handleResize);
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(section);
+    resizeObserver.observe(nameFrame);
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.clearTimeout(hintTimer);
+      resizeObserver.disconnect();
+      section.removeEventListener("pointerenter", handlePointerEnter);
       section.removeEventListener("pointermove", handlePointerMove);
       section.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", handleResize);
